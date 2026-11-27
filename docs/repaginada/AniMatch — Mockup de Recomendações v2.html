@@ -1,0 +1,1679 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AniMatch — Mockup de Recomendações v2</title>
+<style>
+:root, [data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #090b0e;
+  --sf: #11141a;
+  --sf2: #181d26;
+  --sf3: #222834;
+  --bd: #262c38;
+  --bd-focus: #38bdf8;
+  --tx: #f1f5f9;
+  --mu: #94a3b8;
+  --ac: #0ea5e9;
+  --ac-glow: rgba(14, 165, 233, 0.15);
+  --match-high: #10b981;
+  --match-mid: #0ea5e9;
+  --match-bg: rgba(16, 185, 129, 0.14);
+  --match-border: rgba(16, 185, 129, 0.35);
+  --bl: #38bdf8;
+  --warn: #f59e0b;
+  --indigo: #818cf8;
+  --indigo-bg: rgba(99, 102, 241, 0.14);
+  --indigo-border: rgba(99, 102, 241, 0.4);
+  --font: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f8fafc;
+  --sf: #ffffff;
+  --sf2: #f1f5f9;
+  --sf3: #e2e8f0;
+  --bd: #cbd5e1;
+  --bd-focus: #0284c7;
+  --tx: #0f172a;
+  --mu: #64748b;
+  --ac: #0284c7;
+  --ac-glow: rgba(2, 132, 199, 0.12);
+  --match-high: #059669;
+  --match-mid: #0284c7;
+  --match-bg: rgba(5, 150, 105, 0.12);
+  --match-border: rgba(5, 150, 105, 0.3);
+  --bl: #0284c7;
+  --warn: #d97706;
+  --indigo: #4f46e5;
+  --indigo-bg: rgba(79, 70, 229, 0.1);
+  --indigo-border: rgba(79, 70, 229, 0.28);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--tx);
+  font: 14px/1.5 var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+button, select, input {
+  font: inherit;
+  color: inherit;
+}
+
+/* Header */
+header {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  padding: 12px 24px;
+  background: var(--sf);
+  border-bottom: 1px solid var(--bd);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  backdrop-filter: blur(8px);
+}
+.brand {
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+  color: var(--tx);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.brand span { color: var(--ac); }
+.header-nav {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.nav-link {
+  color: var(--mu);
+  text-decoration: none;
+  font-weight: 500;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.nav-link:hover { color: var(--tx); background: var(--sf2); }
+.nav-link.active {
+  color: var(--ac);
+  background: var(--ac-glow);
+  font-weight: 600;
+}
+.header-spacer { flex: 1; }
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.icon-btn, .sel-pill {
+  background: var(--sf2);
+  border: 1px solid var(--bd);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: border-color 0.15s;
+}
+.icon-btn:hover, .sel-pill:hover { border-color: var(--ac); }
+
+/* Main layout */
+main {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 24px 24px 80px;
+}
+
+.page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+h1 {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.sub {
+  color: var(--mu);
+  font-size: 14px;
+  margin-top: 4px;
+}
+
+/* View segments bar */
+.views-bar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.seg {
+  display: inline-flex;
+  background: var(--sf);
+  border: 1px solid var(--bd);
+  border-radius: var(--radius-md);
+  padding: 3px;
+}
+.seg button {
+  background: none;
+  border: 0;
+  padding: 7px 16px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  color: var(--mu);
+  font-weight: 500;
+  transition: all 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.seg button:hover { color: var(--tx); }
+.seg button.on {
+  background: var(--sf2);
+  color: var(--tx);
+  border: 1px solid var(--bd);
+  font-weight: 600;
+}
+.seg button small {
+  font-size: 10px;
+  opacity: 0.75;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.btn-assistant {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--sf);
+  border: 1px solid var(--bd);
+  border-radius: var(--radius-md);
+  padding: 8px 14px;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--tx);
+  transition: all 0.15s;
+}
+.btn-assistant:hover, .btn-assistant.on {
+  border-color: var(--ac);
+  background: var(--ac-glow);
+  color: var(--ac);
+}
+
+/* Assistant box */
+.assistant-box {
+  background: var(--sf);
+  border: 1px solid var(--bd);
+  border-left: 4px solid var(--ac);
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+  margin-bottom: 22px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+.as-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 6px 0;
+}
+.as-label {
+  color: var(--mu);
+  font-size: 13px;
+  font-weight: 600;
+  width: 68px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.pill-group {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pill-group button {
+  background: var(--sf2);
+  border: 1px solid var(--bd);
+  border-radius: 999px;
+  padding: 5px 14px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.15s;
+}
+.pill-group button:hover { border-color: var(--ac); }
+.pill-group button.on {
+  background: var(--ac);
+  border-color: var(--ac);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* Toolbar filters */
+.toolbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 26px;
+  position: relative;
+}
+.toolbar input, .toolbar select, .tb-btn {
+  background: var(--sf);
+  border: 1px solid var(--bd);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.toolbar input {
+  cursor: text;
+  min-width: 240px;
+}
+.toolbar input:focus, .toolbar select:focus {
+  outline: none;
+  border-color: var(--bd-focus);
+}
+.tb-btn.active {
+  border-color: var(--ac);
+  color: var(--ac);
+}
+.pop-menu {
+  position: absolute;
+  right: 0;
+  top: 44px;
+  background: var(--sf);
+  border: 1px solid var(--bd);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  min-width: 230px;
+  z-index: 30;
+  display: none;
+  box-shadow: 0 10px 28px rgba(0,0,0,0.4);
+}
+.pop-menu.open { display: block; }
+.pop-menu label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 0;
+  cursor: pointer;
+}
+
+/* Sections & Grids */
+.section-title {
+  font-size: 17px;
+  font-weight: 700;
+  margin: 32px 0 14px;
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+.section-title small {
+  color: var(--mu);
+  font-weight: 400;
+  font-size: 13px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(186px, 1fr));
+  gap: 18px;
+}
+.grid-top {
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+.row-carousel {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  padding-bottom: 12px;
+  scroll-snap-type: x mandatory;
+}
+.row-carousel::-webkit-scrollbar { height: 6px; }
+.row-carousel::-webkit-scrollbar-thumb { background: var(--bd); border-radius: 3px; }
+.row-carousel .card {
+  flex: 0 0 186px;
+  scroll-snap-align: start;
+}
+
+/* Card Component */
+.card {
+  background: var(--sf);
+  border: 1px solid var(--bd);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.15s, box-shadow 0.15s;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.card:hover {
+  transform: translateY(-4px);
+  border-color: var(--ac);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+}
+
+.card.franchise-child {
+  border-left: 3px solid var(--indigo);
+  background: var(--sf2);
+}
+
+/* Cover Image */
+.card-cover {
+  aspect-ratio: 2/3;
+  position: relative;
+  background-size: cover;
+  background-position: center;
+  overflow: hidden;
+}
+.grid-top .card-cover {
+  aspect-ratio: 16/10;
+}
+
+/* Badges Overlay no Topo */
+.badges-overlay {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none;
+}
+.badge-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.badge-tag {
+  background: rgba(9, 11, 14, 0.85);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #fff;
+  border-radius: 4px;
+  padding: 3px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.badge-gem { color: #f59e0b; border-color: rgba(245, 158, 11, 0.4); }
+.badge-popular { color: #38bdf8; border-color: rgba(56, 189, 248, 0.4); }
+
+.provider-pill {
+  pointer-events: auto;
+  background: rgba(14, 165, 233, 0.88);
+  color: #03141f;
+  font-weight: 700;
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  text-decoration: none;
+  transition: opacity 0.15s;
+}
+.provider-pill:hover { opacity: 0.9; }
+
+/* Ações Rápidas no Hover: Sem "Pq esse?", com "Similares" e "Franquia" */
+.card-quick-actions {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  right: 8px;
+  display: flex;
+  gap: 6px;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: 0.15s ease-out;
+}
+.card:hover .card-quick-actions, .card:focus-within .card-quick-actions {
+  opacity: 1;
+  transform: translateY(0);
+}
+.card-quick-actions button {
+  flex: 1;
+  background: rgba(9, 11, 14, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #fff;
+  border-radius: 6px;
+  padding: 7px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.card-quick-actions button:hover {
+  background: var(--ac);
+  border-color: var(--ac);
+}
+.card-quick-actions .btn-act-franchise {
+  background: rgba(49, 46, 129, 0.92);
+  border-color: var(--indigo-border);
+  color: #c7d2fe;
+}
+.card-quick-actions .btn-act-franchise:hover {
+  background: var(--indigo);
+  color: #fff;
+}
+
+/* Card Body */
+.card-body {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.child-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--indigo);
+  background: var(--indigo-bg);
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-bottom: 6px;
+  align-self: flex-start;
+}
+
+/* Score Row */
+.card-score-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.match-badge {
+  background: var(--match-bg);
+  border: 1px solid var(--match-border);
+  color: var(--match-high);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.match-badge.tier-good {
+  color: var(--match-mid);
+  background: rgba(14, 165, 233, 0.12);
+  border-color: rgba(14, 165, 233, 0.3);
+}
+
+.community-score {
+  color: var(--mu);
+  font-size: 12px;
+}
+
+.card-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin-bottom: 2px;
+  color: var(--tx);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.card-meta {
+  color: var(--mu);
+  font-size: 12px;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.card-reason {
+  color: var(--ac);
+  font-size: 12px;
+  margin-top: 4px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.card-drop-warn {
+  color: var(--warn);
+  font-size: 11px;
+  margin-top: 4px;
+  font-weight: 500;
+}
+
+.card-genres {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.genre-pill {
+  background: var(--sf2);
+  border: 1px solid var(--bd);
+  color: var(--mu);
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.card-synopsis {
+  color: var(--mu);
+  font-size: 12px;
+  line-height: 1.4;
+  margin-top: 8px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Similar view banner */
+.ref-box {
+  background: var(--sf);
+  border: 1px solid var(--ac);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  margin-bottom: 20px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.ref-thumb {
+  width: 50px;
+  height: 72px;
+  border-radius: 6px;
+  background-size: cover;
+  background-position: center;
+  flex: none;
+}
+.back-btn {
+  background: none;
+  border: 0;
+  color: var(--ac);
+  cursor: pointer;
+  font-weight: 600;
+  margin-bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.back-btn:hover { text-decoration: underline; }
+
+.btn-more {
+  display: block;
+  margin: 30px auto 0;
+  background: var(--sf);
+  border: 1px solid var(--bd);
+  color: var(--tx);
+  border-radius: 999px;
+  padding: 10px 32px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-more:hover {
+  border-color: var(--ac);
+  background: var(--sf2);
+}
+
+/* Drawer lateral */
+#drawer-dim {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(2px);
+  z-index: 90;
+  display: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+#drawer-dim.open { display: block; opacity: 1; }
+
+#drawer-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(440px, 100%);
+  background: var(--sf);
+  border-left: 1px solid var(--bd);
+  z-index: 100;
+  transform: translateX(100%);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow-y: auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+}
+#drawer-panel.open { transform: translateX(0); }
+
+.drawer-close {
+  align-self: flex-end;
+  background: var(--sf2);
+  border: 1px solid var(--bd);
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 16px;
+  color: var(--mu);
+}
+.drawer-close:hover { color: var(--tx); border-color: var(--ac); }
+
+.drawer-header { margin-top: 10px; }
+.drawer-title { font-size: 20px; font-weight: 700; line-height: 1.3; }
+.drawer-meta { color: var(--mu); font-size: 13px; margin: 6px 0 14px; }
+
+.drawer-match-box {
+  background: var(--match-bg);
+  border: 1px solid var(--match-border);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+.drawer-match-pct { font-size: 24px; font-weight: 800; color: var(--match-high); }
+.drawer-match-sub { font-size: 12px; color: var(--mu); }
+
+/* Sinopse com IA Translation Toggle */
+.synopsis-box {
+  background: var(--sf2);
+  border: 1px solid var(--bd);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  margin-bottom: 18px;
+}
+.synopsis-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.ai-badge {
+  background: rgba(14, 165, 233, 0.12);
+  color: var(--ac);
+  border: 1px solid rgba(14, 165, 233, 0.3);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.btn-toggle-translation {
+  background: none;
+  border: 0;
+  color: var(--ac);
+  font-size: 11px;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+/* Gráfico de Barras no Drawer (Modelo Solicitado: <explicação> <nota/percentual> + barra) */
+.stat-breakdown-box {
+  background: var(--sf2);
+  border: 1px solid var(--bd);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  margin-bottom: 20px;
+}
+.stat-breakdown-title {
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+  color: var(--tx);
+}
+
+.bar-row {
+  margin-bottom: 14px;
+}
+.bar-row:last-child { margin-bottom: 0; }
+.bar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+.bar-label {
+  font-weight: 500;
+  color: var(--tx);
+}
+.bar-val {
+  font-weight: 700;
+  color: var(--ac);
+}
+.bar-track {
+  height: 7px;
+  background: var(--sf3);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--ac), var(--match-high));
+  transition: width 0.3s ease;
+}
+.bar-note {
+  font-size: 11px;
+  color: var(--mu);
+  margin-top: 3px;
+}
+
+/* Streaming */
+.streaming-section { margin-bottom: 24px; }
+.streaming-title {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.streaming-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+.stream-tag {
+  background: var(--sf2);
+  border: 1px solid var(--bd);
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.stream-tag.subscribed {
+  border-color: rgba(16, 185, 129, 0.4);
+  background: rgba(16, 185, 129, 0.1);
+  color: var(--match-high);
+}
+.stream-disclaimer {
+  color: var(--mu);
+  font-size: 11px;
+  margin-top: 8px;
+  line-height: 1.4;
+}
+
+.drawer-actions {
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid var(--bd);
+  display: flex;
+  gap: 10px;
+}
+.drawer-actions button, .drawer-actions a {
+  flex: 1;
+  text-align: center;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  text-decoration: none;
+}
+.btn-primary-action {
+  background: var(--ac);
+  border: 1px solid var(--ac);
+  color: #fff;
+}
+.btn-primary-action:hover { opacity: 0.9; }
+.btn-secondary-action {
+  background: var(--sf2);
+  border: 1px solid var(--bd);
+  color: var(--tx);
+}
+.btn-secondary-action:hover { border-color: var(--ac); }
+
+.empty-state { text-align: center; padding: 48px 16px; color: var(--mu); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">AniMatch <span>v2</span></div>
+  <select class="sel-pill" data-k="prov" title="Provedor Ativo">
+    <option value="al">AniList</option>
+    <option value="ki">Kitsu</option>
+    <option value="mal">MyAnimeList</option>
+  </select>
+  <div class="header-nav">
+    <span class="nav-link active">Recomendações</span>
+    <span class="nav-link">Estatísticas</span>
+    <span class="nav-link">Wrapped</span>
+  </div>
+  <div class="header-spacer"></div>
+  <div class="header-actions">
+    <select class="sel-pill">
+      <option>PT-BR</option>
+      <option>EN</option>
+      <option>日本語</option>
+    </select>
+    <button class="icon-btn" data-theme-toggle title="Alternar tema">◐</button>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<div id="drawer-dim"></div>
+<aside id="drawer-panel"></aside>
+
+<script>
+const ANCHORS = ['Black Clover', 'Fullmetal Alchemist: Brotherhood', 'My Hero Academia', 'Solo Leveling'];
+
+const RAW_DATA = [
+  {
+    id: 0,
+    t: 'Trigun',
+    y: 1998,
+    e: 26,
+    f: 'TV',
+    matchPct: 92,
+    c: 8.0,
+    a: ANCHORS[0],
+    g: ['Ação', 'Aventura'],
+    s: 'Vash, o pistoleiro pacifista, é caçado por uma recompensa absurda enquanto tenta evitar mortes.',
+    sEn: 'Vash the Stampede is a gunslinger with a $$60 billion bounty on his head, travelling the desert planet of Gunsmoke.',
+    streaming: ['Crunchyroll', 'Prime Video'],
+    inSub: true,
+    badge: 'GEM',
+    genreAffinity: 94,
+    anchorAffinity: 92,
+    communityAffinity: 80,
+    franchiseChildren: [
+      {
+        id: 101,
+        t: 'Trigun Stampede',
+        y: 2023,
+        e: 12,
+        f: 'TV',
+        matchPct: 88,
+        c: 7.9,
+        a: ANCHORS[0],
+        g: ['Ação', 'Ficção Científica'],
+        s: 'Adaptação reimaginada da jornada de Vash com animação moderna em CG.',
+        sEn: 'A fresh retelling of Vash the Stampede’s adventures.',
+        streaming: ['Crunchyroll'],
+        inSub: true,
+        _isFranchiseChild: true,
+        _altAdaptation: true,
+        genreAffinity: 86,
+        anchorAffinity: 90,
+        communityAffinity: 79
+      }
+    ]
+  },
+  {
+    id: 1,
+    t: 'Soul Eater',
+    y: 2008,
+    e: 51,
+    f: 'TV',
+    matchPct: 91,
+    c: 7.7,
+    a: ANCHORS[0],
+    g: ['Ação', 'Comédia'],
+    s: 'Armas humanas e seus mestres treinam numa academia para caçar almas corrompidas.',
+    sEn: 'Set at the Death Weapon Meister Academy, teams fight to turn weapons into Death Scythes.',
+    streaming: ['Crunchyroll'],
+    inSub: false,
+    badge: 'POPULAR',
+    genreAffinity: 91,
+    anchorAffinity: 90,
+    communityAffinity: 77,
+    franchiseChildren: []
+  },
+  {
+    id: 2,
+    t: 'Fairy Tail',
+    y: 2009,
+    e: 175,
+    f: 'TV',
+    matchPct: 90,
+    c: 7.2,
+    a: ANCHORS[0],
+    g: ['Ação', 'Aventura'],
+    s: 'Natsu e Lucy vivem aventuras na guilda de magos mais barulhenta do reino.',
+    sEn: 'Lucy and Natsu journey through the kingdom of Fiore taking on magical guild quests.',
+    streaming: ['Crunchyroll', 'Netflix'],
+    inSub: true,
+    badge: null,
+    genreAffinity: 93,
+    anchorAffinity: 88,
+    communityAffinity: 72,
+    franchiseChildren: [
+      {
+        id: 102,
+        t: 'Fairy Tail: 100 Years Quest',
+        y: 2024,
+        e: 25,
+        f: 'TV',
+        matchPct: 87,
+        c: 7.5,
+        a: ANCHORS[0],
+        g: ['Ação', 'Aventura'],
+        s: 'Natsu e a equipe partem para o continente norte para selar os Cinco Deuses Dragões.',
+        sEn: 'The guild takes on a century-old quest on a new continent.',
+        streaming: ['Crunchyroll'],
+        inSub: true,
+        _isFranchiseChild: true,
+        genreAffinity: 90,
+        anchorAffinity: 86,
+        communityAffinity: 75
+      }
+    ]
+  },
+  {
+    id: 3,
+    t: 'Skeleton Knight in Another World',
+    y: 2022,
+    e: 12,
+    f: 'TV',
+    matchPct: 89,
+    c: 7.0,
+    a: ANCHORS[0],
+    g: ['Ação', 'Fantasia'],
+    s: 'Um jogador acorda como cavaleiro esqueleto em outro mundo e decide curtir a viagem.',
+    sEn: 'A gamer wakes up inside his MMORPG avatar: a skeleton knight.',
+    streaming: ['Crunchyroll'],
+    inSub: false,
+    badge: null,
+    dropWarning: 'Sword Art Online',
+    genreAffinity: 88,
+    anchorAffinity: 85,
+    communityAffinity: 70,
+    franchiseChildren: []
+  },
+  {
+    id: 4,
+    t: 'Hunter x Hunter',
+    y: 1999,
+    e: 62,
+    f: 'TV',
+    matchPct: 88,
+    c: 8.3,
+    a: ANCHORS[3],
+    g: ['Ação', 'Aventura'],
+    s: 'Gon parte em busca do pai e entra no perigoso mundo dos Hunters.',
+    sEn: 'Gon Freecss aspires to become a Hunter to track down his father.',
+    streaming: ['Netflix', 'Crunchyroll'],
+    inSub: true,
+    badge: 'POPULAR',
+    genreAffinity: 95,
+    anchorAffinity: 89,
+    communityAffinity: 83,
+    franchiseChildren: [
+      {
+        id: 103,
+        t: 'Hunter x Hunter (2011)',
+        y: 2011,
+        e: 148,
+        f: 'TV',
+        matchPct: 96,
+        c: 9.0,
+        a: ANCHORS[3],
+        g: ['Ação', 'Aventura'],
+        s: 'Remake completo cobrindo arcos como Yorknew City e Chimera Ants.',
+        sEn: 'The definitive complete reboot adaptation of Togashi’s masterpiece.',
+        streaming: ['Netflix', 'Crunchyroll'],
+        inSub: true,
+        _isFranchiseChild: true,
+        _altAdaptation: true,
+        genreAffinity: 98,
+        anchorAffinity: 96,
+        communityAffinity: 90
+      }
+    ]
+  },
+  {
+    id: 5,
+    t: 'Log Horizon',
+    y: 2013,
+    e: 25,
+    f: 'TV',
+    matchPct: 87,
+    c: 7.6,
+    a: ANCHORS[3],
+    g: ['Aventura', 'Fantasia'],
+    s: 'Presos num MMO, jogadores constroem uma sociedade em Akihabara.',
+    sEn: 'Thirty thousand Japanese gamers find themselves trapped inside Elder Tale.',
+    streaming: ['Crunchyroll'],
+    inSub: false,
+    badge: null,
+    genreAffinity: 86,
+    anchorAffinity: 87,
+    communityAffinity: 76,
+    franchiseChildren: []
+  },
+  {
+    id: 6,
+    t: 'WIND BREAKER',
+    y: 2024,
+    e: 13,
+    f: 'TV',
+    matchPct: 86,
+    c: 7.7,
+    a: ANCHORS[3],
+    g: ['Ação', 'Drama'],
+    s: 'Haruka entra numa escola de delinquentes que protege a cidade.',
+    sEn: 'Haruka Sakura enters Furin High, known for its delinquent heroes.',
+    streaming: ['Crunchyroll'],
+    inSub: false,
+    badge: null,
+    genreAffinity: 85,
+    anchorAffinity: 84,
+    communityAffinity: 77,
+    franchiseChildren: []
+  },
+  {
+    id: 7,
+    t: 'Dragon Ball Z',
+    y: 1989,
+    e: 291,
+    f: 'TV',
+    matchPct: 80,
+    c: 8.1,
+    a: ANCHORS[2],
+    g: ['Ação', 'Aventura'],
+    s: 'Goku e os guerreiros Z defendem a Terra de ameaças extraterrestres.',
+    sEn: 'Goku discovers his Saiyan heritage and battles cosmic threats.',
+    streaming: ['Crunchyroll', 'Prime Video'],
+    inSub: false,
+    badge: 'POPULAR',
+    genreAffinity: 88,
+    anchorAffinity: 82,
+    communityAffinity: 81,
+    franchiseChildren: [
+      {
+        id: 104,
+        t: 'Dragon Ball Super',
+        y: 2015,
+        e: 131,
+        f: 'TV',
+        matchPct: 78,
+        c: 7.4,
+        a: ANCHORS[2],
+        g: ['Ação', 'Aventura'],
+        s: 'Goku e Vegeta enfrentam divindades e guerreiros do multiverso.',
+        sEn: 'Goku and friends train with Beerus and participate in the Tournament of Power.',
+        streaming: ['Crunchyroll'],
+        inSub: false,
+        _isFranchiseChild: true,
+        genreAffinity: 84,
+        anchorAffinity: 80,
+        communityAffinity: 74
+      }
+    ]
+  }
+];
+
+const PROVIDER_NAMES = { al: 'AniList', ki: 'Kitsu', mal: 'MyAnimeList' };
+const MOOD_GENRES = {
+  light: ['Comédia'],
+  intense: ['Drama'],
+  epic: ['Aventura', 'Fantasia', 'Ação']
+};
+
+const STATE = {
+  prov: 'al',
+  view: 'pure', // 'pure' (Mais afins / nota pura), 'foryou' (Descobrir / MMR balanceado), 'season' (Da temporada)
+  sort: 'm',
+  fmt: '',
+  yr: '',
+  inc: false,
+  q: '',
+  sim: null,
+  sel: null,
+  shown: 8,
+  as: { on: false, time: '', mood: '' },
+  off: new Set(),
+  expandedFranchises: new Set(),
+  pop: false,
+  theme: 'dark',
+  showOriginalSynopsis: false
+};
+
+const hashHue = s => [...s].reduce((a, c) => a + c.charCodeAt(0) * 11, 0) % 360;
+const bgGradient = t => `background: linear-gradient(155deg, hsl(${hashHue(t)} 50% 28%), hsl(${(hashHue(t)+40)%360} 45% 10%))`;
+
+const $ = sel => document.querySelector(sel);
+
+function getFilteredList() {
+  let list = RAW_DATA.filter(x => !STATE.off.has(x.id));
+  const A = STATE.as;
+
+  if (!STATE.inc && !(A.on && A.time === 'night')) {
+    list = list.filter(x => x.f === 'TV');
+  }
+  if (A.on && A.time === 'night') list = list.filter(x => x.f !== 'TV' || x.e <= 6);
+  if (A.on && A.time === 'week') list = list.filter(x => x.e <= 13);
+  if (A.on && A.mood) list = list.filter(x => x.g.some(g => MOOD_GENRES[A.mood].includes(g)));
+
+  if (STATE.fmt) list = list.filter(x => x.f === STATE.fmt);
+  if (STATE.yr === '2020') list = list.filter(x => x.y >= 2020);
+  if (STATE.yr === 'old') list = list.filter(x => x.y < 2010);
+  if (STATE.q) list = list.filter(x => x.t.toLowerCase().includes(STATE.q.toLowerCase()));
+  if (STATE.view === 'season') list = list.filter(x => x.y >= 2024);
+
+  const sortKeys = { m: 'matchPct', c: 'c', y: 'y' };
+  list = [...list].sort((a, b) => b[sortKeys[STATE.sort]] - a[sortKeys[STATE.sort]]);
+
+  // Se estiver em "Para você", aplica MMR (diversificação por âncora/gênero)
+  if (STATE.view === 'foryou' && STATE.sort === 'm' && !STATE.q && !STATE.as.on) {
+    const byAnchor = {};
+    list.forEach(x => (byAnchor[x.a] = byAnchor[x.a] || []).push(x));
+    const balanced = [];
+    let hasMore = true;
+    while (hasMore) {
+      hasMore = false;
+      for (const a in byAnchor) {
+        if (byAnchor[a].length) {
+          balanced.push(byAnchor[a].shift());
+          hasMore = true;
+        }
+      }
+    }
+    list = balanced;
+  }
+
+  return list;
+}
+
+function renderCard(x, isHero = false) {
+  const isHighMatch = x.matchPct >= 85;
+  const hasFranchise = Array.isArray(x.franchiseChildren) && x.franchiseChildren.length > 0;
+  const isExpanded = STATE.expandedFranchises.has(x.id);
+
+  return `
+    <article class="card ${x._isFranchiseChild ? 'franchise-child' : ''}" data-open="${x.id}">
+      <div class="card-cover" style="${bgGradient(x.t)}">
+        <!-- Badges Overlay no Topo -->
+        <div class="badges-overlay">
+          <div class="badge-stack">
+            ${x.badge === 'GEM' ? '<span class="badge-tag badge-gem">✦ Joia Rara</span>' : ''}
+            ${x.badge === 'POPULAR' ? '<span class="badge-tag badge-popular">★ Popular</span>' : ''}
+            ${x.inSub ? '<span class="badge-tag" style="color:#10b981;border-color:rgba(16,185,129,0.3)">Na sua assinatura</span>' : ''}
+          </div>
+          <button class="provider-pill" data-provlink="${x.id}" title="Abrir no ${PROVIDER_NAMES[STATE.prov]}">${PROVIDER_NAMES[STATE.prov]} ↗</button>
+        </div>
+
+        <!-- Ações Rápidas no Hover: Somente Similares e Franquia (sem "Pq esse?", pois clicar no card já abre) -->
+        <div class="card-quick-actions">
+          <button data-sim="${x.id}" title="Ver animes parecidos">
+            <span>✨</span><span>Similares</span>
+          </button>
+          ${hasFranchise ? `
+            <button class="btn-act-franchise" data-toggle-franchise="${x.id}" title="${isExpanded ? 'Ocultar itens da franquia' : 'Exibir outros da franquia'}">
+              <span>${isExpanded ? '▲' : '▼'}</span>
+              <span>${isExpanded ? 'Ocultar' : `+${x.franchiseChildren.length} Franquia`}</span>
+            </button>
+          ` : ''}
+        </div>
+      </div>
+
+      <!-- Corpo do Card (Limpo, sem action-row ocupando espaço) -->
+      <div class="card-body">
+        ${x._isFranchiseChild ? `
+          <div class="child-tag">
+            <span>🔗</span>
+            <span>${x._altAdaptation ? 'Adaptação alternativa' : 'Franquia'}</span>
+          </div>
+        ` : ''}
+
+        <div class="card-score-row">
+          <span class="match-badge ${isHighMatch ? '' : 'tier-good'}">
+            Match ${x.matchPct}%
+          </span>
+          <span class="community-score">★ ${x.c.toFixed(1)} geral</span>
+        </div>
+
+        <h3 class="card-title" title="${x.t}">${x.t}</h3>
+        <div class="card-meta">
+          <span>${x.y}</span> · <span>${x.e} ${x.e === 1 ? 'ep' : 'eps'}</span> · <span>${x.f}</span>
+        </div>
+
+        <div class="card-reason">✦ Porque você amou ${x.a}</div>
+        ${x.dropWarning ? `<div class="card-drop-warn">⚠ Similar a ${x.dropWarning}, que você largou</div>` : ''}
+
+        <div class="card-genres">
+          ${x.g.slice(0, 2).map(g => `<span class="genre-pill">${g}</span>`).join('')}
+        </div>
+
+        ${isHero ? `<p class="card-synopsis">${x.s}</p>` : ''}
+      </div>
+    </article>
+  `;
+}
+
+function renderCardWithChildren(parent, isHero = false) {
+  let cards = renderCard(parent, isHero);
+  if (STATE.expandedFranchises.has(parent.id) && Array.isArray(parent.franchiseChildren)) {
+    cards += parent.franchiseChildren.map(child => renderCard(child, false)).join('');
+  }
+  return cards;
+}
+
+function render() {
+  const list = getFilteredList();
+  let html = '';
+
+  if (STATE.sim) {
+    const ref = STATE.sim;
+    html += `
+      <button class="back-btn" data-back>← Voltar a todas as recomendações</button>
+      <div class="page-head">
+        <div>
+          <h1>Similares a ${ref.t}</h1>
+          <p class="sub">Títulos da sua lista ordenados por afinidade direta com o anime de referência.</p>
+        </div>
+      </div>
+      <div class="ref-box">
+        <div class="ref-thumb" style="${bgGradient(ref.t)}"></div>
+        <div>
+          <strong style="font-size:15px">${ref.t}</strong>
+          <div class="card-meta" style="margin:4px 0">${ref.y} · ${ref.e} eps · ★ ${ref.c} · ${ref.g.join(', ')}</div>
+          <span class="genre-pill" style="color:var(--ac)">Anime de referência selecionado</span>
+        </div>
+      </div>
+      <div class="grid">
+        ${[...list].sort((a,b) => (hashHue(b.t + ref.t) - hashHue(a.t + ref.t))).slice(0, STATE.shown).map(x => renderCardWithChildren(x)).join('')}
+      </div>
+    `;
+  } else {
+    html += `
+      <div class="page-head">
+        <div>
+          <h1>O que assistir a seguir</h1>
+          <p class="sub">${list.length} títulos planejados analisados com base no seu histórico.</p>
+        </div>
+      </div>
+
+      <div class="views-bar">
+        <div class="seg">
+          <button class="${STATE.view === 'pure' ? 'on' : ''}" data-view="pure" title="Ordenação direta e estrita por maior afinidade / nota de Match (sem diversificação forçada)">
+            <span>Mais afins</span>
+            <small>Nota Pura</small>
+          </button>
+          <button class="${STATE.view === 'foryou' ? 'on' : ''}" data-view="foryou" title="Feed curado inteligente com equilíbrio de diversidade (MMR) e carrosséis agrupados por âncora">
+            <span>Descobrir</span>
+            <small>MMR</small>
+          </button>
+          <button class="${STATE.view === 'season' ? 'on' : ''}" data-view="season" title="Apenas animes lançados recentemente (2024+)">
+            <span>Da temporada</span>
+          </button>
+        </div>
+
+        <button class="btn-assistant ${STATE.as.on ? 'on' : ''}" data-asopen>
+          🎯 O que assistir hoje?
+        </button>
+      </div>
+
+      ${STATE.as.on ? `
+        <div class="assistant-box">
+          <div class="as-row">
+            <span class="as-label">Tempo</span>
+            <div class="pill-group">
+              ${[
+                ['night', 'Hoje à noite (≤ 6 eps)'],
+                ['week', 'Esta semana (≤ 13 eps)'],
+                ['binge', 'Maratona livre']
+              ].map(([k, label]) => `<button class="${STATE.as.time === k ? 'on' : ''}" data-as="time:${k}">${label}</button>`).join('')}
+            </div>
+          </div>
+          <div class="as-row">
+            <span class="as-label">Vibe</span>
+            <div class="pill-group">
+              ${[
+                ['light', 'Leve & Divertido'],
+                ['intense', 'Intenso & Tenso'],
+                ['epic', 'Épico & Aventura']
+              ].map(([k, label]) => `<button class="${STATE.as.mood === k ? 'on' : ''}" data-as="mood:${k}">${label}</button>`).join('')}
+            </div>
+          </div>
+        </div>
+      ` : ''}
+
+      <div class="toolbar">
+        <input id="q" placeholder="🔍 Buscar anime na lista..." value="${STATE.q}">
+        <select data-k="fmt">
+          <option value="">Todos formatos</option>
+          <option ${STATE.fmt === 'TV' ? 'selected' : ''}>TV</option>
+          <option ${STATE.fmt === 'Filme' ? 'selected' : ''}>Filme</option>
+          <option ${STATE.fmt === 'OVA' ? 'selected' : ''}>OVA</option>
+        </select>
+        <select data-k="yr">
+          <option value="">Todos os anos</option>
+          <option value="2020" ${STATE.yr === '2020' ? 'selected' : ''}>2020 em diante</option>
+          <option value="old" ${STATE.yr === 'old' ? 'selected' : ''}>Clássicos (&lt; 2010)</option>
+        </select>
+        <select data-k="sort">
+          <option value="m">Ordenar: Maior Match</option>
+          <option value="c" ${STATE.sort === 'c' ? 'selected' : ''}>Ordenar: Nota da comunidade</option>
+          <option value="y" ${STATE.sort === 'y' ? 'selected' : ''}>Ordenar: Lançamento</option>
+        </select>
+        <button class="tb-btn ${STATE.pop ? 'active' : ''}" data-pop>Filtros extras ⚙</button>
+        <div class="pop-menu ${STATE.pop ? 'open' : ''}">
+          <label><input type="checkbox" data-t="inc" ${STATE.inc ? 'checked' : ''}> Incluir filmes e OVAs</label>
+        </div>
+      </div>
+    `;
+
+    if (!list.length) {
+      html += `<div class="empty-state">Nenhum anime encontrado com os filtros selecionados.</div>`;
+    } else if (STATE.view === 'foryou' && !STATE.q && !STATE.as.on) {
+      html += `
+        <h2 class="section-title">Recomendações em Destaque <small>balanceadas por MMR</small></h2>
+        <div class="grid grid-top">
+          ${list.slice(0, 3).map(x => renderCardWithChildren(x, true)).join('')}
+        </div>
+      `;
+
+      ANCHORS.forEach(anchor => {
+        const group = list.filter(x => x.a === anchor).slice(0, 6);
+        if (group.length) {
+          html += `
+            <h2 class="section-title">Porque você amou ${anchor}</h2>
+            <div class="row-carousel">
+              ${group.map(x => renderCardWithChildren(x)).join('')}
+            </div>
+          `;
+        }
+      });
+
+      const remaining = list.slice(3);
+      if (remaining.length) {
+        html += `
+          <h2 class="section-title">Explorar todos da lista planejada <small>${remaining.length} títulos</small></h2>
+          <div class="grid">
+            ${remaining.slice(0, STATE.shown).map(x => renderCardWithChildren(x)).join('')}
+          </div>
+        `;
+        if (remaining.length > STATE.shown) {
+          html += `<button class="btn-more" data-more>Carregar mais títulos</button>`;
+        }
+      }
+    } else {
+      // "Mais afins" (Nota pura) ou "Da temporada": grid direto
+      const titleLabel = STATE.view === 'pure' ? 'Todos os títulos por maior nota pura' : 'Animes da temporada recente';
+      html += `
+        <h2 class="section-title">${titleLabel} <small>${list.length} títulos</small></h2>
+        <div class="grid">
+          ${list.slice(0, STATE.shown).map(x => renderCardWithChildren(x)).join('')}
+        </div>
+      `;
+      if (list.length > STATE.shown) {
+        html += `<button class="btn-more" data-more>Carregar mais títulos</button>`;
+      }
+    }
+  }
+
+  const hadFocus = document.activeElement && document.activeElement.id === 'q';
+  $('#app').innerHTML = html;
+  if (hadFocus) {
+    const q = $('#q');
+    q.focus();
+    q.setSelectionRange(999, 999);
+  }
+  renderDrawer();
+}
+
+function findAnimeById(id) {
+  for (const item of RAW_DATA) {
+    if (item.id === id) return item;
+    if (item.franchiseChildren) {
+      const child = item.franchiseChildren.find(c => c.id === id);
+      if (child) return child;
+    }
+  }
+  return null;
+}
+
+function renderDrawer() {
+  const x = STATE.sel;
+  const dim = $('#drawer-dim');
+  const panel = $('#drawer-panel');
+
+  dim.classList.toggle('open', !!x);
+  panel.classList.toggle('open', !!x);
+
+  if (!x) return;
+
+  const synopsisToShow = STATE.showOriginalSynopsis && x.sEn ? x.sEn : x.s;
+  const genreScore = x.genreAffinity || Math.round(x.matchPct * 1.02);
+  const anchorScore = x.anchorAffinity || Math.round(x.matchPct * 0.98);
+  const commScore = x.communityAffinity || Math.round(x.c * 10);
+
+  panel.innerHTML = `
+    <button class="drawer-close" data-close aria-label="Fechar painel">✕</button>
+
+    <div class="drawer-header">
+      <h2 class="drawer-title">${x.t}</h2>
+      <div class="drawer-meta">${x.y} · ${x.e} eps · ${x.f} · ★ ${x.c.toFixed(1)} comunidade</div>
+    </div>
+
+    <!-- Match Hero -->
+    <div class="drawer-match-box">
+      <div>
+        <div class="drawer-match-pct">Match ${x.matchPct}%</div>
+        <div class="drawer-match-sub">Baseado na afinidade do seu perfil com esta obra</div>
+      </div>
+      <span class="genre-pill" style="font-weight:700;color:var(--match-high)">Alta afinidade</span>
+    </div>
+
+    <!-- Sinopse com IA Translation Toggle -->
+    <div class="synopsis-box">
+      <div class="synopsis-header">
+        <span class="ai-badge">${STATE.showOriginalSynopsis ? 'Inglês Original' : '✦ Traduzido via IA'}</span>
+        ${x.sEn ? `
+          <button class="btn-toggle-translation" data-toggle-synopsis>
+            ${STATE.showOriginalSynopsis ? 'Ver em português' : 'Ver original em inglês'}
+          </button>
+        ` : ''}
+      </div>
+      <p style="color:var(--tx);font-size:13px;line-height:1.5">${synopsisToShow}</p>
+    </div>
+
+    <!-- Gráfico de Barras com Explicabilidade Direta -->
+    <div class="stat-breakdown-box">
+      <div class="stat-breakdown-title">
+        <span>📊</span> Por que deu Match?
+      </div>
+
+      <div class="bar-row">
+        <div class="bar-header">
+          <span class="bar-label">Afinidade de Gêneros (${x.g.join(', ')})</span>
+          <span class="bar-val">${genreScore}%</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width: ${genreScore}%"></div>
+        </div>
+        <div class="bar-note">Você costuma dar notas altas para estes gêneros no seu histórico.</div>
+      </div>
+
+      <div class="bar-row">
+        <div class="bar-header">
+          <span class="bar-label">Proximidade com ${x.a}</span>
+          <span class="bar-val">${anchorScore}%</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width: ${anchorScore}%"></div>
+        </div>
+        <div class="bar-note">Compartilha dinâmica de enredo, ritmo e temática com sua âncora favorita.</div>
+      </div>
+
+      <div class="bar-row">
+        <div class="bar-header">
+          <span class="bar-label">Consenso da Comunidade</span>
+          <span class="bar-val">${commScore}%</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width: ${commScore}%"></div>
+        </div>
+        <div class="bar-note">Nota média de ${x.c.toFixed(1)}/10 entre os usuários do ${PROVIDER_NAMES[STATE.prov]}.</div>
+      </div>
+
+      ${x.dropWarning ? `
+        <div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--bd);color:var(--warn);font-size:12px">
+          ⚠ <b>Atenção:</b> Possui similaridades com <b>${x.dropWarning}</b>, que você largou.
+        </div>
+      ` : ''}
+    </div>
+
+    <!-- Onde Assistir -->
+    <div class="streaming-section">
+      <div class="streaming-title">
+        <span>▶</span> Onde assistir (Possível disponibilidade)
+      </div>
+      <div class="streaming-pills">
+        ${x.streaming.map(s => `
+          <span class="stream-tag ${x.inSub && s === 'Crunchyroll' ? 'subscribed' : ''}">
+            ${s} ${x.inSub && s === 'Crunchyroll' ? '✓ Na sua assinatura' : ''}
+          </span>
+        `).join('')}
+      </div>
+      <div class="stream-disclaimer">
+        Indicação de disponibilidade regional. O AniMatch lê sua lista planejada e não altera o provedor externo.
+      </div>
+    </div>
+
+    <!-- Ações Finais -->
+    <div class="drawer-actions">
+      <a class="btn-primary-action" href="#" onclick="alert('Redirecionaria para o ${PROVIDER_NAMES[STATE.prov]}');return false;">
+        Abrir no ${PROVIDER_NAMES[STATE.prov]} ↗
+      </a>
+      <button class="btn-secondary-action" data-sim="${x.id}">✨ Similares</button>
+    </div>
+  `;
+}
+
+// Event Listeners
+document.addEventListener('click', e => {
+  const target = e.target.closest('[data-open],[data-close],[data-sim],[data-asopen],[data-as],[data-view],[data-pop],[data-more],[data-back],[data-theme-toggle],[data-provlink],[data-toggle-franchise],[data-toggle-synopsis],#drawer-dim');
+  if (!target) {
+    if (STATE.pop && !e.target.closest('.pop-menu')) {
+      STATE.pop = false;
+      render();
+    }
+    return;
+  }
+
+  const d = target.dataset;
+
+  // Toggle do acordeão de Franquia (no card)
+  if (d.toggleFranchise !== undefined) {
+    e.stopPropagation();
+    const id = +d.toggleFranchise;
+    if (STATE.expandedFranchises.has(id)) {
+      STATE.expandedFranchises.delete(id);
+    } else {
+      STATE.expandedFranchises.add(id);
+    }
+    render();
+    return;
+  }
+
+  // Toggle de sinopse traduzida / original
+  if (d.toggleSynopsis !== undefined) {
+    e.stopPropagation();
+    STATE.showOriginalSynopsis = !STATE.showOriginalSynopsis;
+    renderDrawer();
+    return;
+  }
+
+  if (d.provlink !== undefined) {
+    e.stopPropagation();
+    alert(`Abriria o título no ${PROVIDER_NAMES[STATE.prov]}`);
+    return;
+  }
+
+  if (d.sim !== undefined) {
+    e.stopPropagation();
+    const item = findAnimeById(+d.sim);
+    STATE.sim = item;
+    STATE.sel = null;
+    STATE.shown = 8;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } else if (d.open !== undefined) {
+    STATE.sel = findAnimeById(+d.open);
+    STATE.showOriginalSynopsis = false;
+  } else if (d.close !== undefined || target.id === 'drawer-dim') {
+    STATE.sel = null;
+  } else if (d.back !== undefined) {
+    STATE.sim = null;
+    STATE.shown = 8;
+  } else if (d.view) {
+    STATE.view = d.view;
+  } else if (d.asopen !== undefined) {
+    STATE.as.on = !STATE.as.on;
+    if (!STATE.as.on) { STATE.as.time = ''; STATE.as.mood = ''; }
+  } else if (d.as) {
+    const [k, val] = d.as.split(':');
+    STATE.as[k] = STATE.as[k] === val ? '' : val;
+  } else if (d.themeToggle !== undefined) {
+    const nextTheme = STATE.theme === 'dark' ? 'light' : 'dark';
+    STATE.theme = nextTheme;
+    document.documentElement.setAttribute('data-theme', nextTheme);
+  } else if (d.pop !== undefined) {
+    STATE.pop = !STATE.pop;
+  } else if (d.more !== undefined) {
+    STATE.shown += 8;
+  }
+
+  render();
+});
+
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.k) {
+    STATE[t.dataset.k] = t.value.startsWith('Todos') ? '' : t.value;
+    render();
+  }
+  if (t.dataset.t) {
+    STATE[t.dataset.t] = t.checked;
+    render();
+  }
+});
+
+document.addEventListener('input', e => {
+  if (e.target.id === 'q') {
+    STATE.q = e.target.value;
+    render();
+  }
+});
+
+render();
+</script>
+</body>
+</html>
