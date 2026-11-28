@@ -517,10 +517,9 @@ export default function RecommendationGrid({
                     onClick={handleLoadMore}
                     data-testid="load-more-btn"
                   >
-                    {t('recommendationGrid.loadMoreWithCount', {
+                    {t('recommendationGrid.loadMoreBatch', {
                       count: Math.min(BATCH_STEP, remainingRecommendations.length - visibleCount),
-                      remaining: Math.max(0, remainingRecommendations.length - visibleCount),
-                      defaultValue: `${t('recommendationGrid.loadMore', 'Carregar mais animes')} (${Math.min(BATCH_STEP, remainingRecommendations.length - visibleCount)} de ${Math.max(0, remainingRecommendations.length - visibleCount)} restantes)`,
+                      defaultValue: `Mostrar mais ${Math.min(BATCH_STEP, remainingRecommendations.length - visibleCount)}`,
                     })}
                   </button>
                 </div>
@@ -638,10 +637,9 @@ export default function RecommendationGrid({
                 onClick={handleLoadMore}
                 data-testid="load-more-btn"
               >
-                {t('recommendationGrid.loadMoreWithCount', {
+                {t('recommendationGrid.loadMoreBatch', {
                   count: Math.min(BATCH_STEP, baseRecommendations.length - visibleCount),
-                  remaining: Math.max(0, baseRecommendations.length - visibleCount),
-                  defaultValue: `${t('recommendationGrid.loadMore', 'Carregar mais animes')} (${Math.min(BATCH_STEP, baseRecommendations.length - visibleCount)} de ${Math.max(0, baseRecommendations.length - visibleCount)} restantes)`,
+                  defaultValue: `Mostrar mais ${Math.min(BATCH_STEP, baseRecommendations.length - visibleCount)}`,
                 })}
               </button>
             </div>

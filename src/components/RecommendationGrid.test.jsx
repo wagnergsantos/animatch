@@ -118,7 +118,7 @@ describe('RecommendationGrid', () => {
 
     const loadMoreBtn = screen.getByTestId('load-more-btn')
     expect(loadMoreBtn).toBeInTheDocument()
-    expect(loadMoreBtn).toHaveTextContent(/Carregar mais animes/i)
+    expect(loadMoreBtn).toHaveTextContent(/Mostrar mais/i)
 
     // Inicialmente mostra 24 cards
     expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(24)

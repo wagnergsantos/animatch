@@ -6,6 +6,7 @@ import {
   isSameFranchise,
   isSameFranchiseAnime,
   dedupeAnchorsByFranchise,
+  extractBaseFranchiseTitle,
   isAlternativeAdaptation,
   pickFranchiseRoot,
   groupRecommendationsByFranchise,
@@ -1399,6 +1400,17 @@ describe('groupRecommendationsByFranchise', () => {
     it('returns empty array when anchors is null or empty', () => {
       expect(dedupeAnchorsByFranchise([])).toEqual([])
       expect(dedupeAnchorsByFranchise(null)).toEqual([])
+    })
+  })
+
+  describe('extractBaseFranchiseTitle', () => {
+    it('shortens long franchise titles to the root name preserving case', () => {
+      expect(extractBaseFranchiseTitle('Demon Slayer -Kimetsu no Yaiba- The Movie: Mugen Train')).toBe('Demon Slayer')
+      expect(extractBaseFranchiseTitle('Attack on Titan: No Regrets')).toBe('Attack on Titan')
+      expect(extractBaseFranchiseTitle('Steins;Gate (2011)')).toBe('Steins;Gate')
+      expect(extractBaseFranchiseTitle('Mob Psycho 100 II')).toBe('Mob Psycho 100')
+      expect(extractBaseFranchiseTitle('')).toBe('')
+      expect(extractBaseFranchiseTitle(null)).toBe('')
     })
   })
 })

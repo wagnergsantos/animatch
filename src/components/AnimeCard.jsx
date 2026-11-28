@@ -5,7 +5,7 @@ import BadgeIcon from './BadgeIcon.jsx'
 import { translateGenre, sortGenresBySpecificity } from '../lib/genreTranslations.js'
 import { sanitizeSynopsis } from '../lib/synopsisSanitizer.js'
 import { isSafeExternalUrl, matchesUserSubscriptions } from '../logic/streaming.js'
-import { dedupeAnchorsByFranchise } from '../logic/recommender.js'
+import { dedupeAnchorsByFranchise, extractBaseFranchiseTitle } from '../logic/recommender.js'
 import { useImageFallback } from '../hooks/useImageFallback.js'
 import styles from './AnimeCard.module.css'
 
@@ -488,10 +488,13 @@ export default function AnimeCard({
               const dedupedAnchors = dedupeAnchorsByFranchise(anime.anchorAnimes)
               const primaryItem = dedupedAnchors[0]
               const primaryAnchor = primaryItem?.anime || anime.anchorAnimes[0]
-              const anchorTitle = typeof primaryAnchor?.title === 'object'
+              const rawAnchorTitle = typeof primaryAnchor?.title === 'object'
                 ? (primaryAnchor.title.english || primaryAnchor.title.romaji || primaryAnchor.title.userPreferred)
                 : (primaryAnchor?.title || primaryAnchor?.name)
-              if (anchorTitle) {
+              if (rawAnchorTitle) {
+                const anchorTitle = (primaryItem?.count > 1 || rawAnchorTitle.length > 25)
+                  ? extractBaseFranchiseTitle(rawAnchorTitle)
+                  : rawAnchorTitle
                 const scoreVal = primaryItem?.maxScore ?? primaryAnchor?.score
                 const anchorScore = typeof scoreVal === 'number' && scoreVal > 0
                   ? ` (★ ${(scoreVal <= 10 ? scoreVal : scoreVal / 10).toFixed(1)})`

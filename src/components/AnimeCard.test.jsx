@@ -570,16 +570,17 @@ describe('AnimeCard', () => {
     expect(screen.queryByText('Comédia')).not.toBeInTheDocument()
   })
 
-  it('dedupes anchor franchise entries in card reason and shows count when > 1', () => {
+  it('dedupes anchor franchise entries in card reason, shortens long anchor names and shows count when > 1', () => {
     const anime = {
-      title: 'Legend of the Galactic Heroes',
+      title: 'Made in Abyss',
       anchorAnimes: [
-        { id: 1, title: 'Cyberpunk: Edgerunners 2', score: 9.0 },
-        { id: 2, title: 'Cyberpunk: Edgerunners', score: 10.0 },
+        { id: 1, title: 'Demon Slayer -Kimetsu no Yaiba- The Movie: Mugen Train', score: 10.0 },
+        { id: 2, title: 'Demon Slayer Season 2', score: 9.0 },
+        { id: 3, title: 'Demon Slayer Season 3', score: 9.5 },
       ],
     }
     render(<AnimeCard anime={anime} />)
-    expect(screen.getByText(/Porque você amou Cyberpunk: Edgerunners \(★ 10\.0\) · 2 obras/i)).toBeInTheDocument()
+    expect(screen.getByText(/Porque você amou Demon Slayer \(★ 10\.0\) · 3 obras/i)).toBeInTheDocument()
   })
 })
 

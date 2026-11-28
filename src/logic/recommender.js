@@ -234,6 +234,25 @@ export function normalizeFranchiseTitle(title) {
     .trim()
 }
 
+/**
+ * Extrai o título limpo e conciso da franquia raiz (mantendo capitalização original).
+ * Ex: "Demon Slayer -Kimetsu no Yaiba- The Movie: Mugen Train" -> "Demon Slayer"
+ * Ex: "Attack on Titan: No Regrets" -> "Attack on Titan"
+ * @param {string} title
+ * @returns {string}
+ */
+export function extractBaseFranchiseTitle(title) {
+  if (!title || typeof title !== 'string') return ''
+  const cleaned = title.replace(/\s*(\(|\[).*?(\)|\])/g, '').trim()
+  const parts = cleaned.split(/\s*[:–—]\s*|\s+-\s*|\s+-\b/)
+  const base = parts[0] ? parts[0].trim().replace(/\s*-$/, '') : cleaned
+  const withoutSuffix = base.replace(
+    /\s+(the movie|movie|ova|ona|special|\d+(st|nd|rd|th)? season|season\s*\d+|part\s*\d+|[ivx]+)\b.*$/i,
+    ''
+  ).trim()
+  return withoutSuffix || base || cleaned
+}
+
 export function isSameFranchise(title1, title2) {
   const norm1 = normalizeFranchiseTitle(title1)
   const norm2 = normalizeFranchiseTitle(title2)

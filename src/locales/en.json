@@ -392,6 +392,7 @@
     "alternativeAdaptationNoYear": "Alternative adaptation",
     "loadMore": "Load more anime",
     "loadMoreWithCount": "Load more anime ({{count}} of {{remaining}} remaining)",
+    "loadMoreBatch": "Show {{count}} more",
     "loadingMore": "Loading {{count}} more anime...",
     "srCount": "{{count}} recommendations found",
     "srLoading": "Updating recommendations...",
