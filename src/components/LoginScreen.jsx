@@ -260,8 +260,7 @@ export default function LoginScreen({
                   loading="lazy"
                 />
                 <span className={`${styles['example-badge']} ${styles['example-badge--gem']}`} title={t('labels.badge_ACCLAIMED')}>
-                  <BadgeIcon type="ACCLAIMED" size={13} className={styles['example-badge-icon']} />
-                  <span>{t('labels.badge_ACCLAIMED').replace(/^[^\w\s\u00C0-\u00FF]+/u, '').trim()}</span>
+                  <BadgeIcon type="ACCLAIMED" size={14} className={styles['example-badge-icon']} />
                 </span>
                 <a
                   href="https://anilist.co/anime/128547"
@@ -275,50 +274,45 @@ export default function LoginScreen({
               </div>
 
               <div className={styles['example-card-body']}>
-                <div className={styles['example-card-meta']}>2021 • 13 {t('landing.meta_eps', 'eps')} • {t('landing.meta_finished', 'Finalizado')}</div>
-                <div className={styles['example-card-header']}>
-                  <h3 className={styles['example-card-title']} title="ODDTAXI">ODDTAXI</h3>
-                  <p className={styles['example-card-subtitle']}>Odd Taxi</p>
-                </div>
-
                 <div className={styles['example-card-scores']}>
-                  <div className={styles['example-score-row']}>
-                    <span className={styles['example-score-name']}>Match:</span>
-                    <span className={styles['example-score-primary']}>9.30/10</span>
-                  </div>
-                  <div className={styles['example-score-row']}>
-                    <span className={styles['example-score-name']}>
-                      {t('landing.card_community', 'Comunidade')}
-                      <button
-                        type="button"
-                        className={styles['example-info-btn']}
-                        aria-label={t('landing.card_community_info_label', 'Informações sobre a Comunidade: calculada a partir das avaliações públicas registradas pelos usuários no AniList.')}
-                        title={t('landing.card_community_info_title', 'Média de notas registrada pelos usuários no provedor de origem (AniList)')}
-                        onClick={(e) => {
-                          e.currentTarget.focus()
-                        }}
-                      >
-                        <svg className={styles['example-info-icon']} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <circle cx="12" cy="12" r="10" />
-                          <line x1="12" y1="16" x2="12" y2="12" />
-                          <line x1="12" y1="8" x2="12.01" y2="8" />
-                        </svg>
-                      </button>
-                      :
-                    </span>
-                    <span className={styles['example-score-muted']}>8.68/10</span>
-                  </div>
+                  <span className={`${styles['example-match-badge']} ${styles['example-match-badge--top']}`}>
+                    {t('labels.match', 'Match')} 93%
+                  </span>
+                  <span className={styles['example-score-general']} title={t('landing.card_community_info_title', 'Média de notas registrada pelos usuários no provedor de origem (AniList)')}>
+                    {t('labels.communityGeneral', { score: '8.7', defaultValue: '★ 8.7 geral' })}
+                  </span>
                 </div>
 
                 <div className={styles['example-card-reason']}>
-                  <span className={styles['example-reason-icon']} aria-hidden="true">💡</span>
+                  <svg
+                    className={styles['example-reason-icon']}
+                    width="13"
+                    height="13"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-1 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" />
+                    <path d="M9 18h6" />
+                    <path d="M10 22h4" />
+                  </svg>
                   <p className={styles['example-reason-text']}>
                     {t('landing.card1_reason')}
                   </p>
                 </div>
 
+                <div className={styles['example-card-header']}>
+                  <h3 className={styles['example-card-title']} title="ODDTAXI">ODDTAXI</h3>
+                  <p className={styles['example-card-subtitle']}>Odd Taxi</p>
+                </div>
+                <div className={styles['example-card-meta']}>2021 • 13 {t('landing.meta_eps', 'eps')} • {t('landing.meta_finished', 'Finalizado')}</div>
+
                 <div className={styles['example-card-genres']}>
-                  {(Array.isArray(t('landing.card1_genres', { returnObjects: true })) ? t('landing.card1_genres', { returnObjects: true }) : ['Mistério', 'Drama', 'Thriller']).map((genre) => (
+                  {(Array.isArray(t('landing.card1_genres', { returnObjects: true })) ? t('landing.card1_genres', { returnObjects: true }) : ['Mistério', 'Drama']).slice(0, 2).map((genre) => (
                     <span key={genre} className={styles['example-genre-pill']}>{genre}</span>
                   ))}
                 </div>
@@ -335,8 +329,7 @@ export default function LoginScreen({
                   loading="lazy"
                 />
                 <span className={`${styles['example-badge']} ${styles['example-badge--consensus']}`} title={t('labels.badge_STRONG_CONSENSUS')}>
-                  <BadgeIcon type="STRONG_CONSENSUS" size={13} className={styles['example-badge-icon']} />
-                  <span>{t('labels.badge_STRONG_CONSENSUS').replace(/^[^\w\s\u00C0-\u00FF]+/u, '').trim()}</span>
+                  <BadgeIcon type="STRONG_CONSENSUS" size={14} className={styles['example-badge-icon']} />
                 </span>
                 <a
                   href="https://anilist.co/anime/128546"
@@ -350,50 +343,45 @@ export default function LoginScreen({
               </div>
 
               <div className={styles['example-card-body']}>
-                <div className={styles['example-card-meta']}>2021 • 13 {t('landing.meta_eps', 'eps')} • {t('landing.meta_finished', 'Finalizado')}</div>
-                <div className={styles['example-card-header']}>
-                  <h3 className={styles['example-card-title']} title="Vivy: Fluorite Eye's Song">Vivy: Fluorite Eye's Song</h3>
-                  <p className={styles['example-card-subtitle']}>Vivy -Fluorite Eye's Song-</p>
-                </div>
-
                 <div className={styles['example-card-scores']}>
-                  <div className={styles['example-score-row']}>
-                    <span className={styles['example-score-name']}>Match:</span>
-                    <span className={styles['example-score-primary']}>8.85/10</span>
-                  </div>
-                  <div className={styles['example-score-row']}>
-                    <span className={styles['example-score-name']}>
-                      {t('landing.card_community', 'Comunidade')}
-                      <button
-                        type="button"
-                        className={styles['example-info-btn']}
-                        aria-label={t('landing.card_community_info_label', 'Informações sobre a Comunidade: calculada a partir das avaliações públicas registradas pelos usuários no AniList.')}
-                        title={t('landing.card_community_info_title', 'Média de notas registrada pelos usuários no provedor de origem (AniList)')}
-                        onClick={(e) => {
-                          e.currentTarget.focus()
-                        }}
-                      >
-                        <svg className={styles['example-info-icon']} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <circle cx="12" cy="12" r="10" />
-                          <line x1="12" y1="16" x2="12" y2="12" />
-                          <line x1="12" y1="8" x2="12.01" y2="8" />
-                        </svg>
-                      </button>
-                      :
-                    </span>
-                    <span className={styles['example-score-muted']}>8.36/10</span>
-                  </div>
+                  <span className={`${styles['example-match-badge']} ${styles['example-match-badge--high']}`}>
+                    {t('labels.match', 'Match')} 89%
+                  </span>
+                  <span className={styles['example-score-general']} title={t('landing.card_community_info_title', 'Média de notas registrada pelos usuários no provedor de origem (AniList)')}>
+                    {t('labels.communityGeneral', { score: '8.4', defaultValue: '★ 8.4 geral' })}
+                  </span>
                 </div>
 
                 <div className={styles['example-card-reason']}>
-                  <span className={styles['example-reason-icon']} aria-hidden="true">💡</span>
+                  <svg
+                    className={styles['example-reason-icon']}
+                    width="13"
+                    height="13"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-1 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" />
+                    <path d="M9 18h6" />
+                    <path d="M10 22h4" />
+                  </svg>
                   <p className={styles['example-reason-text']}>
                     {t('landing.card2_reason')}
                   </p>
                 </div>
 
+                <div className={styles['example-card-header']}>
+                  <h3 className={styles['example-card-title']} title="Vivy: Fluorite Eye's Song">Vivy: Fluorite Eye's Song</h3>
+                  <p className={styles['example-card-subtitle']}>Vivy -Fluorite Eye's Song-</p>
+                </div>
+                <div className={styles['example-card-meta']}>2021 • 13 {t('landing.meta_eps', 'eps')} • {t('landing.meta_finished', 'Finalizado')}</div>
+
                 <div className={styles['example-card-genres']}>
-                  {(Array.isArray(t('landing.card2_genres', { returnObjects: true })) ? t('landing.card2_genres', { returnObjects: true }) : ['Sci-Fi', 'Ação', 'Música']).map((genre) => (
+                  {(Array.isArray(t('landing.card2_genres', { returnObjects: true })) ? t('landing.card2_genres', { returnObjects: true }) : ['Sci-Fi', 'Ação']).slice(0, 2).map((genre) => (
                     <span key={genre} className={styles['example-genre-pill']}>{genre}</span>
                   ))}
                 </div>
@@ -410,8 +398,7 @@ export default function LoginScreen({
                   loading="lazy"
                 />
                 <span className={`${styles['example-badge']} ${styles['example-badge--discovery']}`} title={t('labels.badge_DISCOVERY')}>
-                  <BadgeIcon type="DISCOVERY" size={13} className={styles['example-badge-icon']} />
-                  <span>{t('labels.badge_DISCOVERY').replace(/^[^\w\s\u00C0-\u00FF]+/u, '').trim()}</span>
+                  <BadgeIcon type="DISCOVERY" size={14} className={styles['example-badge-icon']} />
                 </span>
                 <a
                   href="https://anilist.co/anime/109298"
@@ -425,50 +412,45 @@ export default function LoginScreen({
               </div>
 
               <div className={styles['example-card-body']}>
-                <div className={styles['example-card-meta']}>2020 • 12 {t('landing.meta_eps', 'eps')} • {t('landing.meta_finished', 'Finalizado')}</div>
-                <div className={styles['example-card-header']}>
-                  <h3 className={styles['example-card-title']} title="Keep Your Hands Off Eizouken!">Keep Your Hands Off Eizouken!</h3>
-                  <p className={styles['example-card-subtitle']}>Eizouken ni wa Te wo Dasu na!</p>
-                </div>
-
                 <div className={styles['example-card-scores']}>
-                  <div className={styles['example-score-row']}>
-                    <span className={styles['example-score-name']}>Match:</span>
-                    <span className={styles['example-score-primary']}>8.40/10</span>
-                  </div>
-                  <div className={styles['example-score-row']}>
-                    <span className={styles['example-score-name']}>
-                      {t('landing.card_community', 'Comunidade')}
-                      <button
-                        type="button"
-                        className={styles['example-info-btn']}
-                        aria-label={t('landing.card_community_info_label', 'Informações sobre a Comunidade: calculada a partir das avaliações públicas registradas pelos usuários no AniList.')}
-                        title={t('landing.card_community_info_title', 'Média de notas registrada pelos usuários no provedor de origem (AniList)')}
-                        onClick={(e) => {
-                          e.currentTarget.focus()
-                        }}
-                      >
-                        <svg className={styles['example-info-icon']} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <circle cx="12" cy="12" r="10" />
-                          <line x1="12" y1="16" x2="12" y2="12" />
-                          <line x1="12" y1="8" x2="12.01" y2="8" />
-                        </svg>
-                      </button>
-                      :
-                    </span>
-                    <span className={styles['example-score-muted']}>8.10/10</span>
-                  </div>
+                  <span className={`${styles['example-match-badge']} ${styles['example-match-badge--mid']}`}>
+                    {t('labels.match', 'Match')} 84%
+                  </span>
+                  <span className={styles['example-score-general']} title={t('landing.card_community_info_title', 'Média de notas registrada pelos usuários no provedor de origem (AniList)')}>
+                    {t('labels.communityGeneral', { score: '8.1', defaultValue: '★ 8.1 geral' })}
+                  </span>
                 </div>
 
                 <div className={styles['example-card-reason']}>
-                  <span className={styles['example-reason-icon']} aria-hidden="true">💡</span>
+                  <svg
+                    className={styles['example-reason-icon']}
+                    width="13"
+                    height="13"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-1 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" />
+                    <path d="M9 18h6" />
+                    <path d="M10 22h4" />
+                  </svg>
                   <p className={styles['example-reason-text']}>
                     {t('landing.card3_reason')}
                   </p>
                 </div>
 
+                <div className={styles['example-card-header']}>
+                  <h3 className={styles['example-card-title']} title="Keep Your Hands Off Eizouken!">Keep Your Hands Off Eizouken!</h3>
+                  <p className={styles['example-card-subtitle']}>Eizouken ni wa Te wo Dasu na!</p>
+                </div>
+                <div className={styles['example-card-meta']}>2020 • 12 {t('landing.meta_eps', 'eps')} • {t('landing.meta_finished', 'Finalizado')}</div>
+
                 <div className={styles['example-card-genres']}>
-                  {(Array.isArray(t('landing.card3_genres', { returnObjects: true })) ? t('landing.card3_genres', { returnObjects: true }) : ['Comédia', 'Slice of Life', 'Aventura']).map((genre) => (
+                  {(Array.isArray(t('landing.card3_genres', { returnObjects: true })) ? t('landing.card3_genres', { returnObjects: true }) : ['Comédia', 'Aventura']).slice(0, 2).map((genre) => (
                     <span key={genre} className={styles['example-genre-pill']}>{genre}</span>
                   ))}
                 </div>
