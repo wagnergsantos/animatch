@@ -98,21 +98,56 @@ export async function translateSynopsis(text, options = {}) {
     return { translatedText: cached, source: 'cache' }
   }
 
-  const response = await fetch('/api/translate', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-Requested-With': 'Animatch-Client',
-    },
-    body: JSON.stringify({
-      text,
-      targetLang,
-      animeId,
-      title,
-      provider,
-    }),
-    signal,
-  })
+  const requestPayload = {
+    text,
+    targetLang,
+    animeId,
+    title,
+    provider,
+  }
+
+  const requestHeaders = {
+    'Content-Type': 'application/json',
+    'X-Requested-With': 'Animatch-Client',
+  }
+
+  let response
+  try {
+    response = await fetch('/api/translate', {
+      method: 'POST',
+      headers: requestHeaders,
+      body: JSON.stringify(requestPayload),
+      signal,
+    })
+  } catch (err) {
+    if (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+      try {
+        response = await fetch('https://animatch-app.pages.dev/api/translate', {
+          method: 'POST',
+          headers: requestHeaders,
+          body: JSON.stringify(requestPayload),
+          signal,
+        })
+      } catch {
+        throw err
+      }
+    } else {
+      throw err
+    }
+  }
+
+  if (response && response.status === 404 && typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+    try {
+      response = await fetch('https://animatch-app.pages.dev/api/translate', {
+        method: 'POST',
+        headers: requestHeaders,
+        body: JSON.stringify(requestPayload),
+        signal,
+      })
+    } catch {
+      // Ignora erro de fallback e segue com tratamento padrão
+    }
+  }
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}))

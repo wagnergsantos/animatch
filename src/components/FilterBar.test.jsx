@@ -1,12 +1,12 @@
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import FilterBar from './FilterBar.jsx'
 import ResultsActions from './ResultsActions.jsx'
 
 const openFilters = () => fireEvent.click(screen.getByRole('button', { name: /^Filtros/ }))
 
 describe('FilterBar', () => {
-  it('renders search input, genre filter, sort selector, and format filter in popover', () => {
+  it('renders search input, genre filter, sort selector, and format filter in popover', async () => {
     const onSelectGenre = vi.fn()
     const onSearchChange = vi.fn()
     const onSelectFormat = vi.fn()
@@ -27,11 +27,13 @@ describe('FilterBar', () => {
 
     expect(screen.getByPlaceholderText('🔍 Buscar por nome...')).toBeInTheDocument()
 
-    // Test search change
+    // Test search change with debounce
     fireEvent.change(screen.getByPlaceholderText('🔍 Buscar por nome...'), {
       target: { value: 'Frieren' },
     })
-    expect(onSearchChange).toHaveBeenCalledWith('Frieren')
+    await waitFor(() => {
+      expect(onSearchChange).toHaveBeenCalledWith('Frieren')
+    })
 
     // Test genre select change
     const genreSelect = screen.getByDisplayValue('Todos os Gêneros')
@@ -354,6 +356,31 @@ describe('FilterBar', () => {
 
     fireEvent.click(checkbox)
     expect(handleDiversityChange).toHaveBeenCalledWith(true)
+  })
+
+  it('renders assistant toggle button when onToggleAssistant is provided and triggers on click', () => {
+    const handleToggleAssistant = vi.fn()
+    const { rerender } = render(
+      <FilterBar
+        onToggleAssistant={handleToggleAssistant}
+        isAssistantOpen={false}
+      />
+    )
+
+    const btn = screen.getByTestId('toggle-assistant-btn')
+    expect(btn).toBeInTheDocument()
+    expect(btn).toHaveAttribute('aria-expanded', 'false')
+
+    fireEvent.click(btn)
+    expect(handleToggleAssistant).toHaveBeenCalledTimes(1)
+
+    rerender(
+      <FilterBar
+        onToggleAssistant={handleToggleAssistant}
+        isAssistantOpen={true}
+      />
+    )
+    expect(screen.getByTestId('toggle-assistant-btn')).toHaveAttribute('aria-expanded', 'true')
   })
 })
 

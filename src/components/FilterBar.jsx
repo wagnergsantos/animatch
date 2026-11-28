@@ -83,8 +83,32 @@ export default function FilterBar({
   onGenreSortModeChange,
   isDiversityEnabled = false,
   onDiversityChange,
+  isAssistantOpen = false,
+  onToggleAssistant,
+  debounceMs = 250,
 }) {
   const { t } = useTranslation()
+  const [localSearch, setLocalSearch] = useState(searchQuery || '')
+
+  useEffect(() => {
+    setLocalSearch(searchQuery || '')
+  }, [searchQuery])
+
+  useEffect(() => {
+    if (debounceMs <= 0) {
+      if (localSearch !== searchQuery) {
+        onSearchChange?.(localSearch)
+      }
+      return undefined
+    }
+    const handler = setTimeout(() => {
+      if (localSearch !== searchQuery) {
+        onSearchChange?.(localSearch)
+      }
+    }, debounceMs)
+    return () => clearTimeout(handler)
+  }, [localSearch, searchQuery, onSearchChange, debounceMs])
+
   const [uncontrolledSortMode, setUncontrolledSortMode] = useState(genreSortMode || 'score')
   const effectiveGenreSortMode = genreSortMode ?? uncontrolledSortMode
 
@@ -230,9 +254,29 @@ export default function FilterBar({
           className={styles['filter-search']}
           placeholder={t('filter.searchPlaceholder')}
           aria-label={t('filter.searchLabel')}
-          value={searchQuery}
-          onChange={(e) => onSearchChange && onSearchChange(e.target.value)}
+          value={localSearch}
+          onChange={(e) => setLocalSearch(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              onSearchChange?.(localSearch)
+            }
+          }}
         />
+
+        {onToggleAssistant && (
+          <button
+            id="filter-assistant-btn"
+            type="button"
+            className={`${styles['filter-select']} ${styles['btn-assistant']} ${isAssistantOpen ? styles['btn-assistant--on'] : ''}`}
+            onClick={onToggleAssistant}
+            aria-expanded={isAssistantOpen}
+            data-testid="toggle-assistant-btn"
+            title={t('assistant.btnTitle', 'O que assistir hoje? Assistente rápido')}
+          >
+            <span aria-hidden="true">🎯</span>
+            <span>{t('assistant.btnLabel', 'O que assistir hoje?')}</span>
+          </button>
+        )}
 
         <div className={styles['filter-genre-group']}>
           <select

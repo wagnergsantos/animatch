@@ -2,28 +2,23 @@ import { Fragment, useEffect, useMemo, useState, useDeferredValue } from 'react'
 import { useTranslation } from 'react-i18next'
 import AnimeCard from './AnimeCard.jsx'
 import AnimeRow from './AnimeRow.jsx'
+import RowCarousel from './RowCarousel.jsx'
 import { resolveYear, groupRecommendationsByFranchise } from '../logic/recommender.js'
 import { applyMMRDiversity } from '../logic/diversity.js'
 import styles from './RecommendationGrid.module.css'
 import cardStyles from './AnimeCard.module.css'
 
-// Paginação progressiva por lote:
-// Mostra 24 animes inicialmente e adiciona botão explícito "Carregar mais"
-// para garantir que o rodapé institucional e anúncios AdSense sejam sempre alcançáveis.
 export const INITIAL_BATCH_SIZE = 24
 const BATCH_STEP = 24
 
-// O skeleton de loading reaproveita classes reais de AnimeCard.module.css
-// (anime-card, anime-card__image-wrapper, anime-card__body) pra ter a mesma
-// "silhueta" visual do card de verdade enquanto carrega. `anime-card--skeleton`
-// e `skeleton` (via .skeleton global de src/index.css) não têm equivalente
-// local — o primeiro é um className sem estilo correspondente em lugar
-// nenhum (já era assim antes da migração pra CSS Modules, não modifiquei);
-// o segundo é intencionalmente global, não precisa de import.
-function SkeletonCard() {
+function SkeletonCard({ variant = 'portrait' }) {
+  const isLandscape = variant === 'landscape'
+  const cardClasses = `${cardStyles['anime-card']} ${isLandscape ? cardStyles['anime-card--landscape'] : ''} anime-card--skeleton`
+  const imageWrapperClasses = `${cardStyles['anime-card__image-wrapper']} ${isLandscape ? cardStyles['anime-card__image-wrapper--landscape'] : cardStyles['anime-card__image-wrapper--portrait']} skeleton`
+
   return (
-    <div className={`${cardStyles['anime-card']} anime-card--skeleton`} data-testid="skeleton">
-      <div className={`${cardStyles['anime-card__image-wrapper']} skeleton`} />
+    <div className={cardClasses} data-testid="skeleton" data-variant={variant}>
+      <div className={imageWrapperClasses} />
       <div className={cardStyles['anime-card__body']}>
         <div className="skeleton" style={{ height: '1.2rem', width: '80%', marginBottom: 'var(--space-2)' }} />
         <div className="skeleton" style={{ height: '1rem', width: '50%', marginBottom: 'var(--space-1)' }} />
@@ -41,6 +36,8 @@ export default function RecommendationGrid({
   titlePref = 'english', 
   subscriptions = [],
   viewMode = 'grid', 
+  feedMode = null,
+  onFeedModeChange = null,
   headerActions = null, 
   isLoadingMore = false,
   totalCount = 0,
@@ -48,10 +45,21 @@ export default function RecommendationGrid({
   isFiltered = false,
   isGroupFranchisesEnabled = true,
   onFilterSimilar = null,
+  onCardClick = null,
   isSimilarActive = false,
+  similarTargetAnime = null,
   enableDiversity = false
 }) {
   const { t } = useTranslation()
+
+  const similarTargetTitle = useMemo(() => {
+    if (!similarTargetAnime) return ''
+    const raw = similarTargetAnime?.title
+    if (typeof raw === 'object' && raw !== null) {
+      return raw.english || raw.romaji || raw.userPreferred || ''
+    }
+    return String(raw || similarTargetAnime?.name || '')
+  }, [similarTargetAnime])
 
   // Estado para franquias expandidas inline
   const [expandedFranchises, setExpandedFranchises] = useState(() => new Set())
@@ -80,7 +88,7 @@ export default function RecommendationGrid({
   // Lote visível controlado por botão ou observador opcional
   const [visibleCount, setVisibleCount] = useState(initialBatchSize)
 
-  const listKey = `${provider}|${viewMode}|${sortBy}|${safeRecommendations.length}:${safeRecommendations[0]?.id ?? ''}`
+  const listKey = `${provider}|${viewMode}|${feedMode}|${sortBy}|${safeRecommendations.length}:${safeRecommendations[0]?.id ?? ''}`
 
   useEffect(() => {
     setVisibleCount(initialBatchSize)
@@ -95,7 +103,6 @@ export default function RecommendationGrid({
   const baseRecommendations = useMemo(() => {
     if (!safeRecommendations || safeRecommendations.length === 0) return []
 
-    // If similarity active, keep similarity ranking directly
     if (isSimilarActive) {
       return safeRecommendations
     }
@@ -145,6 +152,55 @@ export default function RecommendationGrid({
       : grouped
   }, [safeRecommendations, sortBy, shouldGroupFranchises, isSimilarActive, isFiltered, enableDiversity])
 
+  const isForYouCurated = feedMode === 'foryou' && sortBy === 'predicted' && viewMode === 'grid' && !isFiltered && !isSimilarActive
+
+  const topPicks = useMemo(() => {
+    if (!isForYouCurated) return []
+    return baseRecommendations.slice(0, 3)
+  }, [isForYouCurated, baseRecommendations])
+
+  const remainingRecommendations = useMemo(() => {
+    if (!isForYouCurated) return []
+    return baseRecommendations.slice(3)
+  }, [isForYouCurated, baseRecommendations])
+
+  const visibleRemaining = useMemo(() => {
+    return remainingRecommendations.slice(0, visibleCount)
+  }, [remainingRecommendations, visibleCount])
+
+  const hasMoreRemaining = remainingRecommendations.length > visibleCount
+
+  const anchorShelves = useMemo(() => {
+    if (!isForYouCurated) return []
+
+    const anchorMap = new Map()
+    const pool = remainingRecommendations.length > 0 ? remainingRecommendations : []
+
+    pool.forEach((rec) => {
+      const primary = rec.anchorAnimes?.[0]
+      if (!primary) return
+      const title = typeof primary.title === 'object'
+        ? (primary.title.english || primary.title.romaji || primary.title.userPreferred)
+        : (primary.title || primary.name)
+      if (!title) return
+      const key = primary.id || title
+      if (!anchorMap.has(key)) {
+        anchorMap.set(key, {
+          id: key,
+          title,
+          score: typeof primary.score === 'number' && primary.score > 0 ? primary.score : null,
+          items: [],
+        })
+      }
+      anchorMap.get(key).items.push(rec)
+    })
+
+    return Array.from(anchorMap.values())
+      .filter((group) => group.items.length >= 2)
+      .sort((a, b) => b.items.length - a.items.length)
+      .slice(0, 4)
+  }, [isForYouCurated, remainingRecommendations])
+
   const visibleRoots = useMemo(
     () => baseRecommendations.slice(0, visibleCount),
     [baseRecommendations, visibleCount]
@@ -152,15 +208,73 @@ export default function RecommendationGrid({
   const hasMore = baseRecommendations.length > visibleCount
   const deferredCount = useDeferredValue(baseRecommendations.length)
 
+  const renderSegmentedControl = () => (
+    <div className={styles['views-bar']} data-testid="feed-views-bar">
+      <div className={styles['seg']} role="tablist" aria-label={t('dashboard.viewModes', 'Modos de visualização')}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={feedMode === 'foryou'}
+          className={`${styles['seg-btn']} ${feedMode === 'foryou' ? styles.active : ''}`}
+          onClick={() => onFeedModeChange?.('foryou')}
+          title={t('dashboard.views.foryouTitle', 'Feed curado estilo streaming com Destaques e Carrosséis')}
+          data-testid="feed-mode-foryou"
+        >
+          <span>{t('dashboard.views.foryou', 'Destaques')}</span>
+          <small>{t('dashboard.views.foryouSub', 'Carrosséis')}</small>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={feedMode === 'pure'}
+          className={`${styles['seg-btn']} ${feedMode === 'pure' ? styles.active : ''}`}
+          onClick={() => onFeedModeChange?.('pure')}
+          title={t('dashboard.views.pureTitle', 'Ordenação direta e estrita por afinidade (ranking)')}
+          data-testid="feed-mode-pure"
+        >
+          <span>{t('dashboard.views.pure', 'Mais afins')}</span>
+          <small>{t('dashboard.views.pureSub', 'Ranking')}</small>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={feedMode === 'season'}
+          className={`${styles['seg-btn']} ${feedMode === 'season' ? styles.active : ''}`}
+          onClick={() => onFeedModeChange?.('season')}
+          title={t('dashboard.views.seasonTitle', 'Títulos da sua lista em exibição na temporada atual')}
+          data-testid="feed-mode-season"
+        >
+          <span>{t('dashboard.views.season', 'Da temporada')}</span>
+        </button>
+      </div>
+    </div>
+  )
+
   if (isLoading) {
     return (
-      <section className="recommendation-grid">
+      <section className="recommendation-grid" data-testid="recommendation-grid">
+        {renderSegmentedControl()}
         <h2 className={styles['recommendation-grid__title']}>{t('recommendationGrid.calculating')}</h2>
-        <div className={styles['recommendation-grid__grid']}>
-          {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-            <SkeletonCard key={i} />
-          ))}
-        </div>
+        {feedMode === 'foryou' ? (
+          <>
+            <div className={styles['recommendation-grid__grid-top']} data-testid="skeleton-top-picks">
+              {[1, 2, 3].map((i) => (
+                <SkeletonCard key={`top-skel-${i}`} variant="landscape" />
+              ))}
+            </div>
+            <div className={styles['recommendation-grid__grid']} data-testid="skeleton-grid">
+              {[1, 2, 3, 4, 5, 6].map((i) => (
+                <SkeletonCard key={`skel-${i}`} variant="portrait" />
+              ))}
+            </div>
+          </>
+        ) : (
+          <div className={styles['recommendation-grid__grid']} data-testid="skeleton-grid">
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+              <SkeletonCard key={i} variant="portrait" />
+            ))}
+          </div>
+        )}
       </section>
     )
   }
@@ -169,127 +283,372 @@ export default function RecommendationGrid({
 
   if (!recommendations || recommendations.length === 0) {
     return (
-      <section className="recommendation-grid">
-        <h2 className={styles['recommendation-grid__title']}>{t('recommendationGrid.none')}</h2>
-        <p>{t('recommendationGrid.planToWatchPrompt', { provider: providerLabel })}</p>
+      <section className="recommendation-grid" data-testid="recommendation-grid">
+        {renderSegmentedControl()}
+        <h2 className={styles['recommendation-grid__title']}>
+          {feedMode === 'season'
+            ? t('recommendationGrid.noneSeason', 'Nenhum anime da sua lista de interesse está em exibição nesta temporada.')
+            : t('recommendationGrid.none')}
+        </h2>
+        <p>
+          {feedMode === 'season'
+            ? t('recommendationGrid.seasonNotice', 'Títulos da sua lista de interesse (PTW) em exibição na temporada atual.')
+            : t('recommendationGrid.planToWatchPrompt', { provider: providerLabel })}
+        </p>
       </section>
     )
   }
 
+  const getHeaderTitle = () => {
+    if (feedMode === 'pure') {
+      return `${t('recommendationGrid.pureTitle', 'Todos os títulos por afinidade prevista')} (${baseRecommendations.length})`
+    }
+    if (feedMode === 'season') {
+      return `${t('recommendationGrid.seasonTitle', 'Da sua lista em exibição na temporada')} (${baseRecommendations.length})`
+    }
+    if (shouldGroupFranchises && baseRecommendations.length < safeRecommendations.length) {
+      return t('recommendationGrid.headerWithGroups', {
+        groupsCount: baseRecommendations.length,
+        totalCount: safeRecommendations.length,
+        defaultValue: `Recomendações — O Que Assistir Agora (${baseRecommendations.length} recomendações, ${safeRecommendations.length} animes no total)`,
+      })
+    }
+    return t('recommendationGrid.header', { count: baseRecommendations.length })
+  }
+
   return (
-    <section className="recommendation-grid">
+    <section className="recommendation-grid" data-testid="recommendation-grid">
       <p className="sr-only" aria-live="polite" aria-atomic="true">
         {isLoadingMore
           ? t('recommendationGrid.srLoading')
           : t('recommendationGrid.srCount', { count: deferredCount })}
       </p>
-      <div className={styles['recommendation-grid__header']}>
-        <h2 className={styles['recommendation-grid__title']} style={{ marginBottom: 0 }}>
-          {shouldGroupFranchises && baseRecommendations.length < safeRecommendations.length
-            ? t('recommendationGrid.headerWithGroups', {
-                groupsCount: baseRecommendations.length,
-                totalCount: safeRecommendations.length,
-                defaultValue: `Recomendações — O Que Assistir Agora (${baseRecommendations.length} recomendações, ${safeRecommendations.length} animes no total)`,
-              })
-            : t('recommendationGrid.header', { count: baseRecommendations.length })}
-        </h2>
-        {headerActions}
-      </div>
-      {viewMode === 'list' ? (
-        <div className={styles['recommendation-grid__list']}>
-          {visibleRoots.map((rec, index) => {
-            const isExpanded = expandedFranchises.has(rec.id)
-            const hasChildren = shouldGroupFranchises && Array.isArray(rec.franchiseChildren) && rec.franchiseChildren.length > 0
-            return (
-              <Fragment key={rec.id}>
-                <AnimeRow
-                  anime={rec}
-                  titlePref={titlePref}
-                  subscriptions={subscriptions}
-                  priority={index < 8}
-                  isFranchiseExpanded={isExpanded}
-                  onToggleFranchise={(e) => toggleFranchise(rec.id, e)}
-                  onFilterSimilar={onFilterSimilar}
-                />
-                {isExpanded && hasChildren && (
-                  <div id={`franchise-children-${rec.id}`} style={{ display: 'contents' }}>
-                    {rec.franchiseChildren.map((child) => (
-                      <AnimeRow
-                        key={`${child.id}-franchise-child`}
-                        anime={{
-                          ...child,
-                          _isFranchiseChild: true,
-                          _parentFranchiseTitle: rec.title,
-                        }}
-                        titlePref={titlePref}
-                        subscriptions={subscriptions}
-                        priority={false}
-                        isFranchiseExpanded={false}
-                        onFilterSimilar={onFilterSimilar}
-                      />
-                    ))}
-                  </div>
-                )}
-              </Fragment>
-            )
-          })}
-        </div>
-      ) : (
-        <div className={styles['recommendation-grid__grid']}>
-          {visibleRoots.map((rec, index) => {
-            const isExpanded = expandedFranchises.has(rec.id)
-            const hasChildren = shouldGroupFranchises && Array.isArray(rec.franchiseChildren) && rec.franchiseChildren.length > 0
-            return (
-              <Fragment key={rec.id}>
-                <AnimeCard
-                  anime={rec}
-                  titlePref={titlePref}
-                  subscriptions={subscriptions}
-                  priority={index < 8}
-                  isFranchiseExpanded={isExpanded}
-                  onToggleFranchise={(e) => toggleFranchise(rec.id, e)}
-                  onFilterSimilar={onFilterSimilar}
-                />
-                {isExpanded && hasChildren && (
-                  <div id={`franchise-children-${rec.id}`} style={{ display: 'contents' }}>
-                    {rec.franchiseChildren.map((child) => (
-                      <AnimeCard
-                        key={`${child.id}-franchise-child`}
-                        anime={{
-                          ...child,
-                          _isFranchiseChild: true,
-                          _parentFranchiseTitle: rec.title,
-                        }}
-                        titlePref={titlePref}
-                        subscriptions={subscriptions}
-                        priority={false}
-                        isFranchiseExpanded={false}
-                        onFilterSimilar={onFilterSimilar}
-                      />
-                    ))}
-                  </div>
-                )}
-              </Fragment>
-            )
-          })}
-        </div>
-      )}
-      {hasMore && (
-        <div className={styles['load-more-container']}>
-          <button
-            type="button"
-            className={styles['load-more-btn']}
-            onClick={handleLoadMore}
-            data-testid="load-more-btn"
-          >
-            {t('recommendationGrid.loadMoreWithCount', {
-              count: Math.min(BATCH_STEP, baseRecommendations.length - visibleCount),
-              remaining: Math.max(0, baseRecommendations.length - visibleCount),
-              defaultValue: `${t('recommendationGrid.loadMore', 'Carregar mais animes')} (${Math.min(BATCH_STEP, baseRecommendations.length - visibleCount)} de ${Math.max(0, baseRecommendations.length - visibleCount)} restantes)`,
+
+      {renderSegmentedControl()}
+
+      {isForYouCurated ? (
+        <>
+          {/* Header com ações de visualização/exportação */}
+          <div className={styles['recommendation-grid__header']}>
+            <div className={styles['section-header-group']}>
+              <h2 className={styles['section-title']} style={{ margin: 0 }}>
+                {t('recommendationGrid.forYouTopTitle', 'Recomendações em Destaque')}
+                <small>{t('recommendationGrid.forYouTopSubtitle', 'principais apostas para o seu perfil')}</small>
+              </h2>
+            </div>
+            {headerActions}
+          </div>
+
+          {/* Top Picks 16:10 landscape */}
+          <div className={styles['recommendation-grid__grid-top']} data-testid="top-picks-grid">
+            {topPicks.map((rec, index) => {
+              const isExpanded = expandedFranchises.has(rec.id)
+              const hasChildren = shouldGroupFranchises && Array.isArray(rec.franchiseChildren) && rec.franchiseChildren.length > 0
+              return (
+                <Fragment key={`top-${rec.id}`}>
+                  <AnimeCard
+                    anime={rec}
+                    variant="landscape"
+                    titlePref={titlePref}
+                    subscriptions={subscriptions}
+                    priority={index < 3}
+                    isFranchiseExpanded={isExpanded}
+                    onToggleFranchise={(e) => toggleFranchise(rec.id, e)}
+                    onFilterSimilar={onFilterSimilar}
+                    onCardClick={onCardClick}
+                    similarTargetTitle={similarTargetTitle}
+                  />
+                  {isExpanded && hasChildren && (
+                    <div id={`franchise-children-${rec.id}`} style={{ display: 'contents' }}>
+                      {rec.franchiseChildren.map((child) => (
+                        <AnimeCard
+                          key={`${child.id}-franchise-child`}
+                          anime={{
+                            ...child,
+                            _isFranchiseChild: true,
+                            _parentFranchiseTitle: rec.title,
+                          }}
+                          variant="landscape"
+                          titlePref={titlePref}
+                          subscriptions={subscriptions}
+                          priority={false}
+                          isFranchiseExpanded={false}
+                          onFilterSimilar={onFilterSimilar}
+                          onCardClick={onCardClick}
+                          similarTargetTitle={similarTargetTitle}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </Fragment>
+              )
             })}
-          </button>
-        </div>
+          </div>
+
+          {/* Prateleiras horizontais por anime âncora */}
+          {anchorShelves.map((shelf) => {
+            const formattedScore = shelf.score != null
+              ? (shelf.score <= 10 ? shelf.score.toFixed(1) : (shelf.score / 10).toFixed(1))
+              : null
+            const subtitle = formattedScore != null
+              ? t('recommendationGrid.anchorRatingSubtitle', {
+                  score: formattedScore,
+                  defaultValue: `★ ${formattedScore} no seu histórico`,
+                })
+              : t('recommendationGrid.anchorHistorySubtitle', 'no seu histórico')
+
+            return (
+              <RowCarousel
+                key={`shelf-${shelf.id}`}
+                title={t('recommendationGrid.anchorShelfTitle', {
+                  anchor: shelf.title,
+                  defaultValue: `Porque você amou ${shelf.title}`,
+                })}
+                subtitle={subtitle}
+                ariaLabel={`Porque você amou ${shelf.title}`}
+              >
+                {shelf.items.map((rec) => {
+                  const isExpanded = expandedFranchises.has(rec.id)
+                  const hasChildren = shouldGroupFranchises && Array.isArray(rec.franchiseChildren) && rec.franchiseChildren.length > 0
+                  return (
+                    <Fragment key={`shelf-${shelf.id}-${rec.id}`}>
+                      <AnimeCard
+                        anime={rec}
+                        variant="portrait"
+                        titlePref={titlePref}
+                        subscriptions={subscriptions}
+                        priority={false}
+                        isFranchiseExpanded={isExpanded}
+                        onToggleFranchise={(e) => toggleFranchise(rec.id, e)}
+                        onFilterSimilar={onFilterSimilar}
+                        onCardClick={onCardClick}
+                        similarTargetTitle={similarTargetTitle}
+                      />
+                      {isExpanded && hasChildren && (
+                        <div id={`franchise-children-${rec.id}`} style={{ display: 'contents' }}>
+                          {rec.franchiseChildren.map((child) => (
+                            <AnimeCard
+                              key={`${child.id}-franchise-child`}
+                              anime={{
+                                ...child,
+                                _isFranchiseChild: true,
+                                _parentFranchiseTitle: rec.title,
+                              }}
+                              variant="portrait"
+                              titlePref={titlePref}
+                              subscriptions={subscriptions}
+                              priority={false}
+                              isFranchiseExpanded={false}
+                              onFilterSimilar={onFilterSimilar}
+                              onCardClick={onCardClick}
+                              similarTargetTitle={similarTargetTitle}
+                            />
+                          ))}
+                        </div>
+                      )}
+                    </Fragment>
+                  )
+                })}
+              </RowCarousel>
+            )
+          })}
+
+          {/* Explorar todos os títulos da lista planejada */}
+          {remainingRecommendations.length > 0 && (
+            <>
+              <h2 className={styles['section-title']}>
+                {t('recommendationGrid.exploreAllTitle', 'Explorar todos da lista planejada')}
+                <small>
+                  {t('recommendationGrid.titlesCount', {
+                    count: remainingRecommendations.length,
+                    defaultValue: `${remainingRecommendations.length} títulos`,
+                  })}
+                </small>
+              </h2>
+              <div className={styles['recommendation-grid__grid']}>
+                {visibleRemaining.map((rec, index) => {
+                  const isExpanded = expandedFranchises.has(rec.id)
+                  const hasChildren = shouldGroupFranchises && Array.isArray(rec.franchiseChildren) && rec.franchiseChildren.length > 0
+                  return (
+                    <Fragment key={rec.id}>
+                      <AnimeCard
+                        anime={rec}
+                        variant="portrait"
+                        titlePref={titlePref}
+                        subscriptions={subscriptions}
+                        priority={index < 4}
+                        isFranchiseExpanded={isExpanded}
+                        onToggleFranchise={(e) => toggleFranchise(rec.id, e)}
+                        onFilterSimilar={onFilterSimilar}
+                        onCardClick={onCardClick}
+                        similarTargetTitle={similarTargetTitle}
+                      />
+                      {isExpanded && hasChildren && (
+                        <div id={`franchise-children-${rec.id}`} style={{ display: 'contents' }}>
+                          {rec.franchiseChildren.map((child) => (
+                            <AnimeCard
+                              key={`${child.id}-franchise-child`}
+                              anime={{
+                                ...child,
+                                _isFranchiseChild: true,
+                                _parentFranchiseTitle: rec.title,
+                              }}
+                              variant="portrait"
+                              titlePref={titlePref}
+                              subscriptions={subscriptions}
+                              priority={false}
+                              isFranchiseExpanded={false}
+                              onFilterSimilar={onFilterSimilar}
+                              onCardClick={onCardClick}
+                              similarTargetTitle={similarTargetTitle}
+                            />
+                          ))}
+                        </div>
+                      )}
+                    </Fragment>
+                  )
+                })}
+              </div>
+              {hasMoreRemaining && (
+                <div className={styles['load-more-container']}>
+                  <button
+                    type="button"
+                    className={styles['load-more-btn']}
+                    onClick={handleLoadMore}
+                    data-testid="load-more-btn"
+                  >
+                    {t('recommendationGrid.loadMoreWithCount', {
+                      count: Math.min(BATCH_STEP, remainingRecommendations.length - visibleCount),
+                      remaining: Math.max(0, remainingRecommendations.length - visibleCount),
+                      defaultValue: `${t('recommendationGrid.loadMore', 'Carregar mais animes')} (${Math.min(BATCH_STEP, remainingRecommendations.length - visibleCount)} de ${Math.max(0, remainingRecommendations.length - visibleCount)} restantes)`,
+                    })}
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+        </>
+      ) : (
+        <>
+          <div className={styles['recommendation-grid__header']}>
+            <div>
+              <h2 className={styles['recommendation-grid__title']} style={{ marginBottom: 0 }}>
+                {getHeaderTitle()}
+              </h2>
+              {feedMode === 'season' && (
+                <p className={styles['season-notice']}>
+                  {t('recommendationGrid.seasonNotice', 'Títulos da sua lista de interesse (PTW) em exibição na temporada atual.')}
+                </p>
+              )}
+            </div>
+            {headerActions}
+          </div>
+
+          {viewMode === 'list' ? (
+            <div className={styles['recommendation-grid__list']}>
+              {visibleRoots.map((rec, index) => {
+                const isExpanded = expandedFranchises.has(rec.id)
+                const hasChildren = shouldGroupFranchises && Array.isArray(rec.franchiseChildren) && rec.franchiseChildren.length > 0
+                return (
+                  <Fragment key={rec.id}>
+                    <AnimeRow
+                      anime={rec}
+                      titlePref={titlePref}
+                      subscriptions={subscriptions}
+                      priority={index < 8}
+                      isFranchiseExpanded={isExpanded}
+                      onToggleFranchise={(e) => toggleFranchise(rec.id, e)}
+                      onFilterSimilar={onFilterSimilar}
+                    />
+                    {isExpanded && hasChildren && (
+                      <div id={`franchise-children-${rec.id}`} style={{ display: 'contents' }}>
+                        {rec.franchiseChildren.map((child) => (
+                          <AnimeRow
+                            key={`${child.id}-franchise-child`}
+                            anime={{
+                              ...child,
+                              _isFranchiseChild: true,
+                              _parentFranchiseTitle: rec.title,
+                            }}
+                            titlePref={titlePref}
+                            subscriptions={subscriptions}
+                            priority={false}
+                            isFranchiseExpanded={false}
+                            onFilterSimilar={onFilterSimilar}
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </Fragment>
+                )
+              })}
+            </div>
+          ) : (
+            <div className={styles['recommendation-grid__grid']}>
+              {visibleRoots.map((rec, index) => {
+                const isExpanded = expandedFranchises.has(rec.id)
+                const hasChildren = shouldGroupFranchises && Array.isArray(rec.franchiseChildren) && rec.franchiseChildren.length > 0
+                return (
+                  <Fragment key={rec.id}>
+                    <AnimeCard
+                      anime={rec}
+                      variant="portrait"
+                      titlePref={titlePref}
+                      subscriptions={subscriptions}
+                      priority={index < 8}
+                      isFranchiseExpanded={isExpanded}
+                      onToggleFranchise={(e) => toggleFranchise(rec.id, e)}
+                      onFilterSimilar={onFilterSimilar}
+                      onCardClick={onCardClick}
+                      similarTargetTitle={similarTargetTitle}
+                    />
+                    {isExpanded && hasChildren && (
+                      <div id={`franchise-children-${rec.id}`} style={{ display: 'contents' }}>
+                        {rec.franchiseChildren.map((child) => (
+                          <AnimeCard
+                            key={`${child.id}-franchise-child`}
+                            anime={{
+                              ...child,
+                              _isFranchiseChild: true,
+                              _parentFranchiseTitle: rec.title,
+                            }}
+                            variant="portrait"
+                            titlePref={titlePref}
+                            subscriptions={subscriptions}
+                            priority={false}
+                            isFranchiseExpanded={false}
+                            onFilterSimilar={onFilterSimilar}
+                            onCardClick={onCardClick}
+                            similarTargetTitle={similarTargetTitle}
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </Fragment>
+                )
+              })}
+            </div>
+          )}
+
+          {hasMore && (
+            <div className={styles['load-more-container']}>
+              <button
+                type="button"
+                className={styles['load-more-btn']}
+                onClick={handleLoadMore}
+                data-testid="load-more-btn"
+              >
+                {t('recommendationGrid.loadMoreWithCount', {
+                  count: Math.min(BATCH_STEP, baseRecommendations.length - visibleCount),
+                  remaining: Math.max(0, baseRecommendations.length - visibleCount),
+                  defaultValue: `${t('recommendationGrid.loadMore', 'Carregar mais animes')} (${Math.min(BATCH_STEP, baseRecommendations.length - visibleCount)} de ${Math.max(0, baseRecommendations.length - visibleCount)} restantes)`,
+                })}
+              </button>
+            </div>
+          )}
+        </>
       )}
+
       {isLoadingMore && (
         <div className={styles['loading-footer']}>
           <div className="skeleton" style={{ height: '1.5rem', width: '60%', margin: 'var(--space-4) auto' }} />

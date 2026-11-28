@@ -19,6 +19,22 @@ html[data-theme="dark"] {
   --color-success: oklch(0.72 0.17 155);
   --color-warning: oklch(0.80 0.15 85);
 
+  /* Match Tier Tokens (WCAG AA) */
+  --match-tier-top: #10b981;
+  --match-tier-top-bg: rgba(16, 185, 129, 0.14);
+  --match-tier-top-border: rgba(16, 185, 129, 0.35);
+  --match-tier-high: #0ea5e9;
+  --match-tier-high-bg: rgba(14, 165, 233, 0.14);
+  --match-tier-high-border: rgba(14, 165, 233, 0.35);
+  --match-tier-mid: #f59e0b;
+  --match-tier-mid-bg: rgba(245, 158, 11, 0.14);
+  --match-tier-mid-border: rgba(245, 158, 11, 0.35);
+
+  /* Franchise & Indigo Tokens */
+  --indigo: #818cf8;
+  --indigo-bg: rgba(99, 102, 241, 0.14);
+  --indigo-border: rgba(99, 102, 241, 0.4);
+
   /* Derived */
   --color-border: oklch(0.20 0.005 240);
   --color-primary-hover: oklch(0.77 0.14 195);
@@ -87,6 +103,22 @@ html[data-theme="light"] {
   --color-error: oklch(0.55 0.22 25);
   --color-success: oklch(0.55 0.18 155);
   --color-warning: oklch(0.65 0.16 85);
+
+  /* Match Tier Tokens (WCAG AA) */
+  --match-tier-top: #059669;
+  --match-tier-top-bg: rgba(5, 150, 105, 0.12);
+  --match-tier-top-border: rgba(5, 150, 105, 0.3);
+  --match-tier-high: #0284c7;
+  --match-tier-high-bg: rgba(2, 132, 199, 0.12);
+  --match-tier-high-border: rgba(2, 132, 199, 0.3);
+  --match-tier-mid: #d97706;
+  --match-tier-mid-bg: rgba(217, 119, 6, 0.12);
+  --match-tier-mid-border: rgba(217, 119, 6, 0.3);
+
+  /* Franchise & Indigo Tokens */
+  --indigo: #4f46e5;
+  --indigo-bg: rgba(79, 70, 229, 0.1);
+  --indigo-border: rgba(79, 70, 229, 0.28);
 
   --color-border: oklch(0.88 0.005 240);
   --color-primary-hover: oklch(0.50 0.16 195);

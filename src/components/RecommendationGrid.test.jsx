@@ -249,6 +249,227 @@ describe('RecommendationGrid', () => {
       expect(onFilterSimilar).toHaveBeenCalledWith(expect.objectContaining({ id: 10 }))
     })
   })
+
+  describe('Feed Modes and Navigation (Fase 5)', () => {
+    const mockRecsWithAnchors = [
+      {
+        id: 1,
+        title: 'Top Pick 1',
+        predictedScore: 9.8,
+        communityScore: 8.8,
+        anchorAnimes: [{ id: 101, title: 'Steins;Gate', score: 9.5 }],
+      },
+      {
+        id: 2,
+        title: 'Top Pick 2',
+        predictedScore: 9.4,
+        communityScore: 8.5,
+        anchorAnimes: [{ id: 101, title: 'Steins;Gate', score: 9.5 }],
+      },
+      {
+        id: 3,
+        title: 'Top Pick 3',
+        predictedScore: 9.1,
+        communityScore: 8.2,
+        anchorAnimes: [{ id: 102, title: 'Fullmetal Alchemist', score: 9.0 }],
+      },
+      {
+        id: 4,
+        title: 'Remaining 1',
+        predictedScore: 8.7,
+        communityScore: 8.0,
+        anchorAnimes: [{ id: 101, title: 'Steins;Gate', score: 9.5 }],
+      },
+      {
+        id: 5,
+        title: 'Remaining 2',
+        predictedScore: 8.3,
+        communityScore: 7.8,
+        anchorAnimes: [{ id: 101, title: 'Steins;Gate', score: 9.5 }],
+      },
+      {
+        id: 6,
+        title: 'Remaining 3',
+        predictedScore: 8.0,
+        communityScore: 7.5,
+        anchorAnimes: [{ id: 102, title: 'Fullmetal Alchemist', score: 9.0 }],
+      },
+    ]
+
+    it('renders segmented control buttons and triggers onFeedModeChange', () => {
+      const onFeedModeChange = vi.fn()
+      render(
+        <RecommendationGrid
+          recommendations={mockRecsWithAnchors}
+          feedMode="foryou"
+          onFeedModeChange={onFeedModeChange}
+        />
+      )
+
+      expect(screen.getByTestId('feed-views-bar')).toBeInTheDocument()
+      const foryouBtn = screen.getByTestId('feed-mode-foryou')
+      const pureBtn = screen.getByTestId('feed-mode-pure')
+      const seasonBtn = screen.getByTestId('feed-mode-season')
+
+      expect(foryouBtn).toHaveAttribute('aria-selected', 'true')
+      expect(pureBtn).toHaveAttribute('aria-selected', 'false')
+
+      fireEvent.click(pureBtn)
+      expect(onFeedModeChange).toHaveBeenCalledWith('pure')
+
+      fireEvent.click(seasonBtn)
+      expect(onFeedModeChange).toHaveBeenCalledWith('season')
+    })
+
+    it('renders curated feed with top picks, anchor carousel, and remaining grid in foryou mode', () => {
+      render(
+        <RecommendationGrid
+          recommendations={mockRecsWithAnchors}
+          feedMode="foryou"
+        />
+      )
+
+      // Top Picks (landscape)
+      const topPicksGrid = screen.getByTestId('top-picks-grid')
+      expect(topPicksGrid).toBeInTheDocument()
+      expect(screen.getByText('Recomendações em Destaque')).toBeInTheDocument()
+      expect(screen.getByText('Top Pick 1')).toBeInTheDocument()
+
+      // Anchor Carousel
+      expect(screen.getByText('Porque você amou Steins;Gate')).toBeInTheDocument()
+      expect(screen.getByText('★ 9.5 no seu histórico')).toBeInTheDocument()
+
+      // Remaining Grid
+      expect(screen.getByText('Explorar todos da lista planejada')).toBeInTheDocument()
+    })
+
+    it('renders standard direct ranking in pure mode with pureTitle header and without carousels or top-picks grid', () => {
+      render(
+        <RecommendationGrid
+          recommendations={mockRecsWithAnchors}
+          feedMode="pure"
+        />
+      )
+
+      expect(screen.queryByTestId('top-picks-grid')).not.toBeInTheDocument()
+      expect(screen.queryByTestId('row-carousel')).not.toBeInTheDocument()
+      expect(screen.getByText(/Todos os títulos por afinidade prevista/)).toBeInTheDocument()
+      expect(screen.getByText('Top Pick 1')).toBeInTheDocument()
+      expect(screen.getByText('Remaining 2')).toBeInTheDocument()
+    })
+
+    it('supports franchise expansion inside anchor shelves in foryou mode', () => {
+      const mockWithShelfFranchise = [
+        { id: 1, title: 'Top 1', predictedScore: 9.9, anchorAnimes: [{ id: 10, title: 'Hero' }] },
+        { id: 2, title: 'Top 2', predictedScore: 9.8, anchorAnimes: [{ id: 10, title: 'Hero' }] },
+        { id: 3, title: 'Top 3', predictedScore: 9.7, anchorAnimes: [{ id: 10, title: 'Hero' }] },
+        { id: 4, title: 'Hero Saga', predictedScore: 9.0, anchorAnimes: [{ id: 10, title: 'Hero', score: 9.0 }] },
+        { id: 5, title: 'Hero Saga Season 2', predictedScore: 8.8, anchorAnimes: [{ id: 10, title: 'Hero', score: 9.0 }] },
+        { id: 6, title: 'Hero Gaiden', predictedScore: 8.5, anchorAnimes: [{ id: 10, title: 'Hero', score: 9.0 }] },
+      ]
+
+      render(
+        <RecommendationGrid
+          recommendations={mockWithShelfFranchise}
+          feedMode="foryou"
+          isGroupFranchisesEnabled={true}
+        />
+      )
+
+      expect(screen.getByRole('heading', { name: 'Porque você amou Hero' })).toBeInTheDocument()
+      const toggleBtns = screen.getAllByTestId('franchise-toggle-btn')
+      expect(toggleBtns.length).toBeGreaterThan(0)
+      expect(screen.queryByText('Hero Saga Season 2')).not.toBeInTheDocument()
+
+      fireEvent.click(toggleBtns[0])
+      expect(screen.getAllByText('Hero Saga Season 2').length).toBeGreaterThan(0)
+    })
+
+    it('renders seasonal notices and handles empty state in season mode', () => {
+      const { rerender } = render(
+        <RecommendationGrid
+          recommendations={mockRecsWithAnchors}
+          feedMode="season"
+        />
+      )
+
+      expect(screen.getByText(/Da sua lista em exibição na temporada/)).toBeInTheDocument()
+      expect(screen.getByText('Títulos da sua lista de interesse (PTW) em exibição na temporada atual.')).toBeInTheDocument()
+
+      rerender(
+        <RecommendationGrid
+          recommendations={[]}
+          feedMode="season"
+        />
+      )
+
+      expect(screen.getByText('Nenhum anime da sua lista de interesse está em exibição nesta temporada.')).toBeInTheDocument()
+    })
+
+    it('renders responsive skeletons for both landscape top picks and portrait grid in foryou mode', () => {
+      render(
+        <RecommendationGrid
+          isLoading={true}
+          recommendations={[]}
+          feedMode="foryou"
+        />
+      )
+
+      const skeletons = screen.getAllByTestId('skeleton')
+      expect(skeletons).toHaveLength(9)
+
+      const topPickSkeletons = skeletons.filter((s) => s.getAttribute('data-variant') === 'landscape')
+      const gridSkeletons = skeletons.filter((s) => s.getAttribute('data-variant') === 'portrait')
+
+      expect(topPickSkeletons).toHaveLength(3)
+      expect(gridSkeletons).toHaveLength(6)
+    })
+
+    it('renders portrait skeletons in pure mode', () => {
+      render(
+        <RecommendationGrid
+          isLoading={true}
+          recommendations={[]}
+          feedMode="pure"
+        />
+      )
+
+      const skeletons = screen.getAllByTestId('skeleton')
+      expect(skeletons).toHaveLength(8)
+      skeletons.forEach((s) => {
+        expect(s.getAttribute('data-variant')).toBe('portrait')
+      })
+    })
+
+    it('supports franchise expansion in top picks grid with landscape cards', () => {
+      const recsWithTopFranchise = [
+        { id: 1, title: 'Attack on Titan', predictedScore: 9.9 },
+        { id: 2, title: 'Attack on Titan Season 2', predictedScore: 9.2 },
+        { id: 3, title: 'Top Pick 2', predictedScore: 9.5 },
+        { id: 4, title: 'Top Pick 3', predictedScore: 9.4 },
+      ]
+
+      render(
+        <RecommendationGrid
+          recommendations={recsWithTopFranchise}
+          feedMode="foryou"
+          isGroupFranchisesEnabled={true}
+        />
+      )
+
+      const toggleBtn = screen.getByTestId('franchise-toggle-btn')
+      expect(toggleBtn).toBeInTheDocument()
+      expect(screen.queryByText('Attack on Titan Season 2')).not.toBeInTheDocument()
+
+      fireEvent.click(toggleBtn)
+      expect(screen.getByText('Attack on Titan Season 2')).toBeInTheDocument()
+      const childBadge = screen.getByText('Franquia')
+      expect(childBadge).toBeInTheDocument()
+
+      fireEvent.click(toggleBtn)
+      expect(screen.queryByText('Attack on Titan Season 2')).not.toBeInTheDocument()
+    })
+  })
 })
 
 

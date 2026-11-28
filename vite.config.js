@@ -11,6 +11,10 @@ export default defineConfig({
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/anilist-api/, ''),
       },
+      '/api/translate': {
+        target: 'https://animatch-app.pages.dev',
+        changeOrigin: true,
+      },
     },
   },
   build: {

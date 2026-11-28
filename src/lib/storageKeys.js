@@ -6,6 +6,7 @@ export const STORAGE_KEYS = Object.freeze({
   THEME: 'animatch_theme',
   LANG: 'animatch_lang',
   VIEW_MODE: 'animatch_view_mode',
+  RECOMMENDATION_VIEW: 'animatch_rec_view',
   SUBSCRIPTIONS: 'animatch_subscriptions',
   STREAMING_BOOST: 'animatch_streaming_boost',
   GENRE_SORT_MODE: 'animatch_genre_sort_mode',

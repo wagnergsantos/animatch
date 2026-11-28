@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef, useEffect } from 'react'
+import { useState, useMemo, useCallback, useRef, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocalStorage } from '../hooks/useLocalStorage.js'
 import { useEnsembleData } from '../hooks/useEnsembleData.js'
@@ -15,7 +15,9 @@ import GenreRecommendationModal from './GenreRecommendationModal.jsx'
 import SettingsPage from './SettingsPage.jsx'
 // import FloatingRandomizerButton from './FloatingRandomizerButton.jsx'
 import DecisionModal from './DecisionModal.jsx'
-import AnimeDetailModal from './AnimeDetailModal.jsx'
+import AnimeDetailDrawer from './AnimeDetailDrawer.jsx'
+import GenrePillsBar from './GenrePillsBar.jsx'
+import AssistantBox from './AssistantBox.jsx'
 import WrappedModal from './WrappedModal.jsx'
 import InstitutionalFooter from './InstitutionalFooter.jsx'
 import styles from './Dashboard.module.css'
@@ -59,6 +61,8 @@ export default function Dashboard({
   onStreamingBoostChange: propsOnStreamingBoostChange,
   viewMode: propsViewMode,
   onViewModeChange: propsOnViewModeChange,
+  feedMode: propsFeedMode,
+  onFeedModeChange: propsOnFeedModeChange,
   user = null,
   syncStatus = 'idle',
   onOpenAuthModal,
@@ -78,11 +82,16 @@ export default function Dashboard({
   const [sortBy, setSortBy] = useState('predicted')
 
   const [localViewMode, setLocalViewMode] = useLocalStorage(STORAGE_KEYS.VIEW_MODE, 'grid')
+  const [localFeedMode, setLocalFeedMode] = useLocalStorage(STORAGE_KEYS.RECOMMENDATION_VIEW, 'foryou')
   const [localSubscriptions, setLocalSubscriptions] = useLocalStorage(STORAGE_KEYS.SUBSCRIPTIONS, ['Crunchyroll', 'Netflix'])
   const [localStreamingBoost, setLocalStreamingBoost] = useLocalStorage(STORAGE_KEYS.STREAMING_BOOST, false)
 
   const viewMode = propsViewMode !== undefined ? propsViewMode : localViewMode
   const setViewMode = propsOnViewModeChange || setLocalViewMode
+
+  const rawFeedMode = propsFeedMode !== undefined ? propsFeedMode : localFeedMode
+  const feedMode = ['foryou', 'pure', 'season'].includes(rawFeedMode) ? rawFeedMode : 'foryou'
+  const setFeedMode = propsOnFeedModeChange || setLocalFeedMode
 
   const subscriptions = propsSubscriptions !== undefined ? propsSubscriptions : localSubscriptions
   const setSubscriptions = propsOnSubscriptionsChange || setLocalSubscriptions
@@ -95,10 +104,14 @@ export default function Dashboard({
   const [similarTargetAnime, setSimilarTargetAnime] = useState(null)
   const [isDecisionModalOpen, setIsDecisionModalOpen] = useState(false)
   const [selectedAnimeDetail, setSelectedAnimeDetail] = useState(null)
+  const [selectedTriggerRef, setSelectedTriggerRef] = useState(null)
   const [modalGenre, setModalGenre] = useState(null)
   const [isWrappedModalOpen, setIsWrappedModalOpen] = useState(false)
   const [isSeasonOnly, setIsSeasonOnly] = useState(false)
   const [genreSortMode, setGenreSortMode] = useLocalStorage(STORAGE_KEYS.GENRE_SORT_MODE, 'score')
+  const [isAssistantOpen, setIsAssistantOpen] = useState(false)
+  const [assistantTime, setAssistantTime] = useState('all')
+  const [assistantMood, setAssistantMood] = useState('all')
   const currentYear = new Date().getFullYear()
   const gridRef = useRef(null)
 
@@ -189,7 +202,7 @@ export default function Dashboard({
     streamingBoost,
     subscriptions,
     isStreamingOnly,
-    isSeasonOnly,
+    isSeasonOnly: isSeasonOnly || feedMode === 'season',
     currentYear,
   })
 
@@ -232,6 +245,8 @@ export default function Dashboard({
     isLoading || (hasMultiAccounts && isEnsembleLoading && currentEntries.length === 0)
   )
 
+  const isAssistantFiltering = isAssistantOpen && (assistantTime !== 'all' || assistantMood !== 'all')
+
   const isFiltered = Boolean(
     (searchQuery && searchQuery.trim().length > 0) ||
       selectedFilterGenre !== 'ALL' ||
@@ -240,13 +255,53 @@ export default function Dashboard({
       selectedBadge !== 'ALL' ||
       isSeasonOnly ||
       isStreamingOnly ||
-      Boolean(similarTargetAnime)
+      Boolean(similarTargetAnime) ||
+      isAssistantFiltering
   )
 
+  const filterItemByAssistant = useCallback((item) => {
+    if (assistantTime === 'night') {
+      const eps = Number(item.episodes)
+      const isShortFormat = ['MOVIE', 'OVA', 'SPECIAL'].includes(item.format)
+      if (!isShortFormat && (!eps || eps > 6)) return false
+    } else if (assistantTime === 'week') {
+      const eps = Number(item.episodes)
+      if (!eps || eps > 13) return false
+    } else if (assistantTime === 'binge') {
+      const eps = Number(item.episodes)
+      if (eps && eps <= 13) return false
+    }
+
+    const genres = (item.genres || []).map((g) => g.toLowerCase())
+    if (assistantMood === 'light') {
+      const lightGenres = ['comedy', 'slice of life', 'romance', 'music', 'animation']
+      if (!genres.some((g) => lightGenres.includes(g))) return false
+    } else if (assistantMood === 'intense') {
+      const intenseGenres = ['action', 'thriller', 'horror', 'mystery', 'psychological', 'supernatural']
+      if (!genres.some((g) => intenseGenres.includes(g))) return false
+    } else if (assistantMood === 'epic') {
+      const epicGenres = ['adventure', 'fantasy', 'sci-fi', 'drama', 'mecha']
+      if (!genres.some((g) => epicGenres.includes(g))) return false
+    }
+
+    return true
+  }, [assistantTime, assistantMood])
+
   const effectiveRecommendations = useMemo(() => {
-    if (!similarTargetAnime) return recommendations
-    return rankAnimesBySimilarity(similarTargetAnime, recommendations)
-  }, [similarTargetAnime, recommendations])
+    let recs = recommendations
+    if (similarTargetAnime) {
+      recs = rankAnimesBySimilarity(similarTargetAnime, recommendations)
+    }
+    if (isAssistantFiltering) {
+      recs = recs.filter(filterItemByAssistant)
+    }
+    return recs
+  }, [similarTargetAnime, recommendations, isAssistantFiltering, filterItemByAssistant])
+
+  const assistantMatchCount = useMemo(() => {
+    if (assistantTime === 'all' && assistantMood === 'all') return recommendations.length
+    return recommendations.filter(filterItemByAssistant).length
+  }, [recommendations, assistantTime, assistantMood, filterItemByAssistant])
 
   const activeProviderLabels = useMemo(() => {
     return Object.entries(linkedUsernames || {})
@@ -473,7 +528,34 @@ export default function Dashboard({
               onStreamingOnlyChange={setIsStreamingOnly}
               isDiversityEnabled={isDiversityEnabled}
               onDiversityChange={setIsDiversityEnabled}
+              isAssistantOpen={isAssistantOpen}
+              onToggleAssistant={() => setIsAssistantOpen((v) => !v)}
             />
+
+            <AssistantBox
+              isOpen={isAssistantOpen}
+              activeTime={assistantTime}
+              onTimeChange={setAssistantTime}
+              activeMood={assistantMood}
+              onMoodChange={setAssistantMood}
+              matchingCount={assistantMatchCount}
+              onReset={() => {
+                setAssistantTime('all')
+                setAssistantMood('all')
+              }}
+            />
+
+            {feedMode === 'pure' && (
+              <GenrePillsBar
+                selectedGenre={selectedFilterGenre}
+                onSelectGenre={(genre) => {
+                  setSelectedFilterGenre(genre)
+                  gridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                }}
+                availableGenres={availableGenres}
+                totalPlanningCount={planningEntries.length}
+              />
+            )}
             <div ref={gridRef}>
               {similarTargetAnime && (
                 <div
@@ -520,7 +602,12 @@ export default function Dashboard({
                 sortBy={sortBy}
                 isFiltered={isFiltered}
                 isSimilarActive={Boolean(similarTargetAnime)}
+                similarTargetAnime={similarTargetAnime}
                 enableDiversity={isDiversityEnabled}
+                onCardClick={(anime, triggerRef) => {
+                  setSelectedTriggerRef(triggerRef || null)
+                  setSelectedAnimeDetail(anime)
+                }}
                 onFilterSimilar={(anime) => {
                   setSimilarTargetAnime(anime)
                   gridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -529,6 +616,8 @@ export default function Dashboard({
                 titlePref={titlePref}
                 subscriptions={subscriptions}
                 viewMode={viewMode}
+                feedMode={feedMode}
+                onFeedModeChange={setFeedMode}
                 headerActions={
                   <ResultsActions
                     viewMode={viewMode}
@@ -596,16 +685,22 @@ export default function Dashboard({
       />
 
       {selectedAnimeDetail && (
-        <AnimeDetailModal
+        <AnimeDetailDrawer
           anime={selectedAnimeDetail}
           titlePref={titlePref}
           subscriptions={subscriptions}
+          provider={currentScopedProvider}
+          triggerRef={selectedTriggerRef}
           onFilterSimilar={(anime) => {
             setSimilarTargetAnime(anime)
             setSelectedAnimeDetail(null)
+            setSelectedTriggerRef(null)
             gridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
           }}
-          onClose={() => setSelectedAnimeDetail(null)}
+          onClose={() => {
+            setSelectedAnimeDetail(null)
+            setSelectedTriggerRef(null)
+          }}
         />
       )}
 

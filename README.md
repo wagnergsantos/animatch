@@ -74,6 +74,10 @@ Ao contrário de abordagens com IA generativa ou modelos de caixa-preta, o AniMa
 4. **Predição e Ranqueamento da Lista de Planejados**: Cruza cada anime presente na sua lista de *Planning / Plan to Watch* com o perfil calculado, calculando a previsão da nota que você daria àquela obra.
 5. **Diversidade (MMR)**: Aplica balanceamento de diversidade para evitar que o topo das recomendações seja preenchido apenas por variações da mesma franquia ou gênero idêntico.
 
+> [!NOTE]
+> **Separação entre Motor Estatístico e IA**:
+> O motor de recomendação do AniMatch é **100% determinístico e estatístico** (inferência bayesiana ponderada, lift de frequência e MMR), sem qualquer uso de LLM ou IA generativa no cálculo de notas e ranqueamento. A IA generativa (Cloudflare Workers AI com Llama 3) é empregada **estritamente na camada de tradução sob demanda** para traduzir sinopses em inglês para o português e japonês quando solicitadas no painel de detalhes.
+
 ---
 
 ## Como Executar Localmente

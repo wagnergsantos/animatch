@@ -10,10 +10,15 @@ import { translateSynopsis, getCachedSynopsis } from '../api/synopsisTranslator.
  * @param {boolean} [enabled=true] - Se a tradução automática deve ser executada
  */
 export function useTranslatedSynopsis(anime, currentLang = 'pt-BR', enabled = true) {
-  const rawDescription = anime?.description || ''
-  const animeId = anime?.id || anime?.idMal || anime?.kitsuId || null
+  const rawDescription = anime?.description || anime?.synopsis || ''
+  const animeId = anime?.id || anime?.idMal || anime?.kitsuId || anime?.media?.id || 'unknown'
   const rawTitleObj = anime?.titleObj || (typeof anime?.title === 'object' ? anime?.title : null) || anime?.media?.title || {}
-  const animeTitle = (typeof anime?.title === 'string' ? anime.title : '') || rawTitleObj.english || rawTitleObj.romaji || ''
+  const animeTitle = (typeof anime?.title === 'string' ? anime.title : '') ||
+    rawTitleObj.english ||
+    rawTitleObj.romaji ||
+    anime?.englishTitle ||
+    anime?.romajiTitle ||
+    'Anime'
   const provider = anime?.provider || 'anilist'
 
   const sanitized = sanitizeSynopsis(rawDescription)

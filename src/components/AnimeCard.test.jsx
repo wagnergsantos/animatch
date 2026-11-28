@@ -11,8 +11,8 @@ describe('AnimeCard', () => {
       description: 'Long description text',
     }
     render(<AnimeCard anime={anime} />)
-    expect(screen.getByText('Match: 8.5/10')).toBeInTheDocument()
-    expect(screen.getByText('Comunidade: 7.5/10')).toBeInTheDocument()
+    expect(screen.getByText('Match 85%')).toBeInTheDocument()
+    expect(screen.getByText('★ 7.5 geral')).toBeInTheDocument()
   })
 
   it('renders scores correctly when predictedScore or communityScore is 0', () => {
@@ -22,8 +22,8 @@ describe('AnimeCard', () => {
       communityScore: 0,
     }
     render(<AnimeCard anime={anime} />)
-    expect(screen.getByText('Match: 0.0/10')).toBeInTheDocument()
-    expect(screen.getByText('Comunidade: 0.0/10')).toBeInTheDocument()
+    expect(screen.getByText('Match 0%')).toBeInTheDocument()
+    expect(screen.getByText('★ 0.0 geral')).toBeInTheDocument()
   })
 
   it('does not render score paragraphs when predictedScore or communityScore is null/undefined', () => {
@@ -33,8 +33,8 @@ describe('AnimeCard', () => {
       communityScore: undefined,
     }
     render(<AnimeCard anime={anime} />)
-    expect(screen.queryByText(/Match:/)).not.toBeInTheDocument()
-    expect(screen.queryByText(/Comunidade:/)).not.toBeInTheDocument()
+    expect(screen.queryByTestId('match-badge')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('community-score')).not.toBeInTheDocument()
   })
 
   it('does not render score paragraphs when scores are NaN or invalid types', () => {
@@ -44,18 +44,20 @@ describe('AnimeCard', () => {
       communityScore: '7.5',
     }
     render(<AnimeCard anime={anime} />)
-    expect(screen.queryByText(/Match:/)).not.toBeInTheDocument()
-    expect(screen.queryByText(/Comunidade:/)).not.toBeInTheDocument()
+    expect(screen.queryByTestId('match-badge')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('community-score')).not.toBeInTheDocument()
   })
 
-  it('uses title attribute with only title instead of long description', () => {
+  it('does not duplicate title tooltip on article container to prevent redundant hover', () => {
     const anime = {
       title: 'Short Title',
       description: 'This is a very long wall of text description',
     }
     const { container } = render(<AnimeCard anime={anime} />)
     const article = container.querySelector('article')
-    expect(article).toHaveAttribute('title', 'Short Title')
+    expect(article).not.toHaveAttribute('title')
+    const heading = screen.getByRole('heading', { level: 3 })
+    expect(heading).toHaveAttribute('title', 'Short Title')
   })
 
   it('has keyboard accessibility attributes and triggers card activation (Enter key)', () => {
@@ -348,7 +350,8 @@ describe('AnimeCard', () => {
 
     expect(screen.getByText('Ação')).toBeInTheDocument()
     expect(screen.getByText('Comédia')).toBeInTheDocument()
-    expect(screen.getByText('Mistério')).toBeInTheDocument()
+    // Máximo 2 gêneros no card (conforme item 3)
+    expect(screen.queryByText('Mistério')).not.toBeInTheDocument()
     expect(screen.getByText(/Combina com seu gosto por Ação, Comédia/i)).toBeInTheDocument()
   })
 
@@ -407,6 +410,151 @@ describe('AnimeCard', () => {
     const badge = screen.getByTestId('similarity-badge')
     expect(badge).toBeInTheDocument()
     expect(badge.textContent).toContain('85% similar')
+  })
+
+  it('applies correct match tier classes (tier-top, tier-high, tier-mid)', () => {
+    const topAnime = { title: 'Top Anime', predictedScore: 9.3 }
+    const { rerender } = render(<AnimeCard anime={topAnime} />)
+    const topBadge = screen.getByTestId('match-badge')
+    expect(topBadge).toHaveAttribute('data-tier', 'top')
+    expect(topBadge.className).toMatch(/tier-top/)
+    expect(topBadge.textContent).toContain('Match 93%')
+
+    const highAnime = { title: 'High Anime', predictedScore: 8.4 }
+    rerender(<AnimeCard anime={highAnime} />)
+    const highBadge = screen.getByTestId('match-badge')
+    expect(highBadge).toHaveAttribute('data-tier', 'high')
+    expect(highBadge.className).toMatch(/tier-high/)
+    expect(highBadge.textContent).toContain('Match 84%')
+
+    const midAnime = { title: 'Mid Anime', predictedScore: 7.2 }
+    rerender(<AnimeCard anime={midAnime} />)
+    const midBadge = screen.getByTestId('match-badge')
+    expect(midBadge).toHaveAttribute('data-tier', 'mid')
+    expect(midBadge.className).toMatch(/tier-mid/)
+    expect(midBadge.textContent).toContain('Match 72%')
+  })
+
+  it('supports variant="landscape" with 16:10 aspect ratio and synopsis', () => {
+    const anime = {
+      id: 401,
+      title: 'Landscape Hero Anime',
+      predictedScore: 9.5,
+      synopsis: 'An epic tale across space and time.',
+    }
+    const { container, rerender } = render(<AnimeCard anime={anime} variant="landscape" />)
+    const article = container.querySelector('article')
+    expect(article.className).toMatch(/anime-card--landscape/)
+
+    const imgWrapper = container.querySelector('[class*="anime-card__image-wrapper--landscape"]')
+    expect(imgWrapper).toBeInTheDocument()
+
+    expect(screen.getByText('An epic tale across space and time.')).toBeInTheDocument()
+
+    // Default portrait mode does not render card synopsis
+    rerender(<AnimeCard anime={anime} variant="portrait" />)
+    expect(screen.queryByText('An epic tale across space and time.')).not.toBeInTheDocument()
+  })
+
+  it('renders touch-friendly quick action buttons for franchise and similar', () => {
+    const onFilterSimilar = vi.fn()
+    const onToggleFranchise = vi.fn()
+    const anime = {
+      id: 501,
+      title: 'Franchise Root Anime',
+      franchiseChildren: [{ id: 502, title: 'Child 1' }],
+    }
+
+    render(
+      <AnimeCard
+        anime={anime}
+        onFilterSimilar={onFilterSimilar}
+        onToggleFranchise={onToggleFranchise}
+        isFranchiseExpanded={false}
+      />
+    )
+
+    const similarBtn = screen.getByTestId('anime-card-similar-btn')
+    const franchiseBtn = screen.getByTestId('franchise-toggle-btn')
+    expect(similarBtn).toBeInTheDocument()
+    expect(franchiseBtn).toBeInTheDocument()
+    expect(franchiseBtn).toHaveAttribute('aria-expanded', 'false')
+
+    fireEvent.click(franchiseBtn)
+    expect(onToggleFranchise).toHaveBeenCalledTimes(1)
+  })
+
+  it('renders subscription badge when anime streaming services match user subscriptions', () => {
+    const anime = {
+      id: 601,
+      title: 'Subscription Anime',
+      streamingLinks: [{ site: 'Crunchyroll', url: 'https://crunchyroll.com/anime' }],
+    }
+
+    const { rerender } = render(<AnimeCard anime={anime} subscriptions={['Crunchyroll']} />)
+    expect(screen.getByRole('status', { name: /Na sua assinatura/i })).toBeInTheDocument()
+
+    // Does not render when subscription does not match
+    rerender(<AnimeCard anime={anime} subscriptions={['Netflix']} />)
+    expect(screen.queryByRole('status', { name: /Na sua assinatura/i })).not.toBeInTheDocument()
+  })
+
+  it('renders match badge when only matchPct is provided directly', () => {
+    const anime = {
+      title: 'Solo MatchPct Anime',
+      matchPct: 92,
+    }
+    render(<AnimeCard anime={anime} />)
+    const badge = screen.getByTestId('match-badge')
+    expect(badge).toBeInTheDocument()
+    expect(badge).toHaveAttribute('data-tier', 'top')
+    expect(badge.textContent).toContain('Match 92%')
+  })
+
+  it('correctly handles boundary rounding for predictedScore tiers', () => {
+    // 8.95 * 10 = 89.5 -> rounds to 90 (tier-top)
+    const { rerender } = render(<AnimeCard anime={{ title: 'Boundary 90', predictedScore: 8.95 }} />)
+    expect(screen.getByTestId('match-badge')).toHaveAttribute('data-tier', 'top')
+    expect(screen.getByTestId('match-badge').textContent).toContain('Match 90%')
+
+    // 8.94 * 10 = 89.4 -> rounds to 89 (tier-high)
+    rerender(<AnimeCard anime={{ title: 'Boundary 89', predictedScore: 8.94 }} />)
+    expect(screen.getByTestId('match-badge')).toHaveAttribute('data-tier', 'high')
+    expect(screen.getByTestId('match-badge').textContent).toContain('Match 89%')
+
+    // 7.95 * 10 = 79.5 -> rounds to 80 (tier-high)
+    rerender(<AnimeCard anime={{ title: 'Boundary 80', predictedScore: 7.95 }} />)
+    expect(screen.getByTestId('match-badge')).toHaveAttribute('data-tier', 'high')
+    expect(screen.getByTestId('match-badge').textContent).toContain('Match 80%')
+
+    // 7.94 * 10 = 79.4 -> rounds to 79 (tier-mid)
+    rerender(<AnimeCard anime={{ title: 'Boundary 79', predictedScore: 7.94 }} />)
+    expect(screen.getByTestId('match-badge')).toHaveAttribute('data-tier', 'mid')
+    expect(screen.getByTestId('match-badge').textContent).toContain('Match 79%')
+  })
+
+  it('sanitizes HTML tags and decodes entities in landscape synopsis', () => {
+    const anime = {
+      id: 701,
+      title: 'HTML Synopsis Anime',
+      predictedScore: 9.0,
+      synopsis: '<p>A thrilling story with &amp; adventure.<br><b>Enjoy!</b></p>',
+    }
+    render(<AnimeCard anime={anime} variant="landscape" />)
+
+    expect(screen.getByText(/A thrilling story with & adventure\./)).toBeInTheDocument()
+    expect(screen.getByText(/Enjoy!/)).toBeInTheDocument()
+    expect(screen.queryByText(/<p>/)).not.toBeInTheDocument()
+  })
+
+  it('falls back to averageScore when communityScore is not present', () => {
+    const anime = {
+      title: 'AverageScore Anime',
+      averageScore: 84, // Out of 100 -> 8.4
+    }
+    render(<AnimeCard anime={anime} />)
+    expect(screen.getByTestId('community-score')).toHaveAttribute('class', expect.stringContaining('anime-card__community-score'))
+    expect(screen.getByTestId('community-score').textContent).toContain('★ 8.4 geral')
   })
 })
 

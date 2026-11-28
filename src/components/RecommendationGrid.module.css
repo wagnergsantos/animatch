@@ -1,3 +1,62 @@
+.views-bar {
+  display: flex;
+  gap: var(--space-3, 0.75rem);
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: var(--space-5, 1.25rem);
+}
+
+.seg {
+  display: inline-flex;
+  background: var(--surface-1, #11141a);
+  border: 1px solid var(--color-border, #262c38);
+  border-radius: var(--radius-md, 10px);
+  padding: 3px;
+  gap: 2px;
+}
+
+.seg-btn {
+  background: none;
+  border: 1px solid transparent;
+  padding: 6px 14px;
+  border-radius: var(--radius-sm, 6px);
+  cursor: pointer;
+  color: var(--color-text-muted, #94a3b8);
+  font-weight: 500;
+  font-size: var(--text-sm, 0.875rem);
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  user-select: none;
+}
+
+.seg-btn:hover {
+  color: var(--color-text-1, #f1f5f9);
+}
+
+.seg-btn.active,
+.seg-btn[aria-selected="true"] {
+  background: var(--surface-2, #181d26);
+  color: var(--color-text-1, #f1f5f9);
+  border-color: var(--color-border, #262c38);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.seg-btn small {
+  font-size: 10px;
+  opacity: 0.75;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.season-notice {
+  font-size: var(--text-xs, 0.75rem);
+  color: var(--color-text-muted, #94a3b8);
+  margin: var(--space-1, 0.25rem) 0 0;
+}
+
 .recommendation-grid__header {
   display: flex;
   justify-content: space-between;
@@ -7,15 +66,45 @@
   gap: var(--space-4);
 }
 
+.section-header-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
 .recommendation-grid__title {
   font-size: var(--text-lg);
   font-weight: 600;
+}
+
+.section-title {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  margin: var(--space-8, 2rem) 0 var(--space-4, 1rem);
+  display: flex;
+  gap: var(--space-2, 0.5rem);
+  align-items: baseline;
+  flex-wrap: wrap;
+  color: var(--color-text-1, #f1f5f9);
+}
+
+.section-title small {
+  color: var(--color-text-muted, #94a3b8);
+  font-weight: 400;
+  font-size: var(--text-xs, 0.75rem);
 }
 
 .recommendation-grid__grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: var(--space-6);
+}
+
+.recommendation-grid__grid-top {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--space-6);
+  margin-bottom: var(--space-8, 2rem);
 }
 
 .recommendation-grid__list {
@@ -55,3 +144,6 @@
   transform: translateY(0);
 }
 
+.loading-footer {
+  margin-top: var(--space-6);
+}

@@ -241,6 +241,13 @@ describe('LoginScreen', () => {
     expect(screen.getByText(/Seu perfil de gostos/i)).toBeInTheDocument()
     expect(screen.getByText(/Avaliação da comunidade/i)).toBeInTheDocument()
     expect(screen.getByText(/média ponderada dinâmica/i)).toBeInTheDocument()
+
+    // 5 tópicos obrigatórios
+    expect(screen.getByText(/O que significa o Match/i)).toBeInTheDocument()
+    expect(screen.getByText(/Quais são os critérios dos selos 'Joia Rara', 'Popular'/i)).toBeInTheDocument()
+    expect(screen.getByText(/Como funciona o modo Variedade e as coleções/i)).toBeInTheDocument()
+    expect(screen.getByText(/Como funciona a disponibilidade em 'Onde Assistir'/i)).toBeInTheDocument()
+    expect(screen.getByText(/As recomendações vêm de onde\? O que é o escopo Plan-to-Watch/i)).toBeInTheDocument()
   })
 
   it('renders language selector in top nav and handles language changes', () => {

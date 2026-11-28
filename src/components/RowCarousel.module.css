@@ -1,0 +1,139 @@
+.carousel {
+  position: relative;
+  margin-bottom: var(--space-6, 1.5rem);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-4, 1rem);
+  margin-bottom: var(--space-3, 0.75rem);
+  flex-wrap: wrap;
+}
+
+.titleGroup {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2, 0.5rem);
+  flex-wrap: wrap;
+}
+
+.title {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--color-text-1, #f1f5f9);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.subtitle {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted, #94a3b8);
+  font-weight: 400;
+}
+
+.controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.navButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full, 9999px);
+  background: var(--surface-2, #181d26);
+  border: 1px solid var(--color-border, #262c38);
+  color: var(--color-text-1, #f1f5f9);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-size: 1.125rem;
+  line-height: 1;
+  user-select: none;
+}
+
+.navButton:hover:not(:disabled) {
+  border-color: var(--color-primary, #0ea5e9);
+  color: var(--color-primary, #0ea5e9);
+  background: var(--surface-3, #222834);
+}
+
+.navButton:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.navButton:focus-visible {
+  outline: 2px solid var(--color-primary, #0ea5e9);
+  outline-offset: 2px;
+}
+
+.track {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  padding: 4px 2px 14px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border, #262c38) transparent;
+  -webkit-overflow-scrolling: touch;
+}
+
+.track::-webkit-scrollbar {
+  height: 6px;
+}
+
+.track::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.track::-webkit-scrollbar-thumb {
+  background: var(--color-border, #262c38);
+  border-radius: 3px;
+}
+
+.track:focus-visible {
+  outline: 2px solid var(--color-primary, #0ea5e9);
+  outline-offset: 2px;
+  border-radius: var(--radius-md, 8px);
+}
+
+/* Portrait cards in track */
+.trackPortrait > *,
+.trackPortrait [style*="display: contents"] > * {
+  flex: 0 0 186px;
+  min-width: 186px;
+  max-width: 186px;
+  scroll-snap-align: start;
+}
+
+/* Landscape cards in track */
+.trackLandscape > *,
+.trackLandscape [style*="display: contents"] > * {
+  flex: 0 0 280px;
+  min-width: 280px;
+  max-width: 280px;
+  scroll-snap-align: start;
+}
+
+@media (max-width: 640px) {
+  .trackPortrait > *,
+  .trackPortrait [style*="display: contents"] > * {
+    flex: 0 0 150px;
+    min-width: 150px;
+    max-width: 150px;
+  }
+
+  .trackLandscape > *,
+  .trackLandscape [style*="display: contents"] > * {
+    flex: 0 0 240px;
+    min-width: 240px;
+    max-width: 240px;
+  }
+}

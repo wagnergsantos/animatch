@@ -1,9 +1,10 @@
 import { useState, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import AnimeDetailModal from './AnimeDetailModal.jsx'
+import AnimeDetailDrawer from './AnimeDetailDrawer.jsx'
 import BadgeIcon from './BadgeIcon.jsx'
 import { translateGenre } from '../lib/genreTranslations.js'
-import { isSafeExternalUrl } from '../logic/streaming.js'
+import { sanitizeSynopsis } from '../lib/synopsisSanitizer.js'
+import { isSafeExternalUrl, matchesUserSubscriptions } from '../logic/streaming.js'
 import { useImageFallback } from '../hooks/useImageFallback.js'
 import styles from './AnimeCard.module.css'
 
@@ -22,12 +23,14 @@ const PROVIDER_FULL_LABELS = {
 export default function AnimeCard({
   anime,
   titlePref = 'english',
+  variant = 'portrait',
   priority = false,
   subscriptions = [],
   onCardClick,
   isFranchiseExpanded = false,
   onToggleFranchise,
   onFilterSimilar = null,
+  similarTargetTitle = '',
 }) {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [expandedBadge, setExpandedBadge] = useState(null)
@@ -88,6 +91,16 @@ export default function AnimeCard({
     subTitle = romajiTitle && romajiTitle !== mainTitle ? romajiTitle : ''
   }
 
+  // Omitir subtítulo quando for variação trivial ou prefixo do título principal
+  if (subTitle) {
+    const norm = (s) => (typeof s === 'string' ? s.toLowerCase().replace(/[^a-z0-9]/g, '') : '')
+    const nMain = norm(mainTitle)
+    const nSub = norm(subTitle)
+    if (nSub && (nMain === nSub || nSub.startsWith(nMain) || nMain.startsWith(nSub))) {
+      subTitle = ''
+    }
+  }
+
   const title = mainTitle
 
   const {
@@ -98,25 +111,46 @@ export default function AnimeCard({
     handleImageError,
   } = useImageFallback(anime, { title })
 
-  // Deduplicate streaming links by site
-  const streamingLinks = []
-  const seenSites = new Set()
-  for (const link of (anime?.streamingLinks ?? [])) {
-    if (link?.site && isSafeExternalUrl(link?.url) && !seenSites.has(link.site)) {
-      seenSites.add(link.site)
-      streamingLinks.push(link)
+  // Check subscription match
+  const isInSubscription = matchesUserSubscriptions(anime, subscriptions)
+
+  // Scores calculation & tier classification
+  const rawMatch = typeof anime?.matchPct === 'number' && !isNaN(anime.matchPct)
+    ? anime.matchPct
+    : (typeof anime?.predictedScore === 'number' && !isNaN(anime.predictedScore)
+        ? (anime.predictedScore <= 10 ? anime.predictedScore * 10 : anime.predictedScore)
+        : null)
+  const hasMatchScore = rawMatch !== null
+  const clampedMatchPct = hasMatchScore ? Math.max(0, Math.min(100, Math.round(rawMatch))) : null
+
+  let matchTier = 'mid'
+  if (clampedMatchPct !== null) {
+    if (clampedMatchPct >= 90) {
+      matchTier = 'top'
+    } else if (clampedMatchPct >= 80) {
+      matchTier = 'high'
+    } else {
+      matchTier = 'mid'
     }
   }
+
+  const effectiveCommunityScore = typeof anime?.communityScore === 'number' && anime.communityScore != null && !isNaN(anime.communityScore)
+    ? anime.communityScore
+    : (typeof anime?.averageScore === 'number' && !isNaN(anime.averageScore)
+        ? (anime.averageScore > 10 ? anime.averageScore / 10 : anime.averageScore)
+        : null)
+  const hasCommunityScore = typeof effectiveCommunityScore === 'number' && !isNaN(effectiveCommunityScore)
+  const hasSimilarityScore = typeof anime?.similarityScore === 'number' && !isNaN(anime.similarityScore)
 
   const handleCardClick = (_e) => {
     // If selecting text, don't open modal
     const selection = window.getSelection()
     if (selection && selection.toString().length > 0) return
 
+    cardRef.current?.focus()
     if (onCardClick) {
-      onCardClick(anime)
+      onCardClick(anime, cardRef)
     } else {
-      cardRef.current?.focus()
       setIsModalOpen(true)
     }
   }
@@ -137,19 +171,33 @@ export default function AnimeCard({
     }
   }
 
+  const isLandscape = variant === 'landscape'
+  const cardClasses = [
+    styles['anime-card'],
+    isLandscape ? styles['anime-card--landscape'] : '',
+    anime?._isFranchiseChild ? styles['anime-card--franchise-child'] : '',
+    anime?._isFranchiseChild ? 'franchise-child' : '',
+  ].filter(Boolean).join(' ')
+
+  const imageWrapperClasses = [
+    styles['anime-card__image-wrapper'],
+    isLandscape ? styles['anime-card__image-wrapper--landscape'] : styles['anime-card__image-wrapper--portrait'],
+  ].filter(Boolean).join(' ')
+
+  const hasQuickActions = Boolean(onFilterSimilar || (Array.isArray(anime?.franchiseChildren) && anime.franchiseChildren.length > 0))
+
   return (
     <>
       <article
         ref={cardRef}
-        className={styles['anime-card']}
+        className={cardClasses}
         onClick={handleCardClick}
         onKeyDown={handleKeyDown}
         tabIndex={0}
         role="link"
         style={{ cursor: 'pointer' }}
-        title={title}
       >
-        <div className={styles['anime-card__image-wrapper']}>
+        <div className={imageWrapperClasses}>
           {isImgError || !currentSrc ? (
             <div className={styles['anime-card__image-fallback']} data-testid="cover-fallback">
               <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -171,8 +219,8 @@ export default function AnimeCard({
                 className={`${styles['anime-card__image']} ${!isImgLoading ? styles['anime-card__image--loaded'] : styles['anime-card__image--loading']}`}
                 src={currentSrc}
                 alt={t('labels.coverAlt', { title })}
-                width={230}
-                height={325}
+                width={isLandscape ? 320 : 230}
+                height={isLandscape ? 200 : 325}
                 decoding="async"
                 loading={priority ? 'eager' : 'lazy'}
                 fetchPriority={priority ? 'high' : 'auto'}
@@ -183,64 +231,105 @@ export default function AnimeCard({
           )}
 
           <div className={styles['anime-card__badges-overlay']}>
-            {anime?.predictionSource === 'community' && (
-              <span
-                className={`${styles['anime-card__badge-floating']} ${styles['anime-card__badge-floating--community']}`}
-                title={t('labels.fallbackTooltip')}
-                tabIndex={0}
-                role="status"
-                aria-label={t('labels.fallbackBadge')}
-                data-expanded={expandedBadge === 'community'}
-                onClick={(e) => {
-                  e.stopPropagation()
-                  toggleBadge('community')
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault()
-                    e.stopPropagation()
-                    toggleBadge('community')
-                  }
-                }}
-              >
-                <span className={styles['anime-card__badge-icon']}>
-                  <BadgeIcon type="COMMUNITY" size={13} />
-                </span>
-                <span className={styles['anime-card__badge-label']}>{t('labels.fallbackBadge')}</span>
-              </span>
-            )}
-            {anime?.badges?.map((badgeKey) => {
-              const labelText = t(`labels.badge_${badgeKey}`).replace(/^[^\w\s\u00C0-\u00FF]+/u, '').trim()
-              const modifierClass = styles[`anime-card__badge-floating--${badgeKey.toLowerCase()}`] || ''
-              return (
-                <span
-                  key={badgeKey}
-                  className={`${styles['anime-card__badge-floating']} ${modifierClass}`}
-                  title={t(`labels.badge_${badgeKey}`)}
-                  tabIndex={0}
-                  role="status"
-                  aria-label={labelText}
-                  data-expanded={expandedBadge === badgeKey}
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    toggleBadge(badgeKey)
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault()
+            {(() => {
+              const badgesToRender = []
+              if (isInSubscription) {
+                badgesToRender.push(
+                  <span
+                    key="sub"
+                    className={`${styles['anime-card__badge-floating']} ${styles['anime-card__badge-floating--subscription']}`}
+                    title={t('labels.inYourSubscription', 'Na sua assinatura')}
+                    tabIndex={0}
+                    role="status"
+                    aria-label={t('labels.inYourSubscription', 'Na sua assinatura')}
+                    data-expanded={expandedBadge === 'subscription'}
+                    onClick={(e) => {
                       e.stopPropagation()
-                      toggleBadge(badgeKey)
-                    }
-                  }}
-                >
-                  <span className={styles['anime-card__badge-icon']}>
-                    <BadgeIcon type={badgeKey} size={13} />
+                      toggleBadge('subscription')
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        e.stopPropagation()
+                        toggleBadge('subscription')
+                      }
+                    }}
+                  >
+                    <span className={styles['anime-card__badge-icon']}>✓</span>
+                    <span className={styles['anime-card__badge-label']}>{t('labels.inYourSubscription', 'Na sua assinatura')}</span>
                   </span>
-                  <span className={styles['anime-card__badge-label']}>{labelText}</span>
-                </span>
-              )
-            })}
+                )
+              }
+
+              if (anime?.predictionSource === 'community' && badgesToRender.length < 2) {
+                badgesToRender.push(
+                  <span
+                    key="comm"
+                    className={`${styles['anime-card__badge-floating']} ${styles['anime-card__badge-floating--community']}`}
+                    title={t('labels.fallbackTooltip')}
+                    tabIndex={0}
+                    role="status"
+                    aria-label={t('labels.fallbackBadge')}
+                    data-expanded={expandedBadge === 'community'}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      toggleBadge('community')
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        e.stopPropagation()
+                        toggleBadge('community')
+                      }
+                    }}
+                  >
+                    <span className={styles['anime-card__badge-icon']}>
+                      <BadgeIcon type="COMMUNITY" size={13} />
+                    </span>
+                    <span className={styles['anime-card__badge-label']}>{t('labels.fallbackBadge')}</span>
+                  </span>
+                )
+              }
+
+              if (Array.isArray(anime?.badges)) {
+                for (const badgeKey of anime.badges) {
+                  if (badgesToRender.length >= 2) break
+                  const labelText = t(`labels.badge_${badgeKey}`).replace(/^[^\w\s\u00C0-\u00FF]+/u, '').trim()
+                  const modifierClass = styles[`anime-card__badge-floating--${badgeKey.toLowerCase()}`] || ''
+                  badgesToRender.push(
+                    <span
+                      key={badgeKey}
+                      className={`${styles['anime-card__badge-floating']} ${modifierClass}`}
+                      title={t(`labels.badge_${badgeKey}`)}
+                      tabIndex={0}
+                      role="status"
+                      aria-label={labelText}
+                      data-expanded={expandedBadge === badgeKey}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        toggleBadge(badgeKey)
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault()
+                          e.stopPropagation()
+                          toggleBadge(badgeKey)
+                        }
+                      }}
+                    >
+                      <span className={styles['anime-card__badge-icon']}>
+                        <BadgeIcon type={badgeKey} size={13} />
+                      </span>
+                      <span className={styles['anime-card__badge-label']}>{labelText}</span>
+                    </span>
+                  )
+                }
+              }
+
+              return badgesToRender
+            })()}
           </div>
+
           <div
             className={styles['card-provider-actions']}
             {...(hasMultiProviders ? { 'data-testid': 'card-provider-badges' } : {})}
@@ -270,10 +359,58 @@ export default function AnimeCard({
               )
             })}
           </div>
+
+          {hasQuickActions && (
+            <div className={styles['anime-card__quick-actions']}>
+              {onFilterSimilar && (
+                <button
+                  type="button"
+                  className={styles['anime-card__quick-action-btn']}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    onFilterSimilar(anime)
+                  }}
+                  title={t('recommendationGrid.viewSimilar', 'Ver animes similares no planejamento')}
+                  aria-label={t('recommendationGrid.viewSimilar', 'Ver animes similares no planejamento')}
+                  data-testid="anime-card-similar-btn"
+                >
+                  <span aria-hidden="true">✨</span>
+                  <span>{t('recommendationGrid.similarBtn', 'Similares')}</span>
+                </button>
+              )}
+
+              {Array.isArray(anime?.franchiseChildren) && anime.franchiseChildren.length > 0 && (
+                <button
+                  type="button"
+                  className={`${styles['anime-card__quick-action-btn']} ${styles['anime-card__quick-action-btn--franchise']}`}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    onToggleFranchise?.(e)
+                  }}
+                  data-testid="franchise-toggle-btn"
+                  aria-expanded={isFranchiseExpanded}
+                  aria-controls={`franchise-children-${anime.id}`}
+                  title={
+                    isFranchiseExpanded
+                      ? t('labels.franchiseCollapse', { count: anime.franchiseChildren.length, defaultValue: `Ocultar ${anime.franchiseChildren.length} da franquia` })
+                      : t('labels.franchiseCount', { count: anime.franchiseChildren.length, defaultValue: `+${anime.franchiseChildren.length} na franquia` })
+                  }
+                >
+                  <span aria-hidden="true">{isFranchiseExpanded ? '▲' : '▼'}</span>
+                  <span>
+                    {isFranchiseExpanded
+                      ? t('labels.franchiseCollapse', { count: anime.franchiseChildren.length, defaultValue: `Ocultar ${anime.franchiseChildren.length} da franquia` })
+                      : t('labels.franchiseCount', { count: anime.franchiseChildren.length, defaultValue: `+${anime.franchiseChildren.length} na franquia` })}
+                  </span>
+                </button>
+              )}
+            </div>
+          )}
         </div>
+
         <div className={styles['anime-card__body']}>
           {anime?._isFranchiseChild && (
-            <span
+            <div
               className={styles['franchise-child-badge']}
               title={
                 anime._isAlternativeAdaptation
@@ -303,8 +440,74 @@ export default function AnimeCard({
                     ? t('recommendationGrid.alternativeAdaptation', { year: anime._childYear })
                     : t('recommendationGrid.alternativeAdaptationNoYear', 'Adaptação alternativa'))
                 : t('labels.franchiseBadge', 'Franquia')}
-            </span>
+            </div>
           )}
+
+          {(hasMatchScore || hasCommunityScore || hasSimilarityScore) && (
+            <div className={styles['anime-card__score-row']}>
+              {hasMatchScore && clampedMatchPct !== null && (
+                <span
+                  className={`${styles['match-badge']} ${styles[`tier-${matchTier}`] || ''} tier-${matchTier}`}
+                  data-tier={matchTier}
+                  data-testid="match-badge"
+                >
+                  {t('labels.match')} {clampedMatchPct}%
+                </span>
+              )}
+              {hasSimilarityScore && (
+                <span className={styles['anime-card__similarity-badge']} data-testid="similarity-badge">
+                  ✨ {similarTargetTitle
+                    ? t('recommendationGrid.percentSimilarTo', {
+                        percent: Math.round(anime.similarityScore * 100),
+                        title: similarTargetTitle,
+                        defaultValue: `Similar a ${similarTargetTitle}: ${Math.round(anime.similarityScore * 100)}%`,
+                      })
+                    : t('recommendationGrid.percentSimilar', {
+                        percent: Math.round(anime.similarityScore * 100),
+                        defaultValue: `${Math.round(anime.similarityScore * 100)}% similar`,
+                      })}
+                </span>
+              )}
+              {hasCommunityScore && (
+                <span className={styles['anime-card__community-score']} data-testid="community-score">
+                  {t('labels.communityGeneral', {
+                    score: effectiveCommunityScore.toFixed(1),
+                    defaultValue: `★ ${effectiveCommunityScore.toFixed(1)} geral`,
+                  })}
+                </span>
+              )}
+            </div>
+          )}
+
+          {(() => {
+            let reasonText = null
+            if (anime?.predictionSource === 'community') {
+              reasonText = t('labels.cardReasonFallback')
+            } else if (anime?.anchorAnimes && anime.anchorAnimes.length > 0) {
+              const primaryAnchor = anime.anchorAnimes[0]
+              const anchorTitle = typeof primaryAnchor?.title === 'object'
+                ? (primaryAnchor.title.english || primaryAnchor.title.romaji || primaryAnchor.title.userPreferred)
+                : (primaryAnchor?.title || primaryAnchor?.name)
+              if (anchorTitle) {
+                const anchorScore = typeof primaryAnchor?.score === 'number' && primaryAnchor.score > 0
+                  ? ` (★ ${(primaryAnchor.score <= 10 ? primaryAnchor.score : primaryAnchor.score / 10).toFixed(1)})`
+                  : ''
+                reasonText = `${t('labels.cardReasonAnchor', { title: anchorTitle })}${anchorScore}`
+              }
+            } else if (anime?.topContributingGenres && anime.topContributingGenres.length > 0) {
+              const gList = anime.topContributingGenres.slice(0, 2).map((g) => translateGenre(g.genre, t)).join(', ')
+              reasonText = t('labels.cardReasonTaste', { genres: gList })
+            }
+            if (!reasonText) return null
+
+            return (
+              <div className={styles['anime-card__reason']} title={reasonText}>
+                <span className={styles['anime-card__reason-sparkle']} aria-hidden="true">✦</span>
+                <span className={styles['anime-card__reason-text']}>{reasonText}</span>
+              </div>
+            )
+          })()}
+
           <h3 className={styles['anime-card__title']} title={mainTitle}>{mainTitle}</h3>
           {subTitle && <div className={styles['anime-card__subtitle']}>{subTitle}</div>}
           {(() => {
@@ -330,99 +533,12 @@ export default function AnimeCard({
             if (parts.length === 0) return null
             return <div className={styles['anime-card__meta']}>{parts.join(' • ')}</div>
           })()}
-          {typeof anime?.predictedScore === 'number' && anime.predictedScore != null && !isNaN(anime.predictedScore) && (
-            <p className={styles['anime-card__predicted']}>
-              {t('labels.match')}: {(anime.predictedScore).toFixed(1)}/10
-            </p>
-          )}
-          {typeof anime?.similarityScore === 'number' && !isNaN(anime.similarityScore) && (
-            <span className={styles['anime-card__similarity-badge']} data-testid="similarity-badge">
-              ✨ {t('recommendationGrid.percentSimilar', { percent: Math.round(anime.similarityScore * 100) })}
-            </span>
-          )}
-          {typeof anime?.communityScore === 'number' && anime.communityScore != null && !isNaN(anime.communityScore) && (
-            <p className={styles['anime-card__community']}>
-              {t('labels.community')}: {(anime.communityScore).toFixed(1)}/10
-            </p>
-          )}
 
-          <div className={styles['anime-card__action-row']}>
-            {onFilterSimilar && (
-              <button
-                type="button"
-                className={styles['anime-card__similar-btn']}
-                onClick={(e) => {
-                  e.stopPropagation()
-                  onFilterSimilar(anime)
-                }}
-                title={t('recommendationGrid.viewSimilar')}
-                aria-label={t('recommendationGrid.viewSimilar')}
-                data-testid="anime-card-similar-btn"
-              >
-                <span aria-hidden="true">✨</span>
-                <span>{t('recommendationGrid.similarBtn')}</span>
-              </button>
-            )}
 
-            {Array.isArray(anime?.franchiseChildren) && anime.franchiseChildren.length > 0 && (
-              <button
-                type="button"
-                className={styles['franchise-pill-btn']}
-                onClick={(e) => {
-                  e.stopPropagation()
-                  onToggleFranchise?.(e)
-                }}
-                data-testid="franchise-toggle-btn"
-                aria-expanded={isFranchiseExpanded}
-                aria-controls={`franchise-children-${anime.id}`}
-                title={
-                  isFranchiseExpanded
-                    ? t('labels.franchiseCollapse', { count: anime.franchiseChildren.length, defaultValue: `Ocultar ${anime.franchiseChildren.length} da franquia` })
-                    : t('labels.franchiseCount', { count: anime.franchiseChildren.length, defaultValue: `+${anime.franchiseChildren.length} na franquia` })
-                }
-              >
-                <span aria-hidden="true">{isFranchiseExpanded ? '▲' : '▼'}</span>
-                <span>
-                  {isFranchiseExpanded
-                    ? t('labels.franchiseCollapse', { count: anime.franchiseChildren.length, defaultValue: `Ocultar ${anime.franchiseChildren.length} da franquia` })
-                    : t('labels.franchiseCount', { count: anime.franchiseChildren.length, defaultValue: `+${anime.franchiseChildren.length} na franquia` })}
-                </span>
-              </button>
-            )}
-          </div>
-
-          {(() => {
-            if (anime?.predictionSource === 'community') {
-              const reasonText = t('labels.cardReasonFallback')
-              return (
-                <div className={styles['anime-card__reason']} title={reasonText}>
-                  {reasonText}
-                </div>
-              )
-            }
-            if (anime?.anchorAnimes && anime.anchorAnimes.length > 0) {
-              const reasonText = t('labels.cardReasonAnchor', { title: anime.anchorAnimes[0].title })
-              return (
-                <div className={styles['anime-card__reason']} title={reasonText}>
-                  {reasonText}
-                </div>
-              )
-            }
-            if (anime?.topContributingGenres && anime.topContributingGenres.length > 0) {
-              const gList = anime.topContributingGenres.slice(0, 2).map((g) => translateGenre(g.genre, t)).join(', ')
-              const reasonText = t('labels.cardReasonTaste', { genres: gList })
-              return (
-                <div className={styles['anime-card__reason']} title={reasonText}>
-                  {reasonText}
-                </div>
-              )
-            }
-            return null
-          })()}
 
           {genres.length > 0 && (
             <div className={styles['anime-card__genres']}>
-              {genres.slice(0, 3).map((genre) => (
+              {genres.slice(0, 2).map((genre) => (
                 <span
                   key={genre}
                   className={styles['anime-card__genre-pill']}
@@ -430,21 +546,27 @@ export default function AnimeCard({
                   {translateGenre(genre, t)}
                 </span>
               ))}
-              {genres.length > 3 && (
-                <span className={`${styles['anime-card__genre-pill']} ${styles['anime-card__genre-pill--more']}`}>
-                  +{genres.length - 3}
-                </span>
-              )}
             </div>
           )}
+
+          {isLandscape && (() => {
+            const cleanSynopsis = sanitizeSynopsis(anime?.synopsis || anime?.description).text
+            if (!cleanSynopsis) return null
+            return (
+              <p className={styles['anime-card__synopsis']}>
+                {cleanSynopsis}
+              </p>
+            )
+          })()}
         </div>
       </article>
 
       {isModalOpen && (
-        <AnimeDetailModal
+        <AnimeDetailDrawer
           anime={anime}
           titlePref={titlePref}
           subscriptions={subscriptions}
+          provider={anime?.provider || 'anilist'}
           onFilterSimilar={onFilterSimilar}
           onClose={() => {
             setIsModalOpen(false)
@@ -456,4 +578,3 @@ export default function AnimeCard({
     </>
   )
 }
-

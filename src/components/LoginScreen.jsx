@@ -657,6 +657,50 @@ export default function LoginScreen({
             </details>
             <details className={styles['faq-item']}>
               <summary className={styles['faq-question']}>
+                <span>{t('landing.faq_q_badges')}</span>
+                <svg className={styles['faq-chevron']} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </summary>
+              <p className={styles['faq-answer']}>
+                {t('landing.faq_a_badges')}
+              </p>
+            </details>
+            <details className={styles['faq-item']}>
+              <summary className={styles['faq-question']}>
+                <span>{t('landing.faq_q_diversity')}</span>
+                <svg className={styles['faq-chevron']} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </summary>
+              <p className={styles['faq-answer']}>
+                {t('landing.faq_a_diversity')}
+              </p>
+            </details>
+            <details className={styles['faq-item']}>
+              <summary className={styles['faq-question']}>
+                <span>{t('landing.faq_q_streaming')}</span>
+                <svg className={styles['faq-chevron']} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </summary>
+              <p className={styles['faq-answer']}>
+                {t('landing.faq_a_streaming')}
+              </p>
+            </details>
+            <details className={styles['faq-item']}>
+              <summary className={styles['faq-question']}>
+                <span>{t('landing.faq_q_ptw')}</span>
+                <svg className={styles['faq-chevron']} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </summary>
+              <p className={styles['faq-answer']}>
+                {t('landing.faq_a_ptw')}
+              </p>
+            </details>
+            <details className={styles['faq-item']}>
+              <summary className={styles['faq-question']}>
                 <span>{t('landing.faq_q4')}</span>
                 <svg className={styles['faq-chevron']} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <polyline points="6 9 12 15 18 9"></polyline>

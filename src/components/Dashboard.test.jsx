@@ -668,7 +668,7 @@ describe('Dashboard', () => {
     expect(within(badgeContainer).getByText('MAL')).toBeInTheDocument()
 
     // Scores remain true without artificial score inflation
-    const scores = screen.getAllByText(/(Match|Afinidade): 8\.0\/10/i)
+    const scores = screen.getAllByText(/(Match|Afinidade)(: 8\.0\/10| 80%)/i)
     expect(scores.length).toBeGreaterThanOrEqual(1)
   })
 
@@ -927,6 +927,172 @@ describe('Dashboard', () => {
 
     expect(screen.getByTestId('low-confidence-banner')).toBeInTheDocument()
     expect(screen.getByText(/Poucas notas: usando seu histórico de status/i)).toBeInTheDocument()
+  })
+
+  describe('Fase 5 - Feed Curado e Modos de Navegação (Segmented Control)', () => {
+    it('persists selected view mode in localStorage via STORAGE_KEYS.RECOMMENDATION_VIEW', async () => {
+      localStorage.clear()
+
+      render(
+        <Dashboard
+          allEntries={mockEntries}
+          username="testuser"
+          onLogout={vi.fn()}
+        />
+      )
+
+      await waitFor(() => {
+        expect(screen.getByTestId('feed-views-bar')).toBeInTheDocument()
+      })
+
+      // Default is foryou
+      const foryouBtn = screen.getByTestId('feed-mode-foryou')
+      const pureBtn = screen.getByTestId('feed-mode-pure')
+      const seasonBtn = screen.getByTestId('feed-mode-season')
+
+      expect(foryouBtn).toHaveAttribute('aria-selected', 'true')
+
+      // Switch to pure
+      fireEvent.click(pureBtn)
+      expect(pureBtn).toHaveAttribute('aria-selected', 'true')
+      expect(localStorage.getItem('animatch_rec_view')).toBe('pure')
+
+      // Switch to season
+      fireEvent.click(seasonBtn)
+      expect(seasonBtn).toHaveAttribute('aria-selected', 'true')
+      expect(localStorage.getItem('animatch_rec_view')).toBe('season')
+    })
+
+    it('falls back safely to foryou when localStorage contains an invalid feed mode', async () => {
+      localStorage.setItem('animatch_rec_view', JSON.stringify('invalid_corrupted_mode'))
+
+      render(
+        <Dashboard
+          allEntries={mockEntries}
+          username="testuser"
+          onLogout={vi.fn()}
+        />
+      )
+
+      await waitFor(() => {
+        expect(screen.getByTestId('feed-views-bar')).toBeInTheDocument()
+      })
+
+      const foryouBtn = screen.getByTestId('feed-mode-foryou')
+      expect(foryouBtn).toHaveAttribute('aria-selected', 'true')
+    })
+
+    it('filters recommendations by current season when switching to season feedMode', async () => {
+      const currentYear = new Date().getFullYear()
+      const entries = [
+        { status: 'COMPLETED', score: 9, media: { id: 1, title: { romaji: 'A' }, genres: ['Action'] } },
+        { status: 'PLANNING', year: currentYear, media: { id: 10, title: { romaji: 'Current Season Anime' }, genres: ['Action'], averageScore: 80 } },
+        { status: 'PLANNING', year: 2015, media: { id: 12, status: 'FINISHED', title: { romaji: 'Old Anime' }, genres: ['Action'], averageScore: 90 } },
+      ]
+
+      render(
+        <Dashboard
+          allEntries={entries}
+          username="testuser"
+          onLogout={vi.fn()}
+        />
+      )
+
+      await waitFor(() => {
+        expect(screen.getByTestId('feed-views-bar')).toBeInTheDocument()
+      })
+
+      // Initially in foryou, both might be visible
+      expect(screen.getByText('Current Season Anime')).toBeInTheDocument()
+      expect(screen.getByText('Old Anime')).toBeInTheDocument()
+
+      // Switch to season mode
+      const seasonBtn = screen.getByTestId('feed-mode-season')
+      fireEvent.click(seasonBtn)
+
+      await waitFor(() => {
+        expect(screen.getByText('Current Season Anime')).toBeInTheDocument()
+        expect(screen.queryByText('Old Anime')).not.toBeInTheDocument()
+      })
+    })
+  })
+
+  describe('Fase 6 - Barra de Gêneros Completa & Assistente Rápido', () => {
+    it('renders GenrePillsBar only in pure mode, hiding it in foryou mode', async () => {
+      const entries = [
+        { status: 'COMPLETED', score: 9, media: { id: 1, title: { romaji: 'Anchor' }, genres: ['Action'] } },
+        { status: 'PLANNING', media: { id: 10, title: { romaji: 'Action Anime' }, genres: ['Action'], averageScore: 80 } },
+      ]
+
+      render(
+        <Dashboard
+          allEntries={entries}
+          username="testuser"
+          onLogout={vi.fn()}
+        />
+      )
+
+      await waitFor(() => {
+        expect(screen.getByTestId('feed-views-bar')).toBeInTheDocument()
+      })
+
+      // In foryou mode: GenrePillsBar is hidden as decided
+      expect(screen.queryByTestId('genre-pills-bar')).not.toBeInTheDocument()
+
+      // Switch to pure mode
+      fireEvent.click(screen.getByTestId('feed-mode-pure'))
+
+      await waitFor(() => {
+        expect(screen.getByTestId('genre-pills-bar')).toBeInTheDocument()
+      })
+
+      // Click genre pill in bar
+      fireEvent.click(screen.getByTestId('genre-pill-Action'))
+      expect(screen.getByTestId('genre-pill-Action')).toHaveAttribute('aria-selected', 'true')
+    })
+
+    it('toggles AssistantBox open and filters recommendations by time/vibe', async () => {
+      const entries = [
+        { status: 'COMPLETED', score: 9, media: { id: 1, title: { romaji: 'Anchor' }, genres: ['Comedy'] } },
+        { status: 'PLANNING', media: { id: 10, title: { romaji: 'Short Comedy' }, episodes: 4, format: 'TV', genres: ['Comedy'], averageScore: 80 } },
+        { status: 'PLANNING', media: { id: 20, title: { romaji: 'Long Action' }, episodes: 50, format: 'TV', genres: ['Action'], averageScore: 85 } },
+      ]
+
+      render(
+        <Dashboard
+          allEntries={entries}
+          username="testuser"
+          onLogout={vi.fn()}
+        />
+      )
+
+      await waitFor(() => {
+        expect(screen.getByTestId('toggle-assistant-btn')).toBeInTheDocument()
+      })
+
+      // Initially closed
+      expect(screen.queryByTestId('assistant-box')).not.toBeInTheDocument()
+
+      // Toggle open
+      fireEvent.click(screen.getByTestId('toggle-assistant-btn'))
+      expect(screen.getByTestId('assistant-box')).toBeInTheDocument()
+
+      // Filter by tonight (<= 6 eps)
+      fireEvent.click(screen.getByTestId('as-time-night'))
+
+      await waitFor(() => {
+        expect(screen.getByText('Short Comedy')).toBeInTheDocument()
+        expect(screen.queryByText('Long Action')).not.toBeInTheDocument()
+      })
+
+      // Reset assistant
+      fireEvent.click(screen.getByTestId('as-reset-btn'))
+
+      await waitFor(() => {
+        expect(screen.getByText('Short Comedy')).toBeInTheDocument()
+        expect(screen.getByText('Long Action')).toBeInTheDocument()
+      })
+    })
   })
 })
 
