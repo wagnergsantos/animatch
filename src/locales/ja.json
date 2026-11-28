@@ -336,6 +336,7 @@
     "subtitle": "あなたの好みに基づいた視聴候補を発見",
     "usernameLabel": "{{provider}} のユーザー名",
     "usernamePlaceholder": "{{provider}} のユーザー名...",
+    "publicListHint": "リストが公開設定になっている必要があります",
     "submit": "おすすめを生成",
     "loading": "読み込み中…",
     "recentQueries": "最近のクエリ：",
@@ -490,7 +491,7 @@
     "hero_cta_dashboard": "カードを見る →",
     "hero_cta_try": "今すぐ試す ↓",
     "how_title": "AniMatchの仕組み",
-    "how_subtitle": "流行だけでなく、あなたの好みに本当に寄り添ったアニメを発見しましょう。",
+    "how_subtitle": "リストにあるアニメの中から、今見るべき作品を見つけましょう",
     "step1_title": "1. リストを連携",
     "step1_desc": "AniList、Kitsu、またはMyAnimeListのユーザー名を入力。公開リストデータのみを使用します。",
     "step2_title": "2. 好みを分析",
@@ -505,19 +506,19 @@
     "card_community_info_title": "提供元（AniList）のユーザー平均評価",
     "meta_finished": "完結",
     "meta_eps": "話",
-    "card1_reason": "「ミステリー」と巧みな物語構成を好むあなたに高い親和性。",
+    "card1_reason": "あなたが『Steins;Gate』を高く評価したため (★ 9.5)",
     "card1_genres": [
       "ミステリー",
       "ドラマ",
       "サスペンス"
     ],
-    "card2_reason": "「SF」と迫力あるアクションの視聴履歴と強力にマッチ。",
+    "card2_reason": "あなたが『Cyberpunk: Edgerunners』を高く評価したため (★ 9.0)",
     "card2_genres": [
       "SF",
       "アクション",
       "音楽"
     ],
-    "card3_reason": "作家性の高い「独創性」を大切にする方への隠れた名作。",
+    "card3_reason": "あなたが『モブサイコ100』を高く評価したため (★ 9.0)",
     "card3_genres": [
       "コメディ",
       "日常",

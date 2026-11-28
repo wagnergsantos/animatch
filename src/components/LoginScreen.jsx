@@ -519,9 +519,13 @@ export default function LoginScreen({
                 autoComplete="off"
                 disabled={isLoading}
                 aria-invalid={Boolean(error)}
-                aria-describedby={error ? 'username-error' : undefined}
+                aria-describedby={error ? 'username-error' : 'username-public-hint'}
               />
             </div>
+
+            <p id="username-public-hint" className={styles['input-hint']}>
+              <span aria-hidden="true">🔒</span> {t('login.publicListHint', 'Sua lista precisa estar configurada como pública no provedor')}
+            </p>
 
             {error && (
               <p id="username-error" className={styles['login-error']} role="alert">
