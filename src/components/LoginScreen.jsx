@@ -643,14 +643,32 @@ export default function LoginScreen({
             </details>
             <details className={styles['faq-item']}>
               <summary className={styles['faq-question']}>
+                <span>{t('landing.faq_q_ai')}</span>
+                <svg className={styles['faq-chevron']} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </summary>
+              <div className={styles['faq-answer']}>
+                <p>{t('landing.faq_a_ai_p1')}</p>
+                <p>{t('landing.faq_a_ai_p2')}</p>
+              </div>
+            </details>
+            <details className={styles['faq-item']}>
+              <summary className={styles['faq-question']}>
                 <span>{t('landing.faq_q_badges')}</span>
                 <svg className={styles['faq-chevron']} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <polyline points="6 9 12 15 18 9"></polyline>
                 </svg>
               </summary>
-              <p className={styles['faq-answer']}>
-                {t('landing.faq_a_badges')}
-              </p>
+              <div className={styles['faq-answer']}>
+                <p>{t('landing.faq_a_badges_intro')}</p>
+                <ul>
+                  <li><strong>{t('landing.faq_a_badges_acclaimed_label')}</strong>: {t('landing.faq_a_badges_acclaimed_desc')}</li>
+                  <li><strong>{t('landing.faq_a_badges_popular_label')}</strong>: {t('landing.faq_a_badges_popular_desc')}</li>
+                  <li><strong>{t('landing.faq_a_badges_bet_label')}</strong>: {t('landing.faq_a_badges_bet_desc')}</li>
+                  <li><strong>{t('landing.faq_a_badges_discovery_label')}</strong>: {t('landing.faq_a_badges_discovery_desc')}</li>
+                </ul>
+              </div>
             </details>
             <details className={styles['faq-item']}>
               <summary className={styles['faq-question']}>
@@ -692,9 +710,16 @@ export default function LoginScreen({
                   <polyline points="6 9 12 15 18 9"></polyline>
                 </svg>
               </summary>
-              <p className={styles['faq-answer']}>
-                {t('landing.faq_a4')}
-              </p>
+              <div className={styles['faq-answer']}>
+                <p>{t('landing.faq_a4_intro')}</p>
+                <p><strong>{t('landing.faq_a4_exceptions_intro')}</strong></p>
+                <ul>
+                  <li><strong>{t('landing.faq_a4_ex1_label')}</strong>{t('landing.faq_a4_ex1_text')}</li>
+                  <li><strong>{t('landing.faq_a4_ex2_label')}</strong>{t('landing.faq_a4_ex2_text')}</li>
+                  <li><strong>{t('landing.faq_a4_ex3_label')}</strong>{t('landing.faq_a4_ex3_text')}</li>
+                </ul>
+                <p>{t('landing.faq_a4_conclusion')}</p>
+              </div>
             </details>
           </div>
         </section>

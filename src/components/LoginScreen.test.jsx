@@ -242,11 +242,12 @@ describe('LoginScreen', () => {
     expect(screen.getByText(/Avaliação da comunidade/i)).toBeInTheDocument()
     expect(screen.getByText(/média ponderada dinâmica/i)).toBeInTheDocument()
 
-    // 5 tópicos obrigatórios
+    // tópicos do FAQ
     expect(screen.getByText(/O que significa o Match/i)).toBeInTheDocument()
-    expect(screen.getByText(/Quais são os critérios dos selos 'Joia Rara', 'Popular'/i)).toBeInTheDocument()
+    expect(screen.getByText(/O AniMatch usa inteligência artificial\?/i)).toBeInTheDocument()
+    expect(screen.getByText(/Quais são os critérios dos selos/i)).toBeInTheDocument()
     expect(screen.getByText(/Como funciona o modo Variedade e as coleções/i)).toBeInTheDocument()
-    expect(screen.getByText(/Como funciona a disponibilidade em 'Onde Assistir'/i)).toBeInTheDocument()
+    expect(screen.getByText(/Como funciona a disponibilidade/i)).toBeInTheDocument()
     expect(screen.getByText(/As recomendações vêm de onde\? O que é o escopo Plan-to-Watch/i)).toBeInTheDocument()
   })
 

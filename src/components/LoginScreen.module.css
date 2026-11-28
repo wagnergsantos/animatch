@@ -936,7 +936,8 @@
   margin-bottom: var(--space-2);
 }
 
-.faq-answer ol {
+.faq-answer ol,
+.faq-answer ul {
   padding-left: var(--space-4);
   margin: var(--space-2) 0;
   display: flex;
