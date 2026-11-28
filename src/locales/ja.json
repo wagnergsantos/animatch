@@ -569,6 +569,7 @@
     "communityConsensusNote": "{{provider}} ユーザーの平均スコア {{score}}/10。",
     "dropWarning": "注意: あなたが中断した {{title}} と類似点があります。",
     "relatedAnchors": "これらのジャンルで高評価したあなたの作品",
+    "anchorSeasonCount": "{{count}}作品",
     "matchWeightsTooltip": "評価履歴の充実度に応じて好みの比重が高まります（最大85%）。",
     "whereToWatchTitle": "視聴可能な配信サービス",
     "showMoreStreams": "他 {{count}} 件",

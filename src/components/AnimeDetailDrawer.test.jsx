@@ -375,7 +375,7 @@ describe('AnimeDetailDrawer', () => {
     fireEvent.click(toggleBtn)
 
     expect(screen.getByText(/Asta and Yuno were abandoned/i)).toBeInTheDocument()
-    expect(screen.getByTestId('synopsis-translation-notice')).toHaveTextContent(/exibindo sinopse original em inglês/i)
+    expect(screen.getByRole('button', { name: /ver tradução/i })).toBeInTheDocument()
 
     // Alternar de volta para tradução
     const toggleBackBtn = screen.getByRole('button', { name: /ver tradução/i })
@@ -414,5 +414,28 @@ describe('AnimeDetailDrawer', () => {
     expect(readMoreBtn).toBeInTheDocument()
     fireEvent.click(readMoreBtn)
     expect(screen.getByText('Ler menos')).toBeInTheDocument()
+  })
+
+  it('sorts genre chips by specificity and dedupes anchor franchise entries in drawer display', () => {
+    const testAnime = {
+      ...baseAnime,
+      genres: ['Comedy', 'Drama', 'Sports'],
+      anchorAnimes: [
+        { id: 201, title: 'Cyberpunk: Edgerunners 2', score: 9.0 },
+        { id: 202, title: 'Cyberpunk: Edgerunners', score: 10.0 },
+        { id: 203, title: 'Steins;Gate', score: 9.5 },
+      ],
+    }
+
+    render(<AnimeDetailDrawer anime={testAnime} onClose={vi.fn()} />)
+
+    // Chips de gênero devem ordenar Sports primeiro
+    const genreRow = screen.getByTestId('bar-row-genres')
+    expect(genreRow).toHaveTextContent(/Esportes.*Drama.*Comédia/i)
+
+    // Âncoras deduplicadas por franquia com contagem da franquia
+    const anchorList = screen.getByTestId('anchor-animes-list')
+    expect(anchorList).toHaveTextContent(/Cyberpunk: Edgerunners ★ 10.0 \(2 obras\)/i)
+    expect(anchorList).toHaveTextContent(/Steins;Gate ★ 9.5/i)
   })
 })

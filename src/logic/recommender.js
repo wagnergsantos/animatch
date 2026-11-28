@@ -257,6 +257,37 @@ export function isSameFranchiseAnime(anime1, anime2) {
 }
 
 /**
+ * Deduplica obras âncora da mesma franquia para fins estritamente explicativos na UI.
+ * Agrupa obras da mesma franquia mantendo a de maior nota/peso e contando as obras avaliadas.
+ * NÃO altera cálculos de perfil, scores ou predições.
+ * @param {Array<Object>} anchors
+ * @returns {Array<{ anime: Object, maxScore: number, count: number }>}
+ */
+export function dedupeAnchorsByFranchise(anchors = []) {
+  if (!Array.isArray(anchors) || anchors.length === 0) return []
+  const deduped = []
+  for (const anchor of anchors) {
+    if (!anchor) continue
+    const existing = deduped.find((item) => isSameFranchiseAnime(item.anime, anchor))
+    const s = typeof anchor.score === 'number' && !isNaN(anchor.score) ? anchor.score : 0
+    if (!existing) {
+      deduped.push({
+        anime: anchor,
+        maxScore: s,
+        count: 1,
+      })
+    } else {
+      existing.count += 1
+      if (s > existing.maxScore) {
+        existing.maxScore = s
+        existing.anime = anchor
+      }
+    }
+  }
+  return deduped
+}
+
+/**
  * Identifica se duas obras da mesma franquia são adaptações alternativas/remakes
  * em vez de continuações diretas:
  * - Mesmo título normalizado

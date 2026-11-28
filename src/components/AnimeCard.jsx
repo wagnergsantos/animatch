@@ -2,9 +2,10 @@ import { useState, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import AnimeDetailDrawer from './AnimeDetailDrawer.jsx'
 import BadgeIcon from './BadgeIcon.jsx'
-import { translateGenre } from '../lib/genreTranslations.js'
+import { translateGenre, sortGenresBySpecificity } from '../lib/genreTranslations.js'
 import { sanitizeSynopsis } from '../lib/synopsisSanitizer.js'
 import { isSafeExternalUrl, matchesUserSubscriptions } from '../logic/streaming.js'
+import { dedupeAnchorsByFranchise } from '../logic/recommender.js'
 import { useImageFallback } from '../hooks/useImageFallback.js'
 import styles from './AnimeCard.module.css'
 
@@ -37,7 +38,7 @@ export default function AnimeCard({
   const cardRef = useRef(null)
   const { t } = useTranslation()
 
-  const genres = anime?.genres ?? []
+  const sortedGenres = sortGenresBySpecificity(anime?.genres)
   const planningProviders = Array.isArray(anime?.planningProviders) ? anime.planningProviders : []
   const sourceProviders = Array.isArray(anime?.sourceProviders) ? anime.sourceProviders : []
   const hasMultiProviders = planningProviders.length > 1
@@ -484,15 +485,21 @@ export default function AnimeCard({
             if (anime?.predictionSource === 'community') {
               reasonText = t('labels.cardReasonFallback')
             } else if (anime?.anchorAnimes && anime.anchorAnimes.length > 0) {
-              const primaryAnchor = anime.anchorAnimes[0]
+              const dedupedAnchors = dedupeAnchorsByFranchise(anime.anchorAnimes)
+              const primaryItem = dedupedAnchors[0]
+              const primaryAnchor = primaryItem?.anime || anime.anchorAnimes[0]
               const anchorTitle = typeof primaryAnchor?.title === 'object'
                 ? (primaryAnchor.title.english || primaryAnchor.title.romaji || primaryAnchor.title.userPreferred)
                 : (primaryAnchor?.title || primaryAnchor?.name)
               if (anchorTitle) {
-                const anchorScore = typeof primaryAnchor?.score === 'number' && primaryAnchor.score > 0
-                  ? ` (★ ${(primaryAnchor.score <= 10 ? primaryAnchor.score : primaryAnchor.score / 10).toFixed(1)})`
+                const scoreVal = primaryItem?.maxScore ?? primaryAnchor?.score
+                const anchorScore = typeof scoreVal === 'number' && scoreVal > 0
+                  ? ` (★ ${(scoreVal <= 10 ? scoreVal : scoreVal / 10).toFixed(1)})`
                   : ''
-                reasonText = `${t('labels.cardReasonAnchor', { title: anchorTitle })}${anchorScore}`
+                const countBadge = primaryItem?.count > 1
+                  ? ` · ${t('drawer.anchorSeasonCount', { count: primaryItem.count, defaultValue: `${primaryItem.count} obras` })}`
+                  : ''
+                reasonText = `${t('labels.cardReasonAnchor', { title: anchorTitle })}${anchorScore}${countBadge}`
               }
             } else if (anime?.topContributingGenres && anime.topContributingGenres.length > 0) {
               const gList = anime.topContributingGenres.slice(0, 2).map((g) => translateGenre(g.genre, t)).join(', ')
@@ -536,9 +543,9 @@ export default function AnimeCard({
 
 
 
-          {genres.length > 0 && (
+          {sortedGenres.length > 0 && (
             <div className={styles['anime-card__genres']}>
-              {genres.slice(0, 2).map((genre) => (
+              {sortedGenres.slice(0, 2).map((genre) => (
                 <span
                   key={genre}
                   className={styles['anime-card__genre-pill']}

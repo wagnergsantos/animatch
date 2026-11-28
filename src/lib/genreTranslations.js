@@ -75,6 +75,64 @@ export const GENRE_MAP_PT = {
 }
 
 /**
+ * Tabela global e determinística de especificidade/raridade dos gêneros.
+ * Menor valor = gênero mais específico/raro na indústria (tem precedência visual).
+ * Maior valor = gênero generalista (ex: Comedy, Action, Fantasy, Drama).
+ */
+export const GENRE_SPECIFICITY_WEIGHTS = {
+  // Ultra-específicos e subgêneros de nicho (raridade máxima)
+  'Combat Sports': 2,
+  CombatSports: 2,
+  'Martial Arts': 3,
+  MartialArts: 3,
+  Racing: 3,
+  Gourmet: 4,
+  'Visual Arts': 4,
+  Vampire: 4,
+  Samurai: 4,
+  'Mahou Shoujo': 5,
+  MahouShoujo: 5,
+  'High Stakes Game': 5,
+  Sports: 6,
+  Mecha: 6,
+  Horror: 7,
+  Psychological: 7,
+  Music: 8,
+  Thriller: 8,
+  Suspense: 8,
+  Mystery: 9,
+  Ecchi: 10,
+  Supernatural: 12,
+  'Sci-Fi': 13,
+  SciFi: 13,
+  Romance: 14,
+  'Slice of Life': 15,
+  SliceOfLife: 15,
+  Adventure: 16,
+  Drama: 18,
+  Fantasy: 20,
+  Action: 22,
+  Comedy: 25,
+}
+
+/**
+ * Ordena gêneros do mais específico (raro no catálogo) para o mais genérico de forma determinística e estável.
+ * @param {string[]} genres
+ * @returns {string[]}
+ */
+export function sortGenresBySpecificity(genres) {
+  if (!Array.isArray(genres) || genres.length <= 1) return Array.isArray(genres) ? [...genres] : []
+  return [...genres].sort((a, b) => {
+    const weightA = GENRE_SPECIFICITY_WEIGHTS[a] ?? 50
+    const weightB = GENRE_SPECIFICITY_WEIGHTS[b] ?? 50
+    if (weightA !== weightB) {
+      return weightA - weightB
+    }
+    return String(a).localeCompare(String(b))
+  })
+}
+
+/**
  * Traduz nome de gênero para o idioma ativo (com fallback seguro).
  * @param {string} genre
  * @param {Function} [t]

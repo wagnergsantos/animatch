@@ -557,6 +557,7 @@
     "communityConsensusNote": "Nota média de {{score}}/10 entre os usuários do {{provider}}.",
     "dropWarning": "Atenção: Possui similaridades com {{title}}, que você largou.",
     "relatedAnchors": "Suas obras bem avaliadas com esses gêneros",
+    "anchorSeasonCount": "{{count}} obras",
     "matchWeightsTooltip": "O peso do seu perfil cresce conforme seu histórico amadurece (até 85%).",
     "whereToWatchTitle": "Onde assistir (Possível disponibilidade)",
     "showMoreStreams": "+{{count}} outros",

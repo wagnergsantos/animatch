@@ -54,4 +54,27 @@ describe('genreTranslations', () => {
     const mockT = (key) => (key === 'genres.Custom' ? 'Personalizado' : key)
     expect(translateGenre('Custom', mockT)).toBe('Personalizado')
   })
+
+  it('sorts genres by specificity with rare genres prioritized over generic ones', async () => {
+    const { sortGenresBySpecificity } = await import('./genreTranslations.js')
+    // Caso Hajime no Ippo: AniList devolve ['Comedy', 'Drama', 'Sports']
+    // Sports deve preceder Drama e Comedy
+    expect(sortGenresBySpecificity(['Comedy', 'Drama', 'Sports'])).toEqual(['Sports', 'Drama', 'Comedy'])
+
+    // Caso Mecha e Action
+    expect(sortGenresBySpecificity(['Action', 'Mecha', 'Sci-Fi'])).toEqual(['Mecha', 'Sci-Fi', 'Action'])
+
+    // Gêneros não mapeados mantêm desempate alfabético estável após os conhecidos
+    expect(sortGenresBySpecificity(['Fantasy', 'CustomB', 'CustomA', 'Psychological'])).toEqual([
+      'Psychological',
+      'Fantasy',
+      'CustomA',
+      'CustomB',
+    ])
+
+    // Preserva arrays vazios ou unitários sem quebrar
+    expect(sortGenresBySpecificity([])).toEqual([])
+    expect(sortGenresBySpecificity(['Action'])).toEqual(['Action'])
+    expect(sortGenresBySpecificity(null)).toEqual([])
+  })
 })

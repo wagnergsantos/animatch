@@ -557,6 +557,7 @@
     "communityConsensusNote": "Average score of {{score}}/10 among {{provider}} users.",
     "dropWarning": "Warning: Shares similarities with {{title}}, which you dropped.",
     "relatedAnchors": "Your highly rated titles with these genres",
+    "anchorSeasonCount": "{{count}} titles",
     "matchWeightsTooltip": "Your profile weight grows as your rating history matures (up to 85%).",
     "whereToWatchTitle": "Where to watch (Possible availability)",
     "showMoreStreams": "+{{count}} more",

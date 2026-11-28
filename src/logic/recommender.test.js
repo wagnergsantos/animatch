@@ -5,6 +5,7 @@ import {
   normalizeFranchiseTitle,
   isSameFranchise,
   isSameFranchiseAnime,
+  dedupeAnchorsByFranchise,
   isAlternativeAdaptation,
   pickFranchiseRoot,
   groupRecommendationsByFranchise,
@@ -1369,6 +1370,35 @@ describe('groupRecommendationsByFranchise', () => {
       const profile = buildTasteProfile([])
       expect(profile.nExplicit).toBe(0)
       expect(profile.isLowConfidence).toBe(false)
+    })
+  })
+
+  describe('dedupeAnchorsByFranchise', () => {
+    it('groups anchors of the same franchise, keeps highest score and counts occurrences', () => {
+      const anchors = [
+        { id: 101, title: 'Cyberpunk: Edgerunners 2', score: 9.0 },
+        { id: 102, title: 'Cyberpunk: Edgerunners', score: 10.0 },
+        { id: 103, title: 'Steins;Gate', score: 9.5 },
+      ]
+      const deduped = dedupeAnchorsByFranchise(anchors)
+      expect(deduped).toHaveLength(2)
+      // Franquia Cyberpunk agrupada com a de maior score (10.0) e contagem 2
+      const cp = deduped.find((d) => d.anime.title.includes('Cyberpunk'))
+      expect(cp).toBeDefined()
+      expect(cp.anime.title).toBe('Cyberpunk: Edgerunners')
+      expect(cp.maxScore).toBe(10.0)
+      expect(cp.count).toBe(2)
+
+      // Steins;Gate isolado com count 1
+      const sg = deduped.find((d) => d.anime.title.includes('Steins;Gate'))
+      expect(sg).toBeDefined()
+      expect(sg.maxScore).toBe(9.5)
+      expect(sg.count).toBe(1)
+    })
+
+    it('returns empty array when anchors is null or empty', () => {
+      expect(dedupeAnchorsByFranchise([])).toEqual([])
+      expect(dedupeAnchorsByFranchise(null)).toEqual([])
     })
   })
 })

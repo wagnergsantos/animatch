@@ -2,10 +2,10 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useModalFocusTrap } from '../hooks/useModalFocusTrap.js'
 import { isSafeExternalUrl, filterRegionalStreamingLinks, normalizeServiceName } from '../logic/streaming.js'
-import { translateGenre } from '../lib/genreTranslations.js'
+import { translateGenre, sortGenresBySpecificity } from '../lib/genreTranslations.js'
 import { sanitizeSynopsis } from '../lib/synopsisSanitizer.js'
 import { useTranslatedSynopsis } from '../hooks/useTranslatedSynopsis.js'
-import { DEFAULT_TASTE_WEIGHT, DEFAULT_COMMUNITY_WEIGHT } from '../logic/recommender.js'
+import { DEFAULT_TASTE_WEIGHT, DEFAULT_COMMUNITY_WEIGHT, dedupeAnchorsByFranchise } from '../logic/recommender.js'
 import { STORAGE_KEYS } from '../lib/storageKeys.js'
 import styles from './AnimeDetailDrawer.module.css'
 
@@ -183,14 +183,8 @@ export default function AnimeDetailDrawer({
 
   // 3 Explainability Bars
   // Bar 1: Gêneros
-  const genres = anime?.genres ?? []
-  const topContributingGenres = anime?.topContributingGenres ?? []
-  const matchingGenres = anime?.matchingGenres ?? []
-  const displayGenres = topContributingGenres.length > 0
-    ? topContributingGenres.map((g) => translateGenre(g.genre, t))
-    : matchingGenres.length > 0
-    ? matchingGenres.slice(0, 3).map((g) => translateGenre(g.genre, t))
-    : genres.slice(0, 3).map((g) => translateGenre(g, t))
+  const sortedGenres = sortGenresBySpecificity(anime?.genres)
+  const displayGenres = sortedGenres.slice(0, 3).map((g) => translateGenre(g, t))
 
   const genreAffinityScore = typeof anime?.baseTasteScore === 'number' && !isNaN(anime.baseTasteScore)
     ? Math.max(0, Math.min(100, Math.round(anime.baseTasteScore <= 10 ? anime.baseTasteScore * 10 : anime.baseTasteScore)))
@@ -198,8 +192,8 @@ export default function AnimeDetailDrawer({
         ? Math.max(0, Math.min(100, Math.round(anime.genreAffinity)))
         : (clampedMatchPct != null ? clampedMatchPct : 75))
 
-  // Âncoras associadas
-  const anchorAnimes = anime?.anchorAnimes ?? []
+  // Âncoras associadas (deduplicadas por franquia para exibição limpa)
+  const displayAnchors = dedupeAnchorsByFranchise(anime?.anchorAnimes)
 
   // Bar 2: Comunidade
   const commAffinityScore = effectiveCommunityScore != null
@@ -414,17 +408,21 @@ export default function AnimeDetailDrawer({
             </div>
 
             {/* Obras Associadas do Histórico (sem barra de percentual falso) */}
-            {anchorAnimes.length > 0 && (
+            {displayAnchors.length > 0 && (
               <div className={styles['anchor-list']} data-testid="anchor-animes-list">
                 <span className={styles['anchor-list-label']}>
-                  {t('drawer.relatedAnchors', 'Obras associadas')}:
+                  {t('drawer.relatedAnchors', 'Suas obras bem avaliadas com esses gêneros')}:
                 </span>
                 <div className={styles['anchor-chips']}>
-                  {anchorAnimes.map((anchor, idx) => {
-                    const score = typeof anchor.score === 'number' && anchor.score > 0 ? anchor.score.toFixed(1) : null
+                  {displayAnchors.map((item, idx) => {
+                    const anchor = item.anime || item
+                    const score = typeof item.maxScore === 'number' && item.maxScore > 0
+                      ? item.maxScore.toFixed(1)
+                      : (typeof anchor.score === 'number' && anchor.score > 0 ? anchor.score.toFixed(1) : null)
+                    const countLabel = item.count > 1 ? ` (${t('drawer.anchorSeasonCount', { count: item.count, defaultValue: `${item.count} obras` })})` : ''
                     return (
                       <span key={anchor.id || idx} className={styles['anchor-chip']}>
-                        {anchor.title} {score ? `★ ${score}` : ''}
+                        {anchor.title} {score ? `★ ${score}` : ''}{countLabel}
                       </span>
                     )
                   })}
@@ -495,36 +493,34 @@ export default function AnimeDetailDrawer({
           >
             {cleanDescription}
           </p>
-          {cleanDescription.length > 180 && (
-            <button
-              type="button"
-              className={styles['btn-read-more']}
-              onClick={() => setIsSynopsisExpanded(!isSynopsisExpanded)}
-              aria-expanded={isSynopsisExpanded}
-            >
-              {isSynopsisExpanded ? t('labels.readLess', 'Ler menos') : t('labels.readMore', 'Ler mais')}
-            </button>
-          )}
-
-          {hasTranslation && (
-            <div className={styles['synopsis-translation-notice']} data-testid="synopsis-translation-notice">
-              {showOriginal && (
-                <span className={styles['synopsis-notice-text']}>
-                  {t('labels.synopsisOriginalNotice', 'Exibindo sinopse original em inglês.')}
-                </span>
-              )}
+          <div className={styles['synopsis-actions-row']}>
+            {cleanDescription.length > 180 && (
+              <button
+                type="button"
+                className={styles['btn-read-more']}
+                onClick={() => setIsSynopsisExpanded(!isSynopsisExpanded)}
+                aria-expanded={isSynopsisExpanded}
+              >
+                {isSynopsisExpanded ? t('labels.readLess', 'Ler menos') : t('labels.readMore', 'Ler mais')}
+              </button>
+            )}
+            {cleanDescription.length > 180 && hasTranslation && (
+              <span className={styles['synopsis-action-sep']} aria-hidden="true">·</span>
+            )}
+            {hasTranslation && (
               <button
                 type="button"
                 onClick={toggleShowOriginal}
-                className={styles['synopsis-toggle']}
+                className={styles['btn-synopsis-toggle']}
                 aria-label={showOriginal ? t('labels.viewTranslated') : t('labels.viewOriginal')}
+                data-testid="synopsis-toggle-btn"
               >
                 {showOriginal
                   ? t('labels.viewTranslated', 'Ver tradução')
                   : t('labels.viewOriginal', 'Ver original')}
               </button>
-            </div>
-          )}
+            )}
+          </div>
 
           {synopsisSource && (
             <span className={styles['synopsis-source']}>

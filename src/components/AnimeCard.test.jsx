@@ -346,12 +346,13 @@ describe('AnimeCard', () => {
       predictionSource: 'taste',
       topContributingGenres: [{ genre: 'Action' }, { genre: 'Comedy' }],
     }
-    render(<AnimeCard anime={anime} />)
+    const { container } = render(<AnimeCard anime={anime} />)
 
+    // Ordenação por especificidade prioriza Mistério e Ação; Comédia fica de fora das tags
+    const genrePills = container.querySelectorAll('._anime-card__genre-pill_ee0689, [class*="anime-card__genre-pill"]')
+    expect(genrePills).toHaveLength(2)
+    expect(screen.getByText('Mistério')).toBeInTheDocument()
     expect(screen.getByText('Ação')).toBeInTheDocument()
-    expect(screen.getByText('Comédia')).toBeInTheDocument()
-    // Máximo 2 gêneros no card (conforme item 3)
-    expect(screen.queryByText('Mistério')).not.toBeInTheDocument()
     expect(screen.getByText(/Combina com seu gosto por Ação, Comédia/i)).toBeInTheDocument()
   })
 
@@ -555,6 +556,30 @@ describe('AnimeCard', () => {
     render(<AnimeCard anime={anime} />)
     expect(screen.getByTestId('community-score')).toHaveAttribute('class', expect.stringContaining('anime-card__community-score'))
     expect(screen.getByTestId('community-score').textContent).toContain('★ 8.4 geral')
+  })
+
+  it('orders card genre tags by specificity and omits generic ones in slice(0, 2)', () => {
+    const ippo = {
+      title: 'Hajime no Ippo',
+      genres: ['Comedy', 'Drama', 'Sports'],
+    }
+    render(<AnimeCard anime={ippo} />)
+    // Esportes deve ser a primeira tag, seguida por Drama; Comédia deve ficar de fora
+    expect(screen.getByText('Esportes')).toBeInTheDocument()
+    expect(screen.getByText('Drama')).toBeInTheDocument()
+    expect(screen.queryByText('Comédia')).not.toBeInTheDocument()
+  })
+
+  it('dedupes anchor franchise entries in card reason and shows count when > 1', () => {
+    const anime = {
+      title: 'Legend of the Galactic Heroes',
+      anchorAnimes: [
+        { id: 1, title: 'Cyberpunk: Edgerunners 2', score: 9.0 },
+        { id: 2, title: 'Cyberpunk: Edgerunners', score: 10.0 },
+      ],
+    }
+    render(<AnimeCard anime={anime} />)
+    expect(screen.getByText(/Porque você amou Cyberpunk: Edgerunners \(★ 10\.0\) · 2 obras/i)).toBeInTheDocument()
   })
 })
 
