@@ -8,6 +8,7 @@ export default function GenrePillsBar({
   onSelectGenre,
   availableGenres = [],
   totalPlanningCount = 0,
+  totalRawPlanningCount = 0,
 }) {
   const { t } = useTranslation()
   const barRef = useRef(null)
@@ -27,12 +28,21 @@ export default function GenrePillsBar({
     }
   }
 
+  const allTooltip = totalRawPlanningCount > totalPlanningCount
+    ? t('filter.allGenresTooltip', {
+        count: totalPlanningCount,
+        total: totalRawPlanningCount,
+        defaultValue: `${totalPlanningCount} títulos recomendados (${totalRawPlanningCount} no total incluindo continuações de franquias)`,
+      })
+    : undefined
+
   const items = [
     {
       id: 'ALL',
       label: totalPlanningCount > 0
         ? t('filter.allGenresWithCount', { count: totalPlanningCount, defaultValue: `Todos (${totalPlanningCount})` })
         : t('filter.allGenres', 'Todos os Gêneros'),
+      title: allTooltip,
     },
     ...availableGenres.map((g) => {
       const name = typeof g === 'object' && g !== null ? g.name : g
@@ -51,6 +61,7 @@ export default function GenrePillsBar({
       return {
         id: name,
         label,
+        title: label,
       }
     }),
   ]
@@ -75,6 +86,7 @@ export default function GenrePillsBar({
             className={`${styles['genre-pill-tab']} ${isActive ? styles.active : ''}`}
             onClick={() => onSelectGenre?.(item.id)}
             data-testid={`genre-pill-${item.id}`}
+            title={item.title || item.label}
           >
             {item.label}
           </button>

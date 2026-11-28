@@ -113,6 +113,9 @@ describe('useProgressiveRecommendationPipeline', () => {
     const dramaGenre = result.current.availableGenres.find((g) => g.name === 'Drama')
     expect(dramaGenre).toBeDefined()
     expect(dramaGenre.score).toBeNull()
+
+    // Action (com score) deve vir antes de Drama (sem score)
+    expect(result.current.availableGenres[0].name).toBe('Action')
   })
 
   it('returns correct availableYears from planningEntries', async () => {

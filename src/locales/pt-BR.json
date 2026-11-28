@@ -210,6 +210,7 @@
   "filter": {
     "allGenres": "Todos os Gêneros",
     "allGenresWithCount": "Todos os Gêneros ({{count}})",
+    "allGenresTooltip": "{{count}} títulos recomendados ({{total}} no total incluindo continuações de franquias)",
     "genreSortToAlphabetical": "Ordenar lista de gêneros por: Nota de afinidade (clique para alternar para ordem alfabética)",
     "genreSortToScore": "Ordenar lista de gêneros por: Ordem alfabética (clique para alternar para ordem por afinidade)",
     "genreSortScoreLabel": "★ Nota",

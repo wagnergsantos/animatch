@@ -6,6 +6,7 @@ import { useProgressiveRecommendationPipeline } from '../hooks/useProgressiveRec
 import { STORAGE_KEYS } from '../lib/storageKeys.js'
 import { scheduleCloudAnimeListSync } from '../cache/cloudListSync.js'
 import { rankAnimesBySimilarity } from '../logic/similarity.js'
+import { groupRecommendationsByFranchise } from '../logic/recommender.js'
 import ProviderTabs from './ProviderTabs.jsx'
 import RecommendationGrid from './RecommendationGrid.jsx'
 import FilterBar from './FilterBar.jsx'
@@ -303,6 +304,17 @@ export default function Dashboard({
     return recommendations.filter(filterItemByAssistant).length
   }, [recommendations, assistantTime, assistantMood, filterItemByAssistant])
 
+  const displayedPlanningCount = useMemo(() => {
+    if (!effectiveRecommendations || effectiveRecommendations.length === 0) {
+      return planningEntries.length
+    }
+    const shouldGroup = !isFiltered && !similarTargetAnime && sortBy === 'predicted'
+    if (shouldGroup) {
+      return groupRecommendationsByFranchise(effectiveRecommendations, true).length
+    }
+    return effectiveRecommendations.length
+  }, [effectiveRecommendations, planningEntries.length, isFiltered, similarTargetAnime, sortBy])
+
   const activeProviderLabels = useMemo(() => {
     return Object.entries(linkedUsernames || {})
       .filter(([, name]) => typeof name === 'string' && name.trim().length > 0)
@@ -510,7 +522,7 @@ export default function Dashboard({
               genreSortMode={genreSortMode}
               onGenreSortModeChange={setGenreSortMode}
               availableGenres={availableGenres}
-              totalPlanningCount={planningEntries.length}
+              totalPlanningCount={displayedPlanningCount}
               searchQuery={searchQuery}
               onSearchChange={setSearchQuery}
               selectedFormat={selectedFormat}
@@ -553,7 +565,8 @@ export default function Dashboard({
                   gridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
                 }}
                 availableGenres={availableGenres}
-                totalPlanningCount={planningEntries.length}
+                totalPlanningCount={displayedPlanningCount}
+                totalRawPlanningCount={planningEntries.length}
               />
             )}
             <div ref={gridRef}>

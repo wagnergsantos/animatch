@@ -210,6 +210,7 @@
   "filter": {
     "allGenres": "All Genres",
     "allGenresWithCount": "All Genres ({{count}})",
+    "allGenresTooltip": "{{count}} recommended titles ({{total}} in total including franchise sequels)",
     "genreSortToAlphabetical": "Switch to alphabetical order (A-Z)",
     "genreSortToScore": "Switch to affinity order (score)",
     "genreSortScoreLabel": "★ Score",

@@ -210,6 +210,7 @@
   "filter": {
     "allGenres": "すべてのジャンル",
     "allGenresWithCount": "すべてのジャンル ({{count}})",
+    "allGenresTooltip": "推奨{{count}}作品（同一フランチャイズの続編を含め全{{total}}作品）",
     "genreSortToAlphabetical": "アルファベット順に切り替え (A-Z)",
     "genreSortToScore": "親和性順に切り替え (スコア)",
     "genreSortScoreLabel": "★ スコア",

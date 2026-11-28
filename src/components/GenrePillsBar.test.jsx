@@ -87,4 +87,23 @@ describe('GenrePillsBar', () => {
     fireEvent.keyDown(allBtn, { key: 'ArrowRight' })
     expect(document.activeElement).toBe(actionBtn)
   })
+
+  it('renders allTooltip on "Todos" pill when totalRawPlanningCount exceeds totalPlanningCount', () => {
+    render(
+      <GenrePillsBar
+        selectedGenre="ALL"
+        availableGenres={availableGenres}
+        totalPlanningCount={172}
+        totalRawPlanningCount={193}
+        onSelectGenre={vi.fn()}
+      />
+    )
+
+    const allBtn = screen.getByTestId('genre-pill-ALL')
+    expect(allBtn).toHaveTextContent(/Todos.*172/)
+    expect(allBtn).toHaveAttribute(
+      'title',
+      expect.stringMatching(/172 títulos recomendados \(193 no total/i)
+    )
+  })
 })

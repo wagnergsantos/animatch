@@ -103,7 +103,17 @@ export function useProgressiveRecommendationPipeline({
               : null
         return { name, count, score }
       })
-      .sort((a, b) => a.name.localeCompare(b.name))
+      .sort((a, b) => {
+        const scoreA = typeof a.score === 'number' ? a.score : -1
+        const scoreB = typeof b.score === 'number' ? b.score : -1
+        if (scoreB !== scoreA) {
+          return scoreB - scoreA
+        }
+        if (b.count !== a.count) {
+          return b.count - a.count
+        }
+        return a.name.localeCompare(b.name)
+      })
   }, [planningEntries, tasteProfile])
 
   const availableYears = useMemo(() => {
