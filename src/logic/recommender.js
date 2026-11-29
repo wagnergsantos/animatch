@@ -224,33 +224,65 @@ function hasSeasonOrPart(title) {
   return /\b(season|\d+(st|nd|rd|th)?\s+season|part\s*\d+|2nd|3rd|4th)\b/i.test(title)
 }
 
-export function normalizeFranchiseTitle(title) {
+const FRANCHISE_EXCEPTIONS = ['Cyberpunk: Edgerunners', 'Lupin III', 'Golgo 13']
+
+function stripFranchiseSuffixes(text, { stripTrailingNumbersAndRomans = false } = {}) {
+  let result = text.trim()
+  let prev = ''
+  while (result !== prev) {
+    prev = result
+    result = result
+      .replace(/\s+(the movie|movie|ova|ona|special|\d+(st|nd|rd|th)?\s+season|season\s*\d+|part\s*\d+)\b.*$/i, '')
+    if (stripTrailingNumbersAndRomans) {
+      result = result
+        .replace(/\s+(II|III|IV|V|VI|VII|VIII|IX|X)$/, '')
+        .replace(/\s+\d{1,2}$/, '')
+    }
+    result = result.trim()
+  }
+  return result
+}
+
+function splitBaseTitle(title, options = {}) {
   if (!title || typeof title !== 'string') return ''
-  return title
-    .toLowerCase()
-    .replace(/\s*(\(|\[).*?(\)|\])/g, '')
-    .replace(/\s*(:| - | -|–|—).*$/, '')
-    .replace(/\s+(season|the movie|movie|ova|ona|special|\d+(st|nd|rd|th)? season|part \d+)\b.*$/i, '')
-    .trim()
+  const cleaned = title.replace(/\s*(\(|\[).*?(\)|\])/g, '').trim()
+  if (!cleaned) return ''
+
+  const matchedException = FRANCHISE_EXCEPTIONS.find((ex) => {
+    const lowerCleaned = cleaned.toLowerCase()
+    const lowerEx = ex.toLowerCase()
+    if (lowerCleaned === lowerEx) return true
+    if (!lowerCleaned.startsWith(lowerEx)) return false
+    const nextChar = cleaned[ex.length]
+    return /[\s:–—-]/.test(nextChar)
+  })
+  if (matchedException) {
+    return cleaned.slice(0, matchedException.length)
+  }
+
+  // Separa título e subtítulo só em ": " (com espaço), " - ", " -X", "–" e "—"
+  const sepMatch = cleaned.match(/\s*:\s+|\s+-\s*|\s*[–—]\s*/)
+  const base = sepMatch && typeof sepMatch.index === 'number'
+    ? cleaned.slice(0, sepMatch.index).trim() || cleaned
+    : cleaned
+
+  const withoutSuffix = stripFranchiseSuffixes(base, options)
+  return withoutSuffix || base || cleaned
 }
 
 /**
  * Extrai o título limpo e conciso da franquia raiz (mantendo capitalização original).
  * Ex: "Demon Slayer -Kimetsu no Yaiba- The Movie: Mugen Train" -> "Demon Slayer"
- * Ex: "Attack on Titan: No Regrets" -> "Attack on Titan"
+ * Ex: "Cyberpunk: Edgerunners 2" -> "Cyberpunk: Edgerunners"
  * @param {string} title
  * @returns {string}
  */
 export function extractBaseFranchiseTitle(title) {
-  if (!title || typeof title !== 'string') return ''
-  const cleaned = title.replace(/\s*(\(|\[).*?(\)|\])/g, '').trim()
-  const parts = cleaned.split(/\s*[:–—]\s*|\s+-\s*|\s+-\b/)
-  const base = parts[0] ? parts[0].trim().replace(/\s*-$/, '') : cleaned
-  const withoutSuffix = base.replace(
-    /\s+(the movie|movie|ova|ona|special|\d+(st|nd|rd|th)? season|season\s*\d+|part\s*\d+|[ivx]+)\b.*$/i,
-    ''
-  ).trim()
-  return withoutSuffix || base || cleaned
+  return splitBaseTitle(title, { stripTrailingNumbersAndRomans: true })
+}
+
+export function normalizeFranchiseTitle(title) {
+  return splitBaseTitle(title, { stripTrailingNumbersAndRomans: false }).toLowerCase()
 }
 
 export function isSameFranchise(title1, title2) {
@@ -275,35 +307,85 @@ export function isSameFranchiseAnime(anime1, anime2) {
   return false
 }
 
+function resolveAnchorRawTitle(anime) {
+  if (!anime) return ''
+  if (typeof anime.title === 'object') {
+    return anime.title.english || anime.title.romaji || anime.title.userPreferred || ''
+  }
+  return anime.title || anime.name || anime.titleObj?.english || anime.titleObj?.romaji || ''
+}
+
 /**
  * Deduplica obras âncora da mesma franquia para fins estritamente explicativos na UI.
- * Agrupa obras da mesma franquia mantendo a de maior nota/peso e contando as obras avaliadas.
+ * Agrupa obras da mesma franquia (exceto adaptações alternativas/remakes) mantendo
+ * a de maior nota/peso e contando as obras avaliadas.
  * NÃO altera cálculos de perfil, scores ou predições.
  * @param {Array<Object>} anchors
- * @returns {Array<{ anime: Object, maxScore: number, count: number }>}
+ * @returns {Array<{ anime: Object, maxScore: number, count: number, displayTitle: string }>}
  */
 export function dedupeAnchorsByFranchise(anchors = []) {
   if (!Array.isArray(anchors) || anchors.length === 0) return []
-  const deduped = []
+  const buckets = []
   for (const anchor of anchors) {
     if (!anchor) continue
-    const existing = deduped.find((item) => isSameFranchiseAnime(item.anime, anchor))
+    const existing = buckets.find(
+      (item) =>
+        isSameFranchiseAnime(item.anime, anchor) &&
+        !isAlternativeAdaptation(item.anime, anchor)
+    )
     const s = typeof anchor.score === 'number' && !isNaN(anchor.score) ? anchor.score : 0
     if (!existing) {
-      deduped.push({
+      buckets.push({
         anime: anchor,
         maxScore: s,
         count: 1,
+        members: [anchor],
       })
     } else {
       existing.count += 1
+      existing.members.push(anchor)
       if (s > existing.maxScore) {
         existing.maxScore = s
         existing.anime = anchor
       }
     }
   }
-  return deduped
+
+  return buckets.map((item) => {
+    const hasAlternativeSibling = buckets.some(
+      (other) =>
+        other !== item &&
+        isSameFranchiseAnime(other.anime, item.anime) &&
+        isAlternativeAdaptation(other.anime, item.anime)
+    )
+
+    let displayTitle
+    if (hasAlternativeSibling) {
+      const specific = resolveAnchorRawTitle(item.anime).replace(/\s*(\(|\[).*?(\)|\])/g, '').trim()
+      const hasSameSpecific = buckets.some((other) => {
+        if (other === item) return false
+        const otherSpecific = resolveAnchorRawTitle(other.anime).replace(/\s*(\(|\[).*?(\)|\])/g, '').trim()
+        return otherSpecific.toLowerCase() === specific.toLowerCase()
+      })
+      const year = resolveYear(item.anime)
+      displayTitle = hasSameSpecific && year != null ? `${specific} (${year})` : specific
+    } else {
+      const roots = item.members
+        .map((m) => extractBaseFranchiseTitle(resolveAnchorRawTitle(m)))
+        .filter(Boolean)
+      displayTitle =
+        roots.sort((a, b) => a.length - b.length)[0] ||
+        extractBaseFranchiseTitle(resolveAnchorRawTitle(item.anime)) ||
+        resolveAnchorRawTitle(item.anime)
+    }
+
+    return {
+      anime: item.anime,
+      maxScore: item.maxScore,
+      count: item.count,
+      displayTitle,
+    }
+  })
 }
 
 /**

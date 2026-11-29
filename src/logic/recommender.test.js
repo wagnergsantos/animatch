@@ -1397,6 +1397,41 @@ describe('groupRecommendationsByFranchise', () => {
       expect(sg.count).toBe(1)
     })
 
+    it('keeps alternative adaptations (remakes) separate in anchors with distinct display titles', () => {
+      const fmaAnchors = [
+        { id: 1, title: 'Fullmetal Alchemist', seasonYear: 2003, score: 8.5 },
+        { id: 2, title: 'Fullmetal Alchemist: Brotherhood', seasonYear: 2009, score: 10.0 },
+      ]
+      const fmaDeduped = dedupeAnchorsByFranchise(fmaAnchors)
+      expect(fmaDeduped).toHaveLength(2)
+      expect(fmaDeduped.map((d) => d.displayTitle)).toEqual([
+        'Fullmetal Alchemist',
+        'Fullmetal Alchemist: Brotherhood',
+      ])
+
+      const hxhAnchors = [
+        { id: 3, title: 'Hunter x Hunter', seasonYear: 1999, score: 8.0 },
+        { id: 4, title: 'Hunter x Hunter', seasonYear: 2011, score: 9.5 },
+      ]
+      const hxhDeduped = dedupeAnchorsByFranchise(hxhAnchors)
+      expect(hxhDeduped).toHaveLength(2)
+      expect(hxhDeduped.map((d) => d.displayTitle)).toEqual([
+        'Hunter x Hunter (1999)',
+        'Hunter x Hunter (2011)',
+      ])
+    })
+
+    it('uses shortest root displayTitle across normal franchise sequels', () => {
+      const anchors = [
+        { id: 10, title: 'Attack on Titan: The Final Season', seasonYear: 2020, score: 9.2 },
+        { id: 11, title: 'Attack on Titan', seasonYear: 2013, score: 8.5 },
+      ]
+      const deduped = dedupeAnchorsByFranchise(anchors)
+      expect(deduped).toHaveLength(1)
+      expect(deduped[0].displayTitle).toBe('Attack on Titan')
+      expect(deduped[0].count).toBe(2)
+    })
+
     it('returns empty array when anchors is null or empty', () => {
       expect(dedupeAnchorsByFranchise([])).toEqual([])
       expect(dedupeAnchorsByFranchise(null)).toEqual([])
@@ -1404,13 +1439,33 @@ describe('groupRecommendationsByFranchise', () => {
   })
 
   describe('extractBaseFranchiseTitle', () => {
-    it('shortens long franchise titles to the root name preserving case', () => {
-      expect(extractBaseFranchiseTitle('Demon Slayer -Kimetsu no Yaiba- The Movie: Mugen Train')).toBe('Demon Slayer')
-      expect(extractBaseFranchiseTitle('Attack on Titan: No Regrets')).toBe('Attack on Titan')
-      expect(extractBaseFranchiseTitle('Steins;Gate (2011)')).toBe('Steins;Gate')
-      expect(extractBaseFranchiseTitle('Mob Psycho 100 II')).toBe('Mob Psycho 100')
-      expect(extractBaseFranchiseTitle('')).toBe('')
-      expect(extractBaseFranchiseTitle(null)).toBe('')
+    it.each([
+      ['Cyberpunk: Edgerunners', 'Cyberpunk: Edgerunners'],
+      ['Cyberpunk: Edgerunners 2', 'Cyberpunk: Edgerunners'],
+      ['Steins;Gate', 'Steins;Gate'],
+      ['Steins;Gate 0', 'Steins;Gate'],
+      ['Steins;Gate (2011)', 'Steins;Gate'],
+      ['Re:Zero kara Hajimeru Isekai Seikatsu', 'Re:Zero kara Hajimeru Isekai Seikatsu'],
+      ['Re:ZERO -Starting Life in Another World-', 'Re:ZERO'],
+      ['Re:ZERO -Starting Life in Another World- Season 2', 'Re:ZERO'],
+      ['Mob Psycho 100 II', 'Mob Psycho 100'],
+      ['Mob Psycho 100 III', 'Mob Psycho 100'],
+      ['Demon Slayer: Kimetsu no Yaiba - The Movie: Mugen Train', 'Demon Slayer'],
+      ['Demon Slayer -Kimetsu no Yaiba- The Movie: Mugen Train', 'Demon Slayer'],
+      ['Attack on Titan: No Regrets', 'Attack on Titan'],
+      ['Sword Art Online: Alicization', 'Sword Art Online'],
+      ['86 EIGHTY-SIX', '86 EIGHTY-SIX'],
+      ['Hajime no Ippo: The Fighting!', 'Hajime no Ippo'],
+      ['Fullmetal Alchemist', 'Fullmetal Alchemist'],
+      ['Fullmetal Alchemist: Brotherhood', 'Fullmetal Alchemist'],
+      ['Hunter x Hunter', 'Hunter x Hunter'],
+      ['Spy x Family Season 2', 'Spy x Family'],
+      ['Lupin III: Part 6', 'Lupin III'],
+      ['Golgo 13', 'Golgo 13'],
+      ['', ''],
+      [null, ''],
+    ])('extracts %j -> %j', (input, expected) => {
+      expect(extractBaseFranchiseTitle(input)).toBe(expected)
     })
   })
 })

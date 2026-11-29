@@ -422,7 +422,7 @@ export default function AnimeDetailDrawer({
                     const countLabel = item.count > 1 ? ` (${t('drawer.anchorSeasonCount', { count: item.count, defaultValue: `${item.count} obras` })})` : ''
                     return (
                       <span key={anchor.id || idx} className={styles['anchor-chip']}>
-                        {anchor.title} {score ? `★ ${score}` : ''}{countLabel}
+                        {item.displayTitle || anchor.title} {score ? `★ ${score}` : ''}{countLabel}
                       </span>
                     )
                   })}

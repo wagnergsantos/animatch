@@ -491,8 +491,8 @@ export default function AnimeCard({
               const rawAnchorTitle = typeof primaryAnchor?.title === 'object'
                 ? (primaryAnchor.title.english || primaryAnchor.title.romaji || primaryAnchor.title.userPreferred)
                 : (primaryAnchor?.title || primaryAnchor?.name)
-              if (rawAnchorTitle) {
-                const anchorTitle = extractBaseFranchiseTitle(rawAnchorTitle) || rawAnchorTitle
+              if (rawAnchorTitle || primaryItem?.displayTitle) {
+                const anchorTitle = primaryItem?.displayTitle || extractBaseFranchiseTitle(rawAnchorTitle) || rawAnchorTitle
                 const scoreVal = primaryItem?.maxScore ?? primaryAnchor?.score
                 const anchorScore = typeof scoreVal === 'number' && scoreVal > 0
                   ? `\u00A0(★\u00A0${(scoreVal <= 10 ? scoreVal : scoreVal / 10).toFixed(1)})`
