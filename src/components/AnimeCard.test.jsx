@@ -309,11 +309,11 @@ describe('AnimeCard', () => {
     render(<AnimeCard anime={anime} />)
     const img = screen.getByRole('img', { name: /Broken Cover Anime/i })
 
-    // Tier 1 -> Tier 3 (Avatar fallback)
+    // Tier 1 -> Tier 2 (Local SVG avatar fallback)
     fireEvent.error(img)
-    expect(img).toHaveAttribute('src', expect.stringContaining('ui-avatars.com'))
+    expect(img).toHaveAttribute('src', expect.stringContaining('data:image/svg+xml'))
 
-    // Tier 3 -> Tier 4 (SVG fallback)
+    // Tier 2 -> Tier 3 (Static fallback)
     fireEvent.error(img)
     expect(screen.queryByRole('img', { name: /Broken Cover Anime/i })).not.toBeInTheDocument()
     const fallback = screen.getByTestId('cover-fallback')

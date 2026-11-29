@@ -1,56 +1,58 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 
 /**
- * Shared in-memory cache for Jikan image lookups.
- * key: malId (number|string) -> value: string URL | null (if not found/failed)
+ * Extracts up to 2 uppercase initials from an anime title for the local SVG placeholder.
  */
-export const jikanImageCache = new Map()
-
-/**
- * Builds dynamic avatar URL via UI-Avatars service
- */
-export function getUiAvatarUrl(title) {
-  const cleanTitle = (typeof title === 'string' ? title : 'Anime')
-    .replace(/[^\w\s\u00C0-\u00FF]/gi, '')
+function getTitleInitials(title) {
+  const cleanTitle = (typeof title === 'string' ? title : '')
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
     .trim()
-    .slice(0, 30) || 'Anime'
-  return `https://ui-avatars.com/api/?name=${encodeURIComponent(cleanTitle)}&size=300&background=1e293b&color=94a3b8&bold=true&length=2`
+  if (!cleanTitle) return 'AN'
+
+  const words = cleanTitle.split(/\s+/).filter(Boolean)
+  if (words.length >= 2) {
+    return (words[0][0] + words[1][0]).toUpperCase()
+  }
+  return words[0].slice(0, 2).toUpperCase()
 }
 
 /**
- * Resolves malId from anime object
+ * Builds an offline local SVG data URI placeholder with the same palette (#1e293b / #94a3b8).
  */
-export function extractMalId(anime) {
-  if (!anime) return null
-  return anime.idMal ?? anime.media?.idMal ?? (anime.provider === 'mal' ? (anime.id ?? anime.media?.id) : null) ?? null
+export function getLocalAvatarSvgDataUri(title) {
+  const initials = getTitleInitials(title)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="420" viewBox="0 0 300 420"><rect width="300" height="420" fill="#1e293b"/><text x="50%" y="50%" fill="#94a3b8" font-family="system-ui, -apple-system, sans-serif" font-size="96" font-weight="700" text-anchor="middle" dominant-baseline="central">${initials}</text></svg>`
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
 }
 
 /**
- * 3-Tier Resilient Image Fallback Hook
+ * Local Image Fallback Hook (zero third-party requests)
  * Tier 1: Original source (coverImage)
- * Tier 2: Jikan API fallback by malId (with shared memory cache)
- * Tier 3: UI-Avatars dynamic graphic placeholder
- * Tier 4: Local static SVG fallback (currentSrc = null, isError = true)
+ * Tier 2: Local inline SVG placeholder (data URI)
+ * Tier 3: Static error state (currentSrc = null, isError = true)
  */
 export function useImageFallback(anime, options = {}) {
-  const initialSrc = options.initialSrc ?? (anime?.coverImage || anime?.media?.coverImage?.large || anime?.media?.coverImage?.medium || null)
-  const malId = options.malId ?? extractMalId(anime)
-  const title = options.title ?? (typeof anime?.title === 'string' ? anime.title : anime?.title?.english || anime?.title?.romaji || '')
+  const initialSrc =
+    options.initialSrc ??
+    (anime?.coverImage || anime?.media?.coverImage?.large || anime?.media?.coverImage?.medium || null)
+  const title =
+    options.title ??
+    (typeof anime?.title === 'string' ? anime.title : anime?.title?.english || anime?.title?.romaji || '')
   const fallbackToAvatar = options.fallbackToAvatar ?? true
 
-  const [tier, setTier] = useState(() => (initialSrc ? 1 : (malId ? 2 : (fallbackToAvatar ? 3 : 4))))
+  const [tier, setTier] = useState(() => (initialSrc ? 1 : fallbackToAvatar ? 2 : 3))
   const [currentSrc, setCurrentSrc] = useState(() => {
     if (initialSrc) return initialSrc
-    if (malId && jikanImageCache.has(malId)) {
-      return jikanImageCache.get(malId)
-    }
-    if (fallbackToAvatar) {
-      return getUiAvatarUrl(title)
-    }
+    if (fallbackToAvatar) return getLocalAvatarSvgDataUri(title)
     return null
   })
-  const [isLoading, setIsLoading] = useState(() => Boolean(initialSrc || malId || fallbackToAvatar))
-  const [isError, setIsError] = useState(() => !initialSrc && !malId && !fallbackToAvatar)
+  const [isLoading, setIsLoading] = useState(() => Boolean(initialSrc || fallbackToAvatar))
+  const [isError, setIsError] = useState(() => !initialSrc && !fallbackToAvatar)
 
   const lastInitialSrcRef = useRef(initialSrc)
   const isMountedRef = useRef(true)
@@ -70,72 +72,19 @@ export function useImageFallback(anime, options = {}) {
         setCurrentSrc(initialSrc)
         setIsLoading(true)
         setIsError(false)
-      } else if (malId) {
-        setTier(2)
-        const cached = jikanImageCache.get(malId)
-        if (cached) {
-          setCurrentSrc(cached)
-          setIsLoading(true)
-          setIsError(false)
-        } else if (cached === null) {
-          if (fallbackToAvatar) {
-            setTier(3)
-            setCurrentSrc(getUiAvatarUrl(title))
-            setIsLoading(true)
-            setIsError(false)
-          } else {
-            setTier(4)
-            setCurrentSrc(null)
-            setIsLoading(false)
-            setIsError(true)
-          }
-        }
       } else if (fallbackToAvatar) {
-        setTier(3)
-        setCurrentSrc(getUiAvatarUrl(title))
+        setTier(2)
+        setCurrentSrc(getLocalAvatarSvgDataUri(title))
         setIsLoading(true)
         setIsError(false)
       } else {
-        setTier(4)
+        setTier(3)
         setCurrentSrc(null)
         setIsLoading(false)
         setIsError(true)
       }
     }
-  }, [initialSrc, malId, title, fallbackToAvatar])
-
-  const tryJikan = useCallback(async (id) => {
-    if (!id) return null
-    if (jikanImageCache.has(id)) {
-      return jikanImageCache.get(id)
-    }
-
-    try {
-      const controller = new AbortController()
-      const timeoutId = setTimeout(() => controller.abort(), 4000)
-      const res = await fetch(`https://api.jikan.moe/v4/anime/${id}`, {
-        signal: controller.signal,
-      })
-      clearTimeout(timeoutId)
-
-      if (!res.ok) {
-        jikanImageCache.set(id, null)
-        return null
-      }
-      const data = await res.json()
-      const imageUrl =
-        data?.data?.images?.jpg?.large_image_url ||
-        data?.data?.images?.jpg?.image_url ||
-        data?.data?.images?.webp?.large_image_url ||
-        null
-
-      jikanImageCache.set(id, imageUrl)
-      return imageUrl
-    } catch {
-      jikanImageCache.set(id, null)
-      return null
-    }
-  }, [])
+  }, [initialSrc, title, fallbackToAvatar])
 
   const handleImageLoad = useCallback(() => {
     if (!isMountedRef.current) return
@@ -143,57 +92,21 @@ export function useImageFallback(anime, options = {}) {
     setIsError(false)
   }, [])
 
-  const handleImageError = useCallback(async () => {
+  const handleImageError = useCallback(() => {
     if (!isMountedRef.current) return
 
-    // Transition from Tier 1 -> Tier 2 (Jikan) or Tier 3 (Avatar)
-    if (tier === 1) {
-      if (malId) {
-        setTier(2)
-        setIsLoading(true)
-        const jikanUrl = await tryJikan(malId)
-        if (!isMountedRef.current) return
-        if (jikanUrl) {
-          setCurrentSrc(jikanUrl)
-          return
-        }
-      }
-      if (fallbackToAvatar) {
-        setTier(3)
-        setCurrentSrc(getUiAvatarUrl(title))
-        setIsLoading(true)
-        return
-      }
-      setTier(4)
-      setCurrentSrc(null)
-      setIsLoading(false)
-      setIsError(true)
+    if (tier === 1 && fallbackToAvatar) {
+      setTier(2)
+      setCurrentSrc(getLocalAvatarSvgDataUri(title))
+      setIsLoading(true)
       return
     }
 
-    // Transition from Tier 2 -> Tier 3
-    if (tier === 2) {
-      if (fallbackToAvatar) {
-        setTier(3)
-        setCurrentSrc(getUiAvatarUrl(title))
-        setIsLoading(true)
-        return
-      }
-      setTier(4)
-      setCurrentSrc(null)
-      setIsLoading(false)
-      setIsError(true)
-      return
-    }
-
-    // Transition from Tier 3 -> Tier 4
-    if (tier === 3) {
-      setTier(4)
-      setCurrentSrc(null)
-      setIsLoading(false)
-      setIsError(true)
-    }
-  }, [tier, malId, title, fallbackToAvatar, tryJikan])
+    setTier(3)
+    setCurrentSrc(null)
+    setIsLoading(false)
+    setIsError(true)
+  }, [tier, title, fallbackToAvatar])
 
   return {
     currentSrc,
