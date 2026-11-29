@@ -340,6 +340,7 @@
     "submit": "おすすめを生成",
     "loading": "読み込み中…",
     "recentQueries": "最近のクエリ：",
+    "clearHistory": "履歴を削除",
     "goToDashboard": "カードを見る →"
   },
   "dashboard": {

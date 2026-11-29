@@ -340,6 +340,7 @@
     "submit": "Generate Recommendations",
     "loading": "Loading…",
     "recentQueries": "Recent queries:",
+    "clearHistory": "Clear history",
     "goToDashboard": "View cards →"
   },
   "dashboard": {
