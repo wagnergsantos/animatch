@@ -515,7 +515,7 @@
     "experiment_subtitle": "Descubra quais animes da sua lista têm maior afinidade com você.",
     "faq_title": "Perguntas Frequentes (FAQ)",
     "faq_q1": "Preciso criar conta ou informar minha senha?",
-    "faq_a1": "Não é necessário. O AniMatch usa exclusivamente dados públicos do seu perfil no AniList, Kitsu ou MyAnimeList, e a sua lista precisa estar pública no provedor. O AniMatch apenas lê a sua lista: ele nunca altera nada no provedor. O login é 100% opcional e serve apenas para guardar suas contas e acessá-las com rapidez em qualquer dispositivo.",
+    "faq_a1": "Não é necessário. O AniMatch usa exclusivamente dados públicos do seu perfil no AniList, Kitsu ou MyAnimeList, e a sua lista precisa estar pública no provedor. O AniMatch apenas lê a sua lista: ele nunca altera nada no provedor. O login é 100% opcional e serve para guardar suas contas, preferências e listas e acessá-las com rapidez em qualquer dispositivo.",
     "faq_q2": "O que significa o Match (%) e como ele é apresentado?",
     "faq_a2": "É a estimativa personalizada de afinidade entre o seu perfil e a obra, de 0 a 100%. Ela cruza gêneros, temas e estúdios do anime com as notas reais que você deu para animes concluídos, agrupando os títulos em faixas de destaque: 90%+ (afinidade máxima), 80–89% (alta) e 70–79% (boa afinidade).",
     "faq_q3": "Como a nota é calculada?",
@@ -550,7 +550,7 @@
     "faq_a4_ex1_label": "MyAnimeList",
     "faq_a4_ex1_text": ": as consultas passam por um servidor intermediário seguro (proxy) com controle de limite mantido apenas em memória volátil (60s). O AniMatch não grava o seu IP nem suas listas em disco ou banco de dados.",
     "faq_a4_ex2_label": "Login opcional",
-    "faq_a4_ex2_text": ": se você criar uma conta, suas preferências (tema, idioma, streaming), usernames vinculados e listas de animes são guardadas na nuvem (Supabase), com isolamento por usuário. Você pode excluir a conta e os dados definitivamente.",
+    "faq_a4_ex2_text": ": se você criar uma conta (preferências) e vincular a conta do provedor (usernames e listas de animes), esses dados são guardados na nuvem (Supabase), com isolamento por usuário. Você pode excluir a conta e os dados definitivamente.",
     "faq_a4_ex3_label": "Tradução de sinopses",
     "faq_a4_ex3_text": ": o texto da sinopse e o título são enviados a um serviço de IA no Edge (Cloudflare Workers AI) para serem traduzidos sob demanda. Não enviamos seus dados de conta, lista ou perfil.",
     "faq_a4_conclusion": "Nenhum dado pessoal é comercializado."

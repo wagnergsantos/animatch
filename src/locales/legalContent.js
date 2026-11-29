@@ -32,7 +32,7 @@ export const legalContent = {
     },
     privacy: {
       title: 'Política de Privacidade',
-      lastUpdated: 'Última atualização: 28 de novembro de 2026',
+      lastUpdated: 'Última atualização: 29 de novembro de 2026',
       intro: 'Esta Política de Privacidade explica como o AniMatch coleta, consulta, utiliza, armazena e protege informações durante a utilização do serviço. O AniMatch busca limitar o tratamento de informações ao necessário para oferecer suas funcionalidades de análise de preferências e recomendação personalizada.',
       sections: [
         {
@@ -47,7 +47,8 @@ export const legalContent = {
           paragraphs: [
             'Para realizar as análises e recomendações, o AniMatch consulta listas públicas de animes disponibilizadas pelo próprio usuário nas plataformas compatíveis (identificadores, títulos, notas, gêneros, status de visualização).',
             'A consulta depende da disponibilidade pública das listas e do funcionamento das APIs de terceiros. Listas públicas de outros usuários pesquisadas não são enviadas à nuvem sem o vínculo explícito da conta pelo titular.',
-            'No caso do MyAnimeList, devido a restrições técnicas do provedor (CORS), as requisições passam por um servidor intermediário (proxy). O endereço IP do requisitante é processado exclusivamente em memória de forma volátil durante até 60 segundos para prevenção de abusos e controle de taxa de requisições (rate limiting). O AniMatch não grava o seu endereço IP nem as suas listas em disco ou banco de dados.',
+            'Durante o uso, o seu navegador se conecta diretamente às APIs do AniList e do Kitsu e carrega as imagens de capa a partir dos servidores do AniList, do Kitsu e do MyAnimeList. Como em qualquer acesso à internet, esses serviços recebem o seu endereço IP e dados técnicos do navegador, e os tratam conforme as próprias políticas de privacidade.',
+            'No caso do MyAnimeList, devido a restrições técnicas do provedor (CORS), as requisições passam por um servidor intermediário (proxy). O endereço IP do requisitante é processado exclusivamente em memória de forma volátil durante até 60 segundos para prevenção de abusos e controle de taxa de requisições (rate limiting). O código do AniMatch não grava o seu endereço IP nem as suas listas em disco ou banco de dados. O AniMatch é hospedado na Cloudflare, e o proxy e a tradução rodam na infraestrutura da Cloudflare e do Supabase. Esses provedores podem registrar metadados técnicos das requisições, como endereço IP, data e hora, em registros operacionais e de segurança, conforme as próprias políticas e prazos de retenção.',
             'Tradução sob demanda de sinopses: ao solicitar tradução, apenas o título e o texto da sinopse em inglês são transmitidos ao serviço Cloudflare Workers AI. Não enviamos seus dados de conta, listas ou perfil.',
           ],
         },
@@ -61,21 +62,22 @@ export const legalContent = {
         {
           title: '4. Sincronização em nuvem e contas vinculadas',
           paragraphs: [
-            'A sincronização em nuvem é opcional e exige que o usuário esteja autenticado e tenha vinculado explicitamente a conta da plataforma externa como sendo de sua titularidade.',
-            'Usuários visitantes ou não vinculados têm seus dados estritamente locais no navegador (IndexedDB).',
+            'Criar uma conta é opcional. Ao criar a conta, o AniMatch passa a guardar no Supabase os seus dados de autenticação e as suas preferências. As listas de animes só são enviadas à nuvem depois que você confirma que a conta do provedor é sua, pelo botão "Vincular e salvar na minha nuvem".',
+            'Visitantes ou usuários sem conta vinculada mantêm seus dados de listas estritamente locais no navegador (IndexedDB).',
           ],
         },
         {
           title: '5. Informações armazenadas na nuvem',
           paragraphs: [
-            'Quando o usuário ativa a sincronização opcional, são armazenados no Supabase: preferências (tema, idioma, serviços de streaming, modo de exibição), usernames vinculados e snapshots das listas de animes (títulos, notas e status).',
+            'Ao criar uma conta, são armazenados no Supabase os dados de autenticação e as preferências do usuário (tema, idioma, serviços de streaming, modo de exibição). Quando você vincula explicitamente uma conta de provedor externo, também são armazenados os usernames vinculados e snapshots das listas de animes (títulos, notas e status).',
             'A autenticação é gerenciada pelo Supabase Auth: armazenamos o e-mail do usuário e senhas protegidas com hash criptográfico seguro (sem armazenamento em texto simples) ou tokens de autenticação social.',
+            'Login com Google: se você escolher entrar com o Google, o Google confirma a sua identidade e envia ao AniMatch, por meio do Supabase Auth, o seu e-mail, nome e foto de perfil. O e-mail identifica a sua conta. O nome e a foto ficam nos dados da conta no Supabase e não são exibidos no app. Você pode revogar o acesso em myaccount.google.com/permissions.',
           ],
         },
         {
           title: '6. Processamento das recomendações',
           paragraphs: [
-            'O perfil de gosto do usuário e os cálculos de afinidade (Match) são executados 100% no navegador durante a execução em memória RAM local e não saem do dispositivo. O histórico de notas e listas só é sincronizado na nuvem caso o usuário decida criar uma conta e ativar a sincronização.',
+            'O perfil de gosto do usuário e os cálculos de afinidade (Match) são executados 100% no navegador durante a execução em memória RAM local e não saem do dispositivo. As preferências só são sincronizadas se você criar uma conta, e o histórico de notas e listas só é enviado à nuvem caso vincule a conta do provedor.',
           ],
         },
         {
@@ -199,7 +201,7 @@ export const legalContent = {
     },
     privacy: {
       title: 'Privacy Policy',
-      lastUpdated: 'Last updated: November 28, 2026',
+      lastUpdated: 'Last updated: November 29, 2026',
       intro: 'This Privacy Policy explains how AniMatch collects, accesses, uses, stores, and protects information. AniMatch minimizes data collection strictly to what is required for personalized recommendation features.',
       sections: [
         {
@@ -214,7 +216,8 @@ export const legalContent = {
           paragraphs: [
             'To generate recommendations, AniMatch queries public anime lists provided by the user on compatible platforms (titles, genres, ratings, watch status).',
             'Queries depend on public list availability and external API health. Searching other public usernames never saves their data to the cloud unless explicitly linked by the owner.',
-            'For MyAnimeList, due to technical provider restrictions (CORS), queries are routed through an intermediate proxy server. The requester’s IP address is processed strictly in volatile memory for up to 60 seconds solely for abuse prevention and rate limiting. AniMatch does not store your IP address or your lists on disk or in a database.',
+            'During use, your browser connects directly to the AniList and Kitsu APIs and loads cover images from AniList, Kitsu, and MyAnimeList servers. As with any internet request, these services receive your IP address and browser technical data, handling them according to their own privacy policies.',
+            'For MyAnimeList, due to technical provider restrictions (CORS), queries are routed through an intermediate proxy server. The requester’s IP address is processed strictly in volatile memory for up to 60 seconds solely for abuse prevention and rate limiting. AniMatch code does not write your IP address or your lists to disk or a database. AniMatch is hosted on Cloudflare, and the proxy and translation features run on Cloudflare and Supabase infrastructure. Those providers may log technical request metadata, such as IP address, date, and time, in operational and security logs under their own policies and retention periods.',
             'On-demand synopsis translation: when requested, only the English title and synopsis text are sent to Cloudflare Workers AI. We do not transmit your account, list, or profile data.',
           ],
         },
@@ -228,21 +231,22 @@ export const legalContent = {
         {
           title: '4. Cloud Synchronization & Linked Accounts',
           paragraphs: [
-            'Cloud synchronization is completely optional and requires an authenticated AniMatch account with confirmed ownership of the external username.',
-            'Guest users and unlinked accounts remain strictly local to the browser.',
+            'Creating an account is optional. Once you create an account, AniMatch stores your authentication data and preferences in Supabase. Your anime lists are only uploaded to the cloud after you confirm ownership of the external provider account via the "Link and save to my cloud" button.',
+            'Guest users and unlinked accounts keep their anime list data strictly local to the browser (IndexedDB).',
           ],
         },
         {
           title: '5. Cloud-Stored Data',
           paragraphs: [
-            'When optional sync is enabled, the Supabase backend stores preferences (theme, language, streaming subscriptions, display settings), linked usernames, and snapshots of your anime lists (titles, status, ratings).',
+            'When you create an account, Supabase stores your authentication data and user preferences (theme, language, streaming subscriptions, display settings). When you explicitly link an external provider account, linked usernames and snapshots of your anime lists (titles, status, ratings) are also stored.',
             'Authentication is handled securely via Supabase Auth: we store your user email and cryptographically hashed passwords (no plain-text passwords) or social login tokens.',
+            'Google Sign-In: if you choose to sign in with Google, Google verifies your identity and sends your email, name, and profile picture to AniMatch via Supabase Auth. Your email identifies your account. Your name and profile picture remain in your Supabase account metadata and are not displayed in the app. You can revoke access anytime at myaccount.google.com/permissions.',
           ],
         },
         {
           title: '6. Recommendation Processing',
           paragraphs: [
-            'Taste profiles and Bayesian affinity calculations (Match) are computed 100% inside client-side RAM and never leave your device. Ratings and lists are only synchronized to the cloud if you create an account and enable cloud sync.',
+            'Taste profiles and Bayesian affinity calculations (Match) are computed 100% inside client-side RAM and never leave your device. Preferences are only synchronized if you create an account, and ratings and lists are only uploaded to the cloud if you link your provider account.',
           ],
         },
         {
@@ -365,7 +369,7 @@ export const legalContent = {
     },
     privacy: {
       title: 'プライバシーポリシー',
-      lastUpdated: '最終更新日：2026年11月28日',
+      lastUpdated: '最終更新日：2026年11月29日',
       intro: '本プライバシーポリシーは、AniMatchにおける情報の収集、利用、保管、および保護方針を説明するものです。必要な最小限のデータのみを処理します。',
       sections: [
         {
@@ -380,7 +384,8 @@ export const legalContent = {
           paragraphs: [
             'レコメンド生成のため、ユーザーが指定した公開アニメリスト（タイトル、ジャンル、評価スコア、視聴ステータス）を参照します。',
             'アカウント連携を行っていない他のユーザーの公開リストを検索した場合でも、本人の明示的な連携なしにクラウドへ保存されることはありません。',
-            'MyAnimeListの場合、プロバイダ側の技術的制限（CORS）により、通信は中間プロキシサーバーを経由します。不正利用防止およびレートリミット制御のため、接続元IPアドレスは揮発性メモリ上で最大60秒間のみ一時処理されます。AniMatchがお客様のIPアドレスやリストをディスクやデータベースに保存することはありません。',
+            '利用中、お使いのブラウザはAniListおよびKitsuのAPIに直接接続し、AniList、Kitsu、MyAnimeListのサーバーからカバー画像を読み込みます。一般的なインターネット通信と同様に、これらのサービスはお客様のIPアドレスやブラウザの技術情報を受信し、各社のプライバシーポリシーに従って取り扱います。',
+            'MyAnimeListの場合、プロバイダ側の技術的制限（CORS）により、通信は中間プロキシサーバーを経由します。不正利用防止およびレートリミット制御のため、接続元IPアドレスは揮発性メモリ上で最大60秒間のみ一時処理されます。AniMatchのコードがお客様のIPアドレスやリストをディスクやデータベースに記録することはありません。AniMatchはCloudflare上でホストされており、プロキシおよび翻訳機能はCloudflareとSupabaseのインフラストラクチャ上で動作します。これらのプロバイダは、それぞれのポリシーおよび保持期間に従い、運用・セキュリティログとしてIPアドレスや日時などの技術的メタデータを記録する場合があります。',
             'オンデマンドのあらすじ翻訳：翻訳要求時、英語タイトルとあらすじテキストのみがCloudflare Workers AIに送信されます。アカウント、リスト、プロフィールのデータが送信されることはありません。',
           ],
         },
@@ -394,21 +399,22 @@ export const legalContent = {
         {
           title: '4. クラウド同期と連携アカウント',
           paragraphs: [
-            'クラウド同期は完全に任意です。ログインした上で外部アカウントの所有権を確認した場合にのみ有効になります。',
-            'ゲストユーザーのデータはブラウザのローカル保存に限定されます。',
+            'アカウント作成は任意です。アカウントを作成すると、AniMatchはSupabase上に認証情報と設定を保存します。アニメリストがクラウドに送信されるのは、「連携してクラウドに保存」ボタンで外部アカウントの所有権を確認した後に限られます。',
+            'ゲストユーザーや未連携アカウントのリストデータは、ブラウザのローカル（IndexedDB）のみに保持されます。',
           ],
         },
         {
           title: '5. クラウドに保存される情報',
           paragraphs: [
-            '同期有効時、Supabase上に設定情報（テーマ、言語、配信サブスクリプション、表示設定）、連携ユーザー名、アニメリストのスナップショット（タイトル、評価、ステータス）が安全に保存されます。',
+            'アカウントを作成すると、Supabase上に認証データおよび設定情報（テーマ、言語、配信サブスクリプション、表示設定）が保存されます。外部プロバイダのアカウントを明示的に連携した場合、連携ユーザー名およびアニメリストのスナップショット（タイトル、評価、ステータス）も保存されます。',
             '認証はSupabase Authによって安全に管理されます。メールアドレスと暗号化ハッシュ化されたパスワード（平文保存なし）またはソーシャルログインのトークンのみを保存します。',
+            'Googleログイン：Googleでのログインを選択した場合、Googleが本人確認を行い、Supabase Authを通じてメールアドレス、氏名、プロフィール画像がAniMatchに送信されます。メールアドレスはアカウントの識別に利用され、氏名と画像はSupabaseのアカウント情報内に保持されますが、アプリ画面には表示されません。アクセス許可は myaccount.google.com/permissions からいつでも取り消せます。',
           ],
         },
         {
           title: '6. レコメンド処理',
           paragraphs: [
-            '好みのプロファイルおよび親和性計算（Match）は、ブラウザ実行時に端末のRAM内でのみ100%直接計算され、端末外に送信されることはありません。評価履歴やリストは、ユーザーがアカウントを作成して同期を有効にした場合にのみクラウドに保存されます。',
+            '好みのプロファイルおよび親和性計算（Match）は、ブラウザ実行時に端末のRAM内でのみ100%直接計算され、端末外に送信されることはありません。設定はアカウントを作成した場合にのみ同期され、評価履歴やリストは外部アカウントを連携した場合にのみクラウドに保存されます。',
           ],
         },
         {

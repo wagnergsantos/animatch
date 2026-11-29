@@ -515,7 +515,7 @@
     "experiment_subtitle": "Find out which anime on your list have the highest affinity with you.",
     "faq_title": "Frequently Asked Questions (FAQ)",
     "faq_q1": "Do I need to create an account or provide my password?",
-    "faq_a1": "No. AniMatch exclusively uses public profile data from AniList, Kitsu, or MyAnimeList, and your list must be set to public on the provider. AniMatch only reads your list: it never modifies anything on your provider. Logging in is 100% optional and only serves to store your accounts for quick access across devices.",
+    "faq_a1": "No. AniMatch exclusively uses public profile data from AniList, Kitsu, or MyAnimeList, and your list must be set to public on the provider. AniMatch only reads your list: it never modifies anything on your provider. Logging in is 100% optional and serves to store your accounts, preferences, and lists for quick access across devices.",
     "faq_q2": "What does Match (%) mean and how is it presented?",
     "faq_a2": "It is a personalized affinity estimate between your taste and the work, from 0 to 100%. It crosses anime genres, themes, and studios with real ratings you gave to completed titles, grouping titles into distinct highlight tiers: 90%+ (top affinity), 80–89% (high), and 70–79% (solid affinity).",
     "faq_q3": "How is the score calculated?",
@@ -550,7 +550,7 @@
     "faq_a4_ex1_label": "MyAnimeList",
     "faq_a4_ex1_text": ": queries pass through a secure intermediate server (proxy) with temporary in-memory rate limiting (60s). AniMatch does not store your IP address or your lists on disk or in a database.",
     "faq_a4_ex2_label": "Optional login",
-    "faq_a4_ex2_text": ": if you create an account, your preferences (theme, language, streaming), linked usernames, and anime lists are stored in the cloud (Supabase) with strict per-user isolation. You can permanently delete your account and all data at any time.",
+    "faq_a4_ex2_text": ": if you create an account (preferences) and link your provider account (usernames and anime lists), those data are stored in the cloud (Supabase) with strict per-user isolation. You can permanently delete your account and all data at any time.",
     "faq_a4_ex3_label": "Synopsis translation",
     "faq_a4_ex3_text": ": synopsis text and title are sent to an edge AI service (Cloudflare Workers AI) to be translated on demand. We do not send your account, list, or profile data.",
     "faq_a4_conclusion": "No personal data is ever sold or commercialized."
