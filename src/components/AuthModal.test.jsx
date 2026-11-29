@@ -225,7 +225,10 @@ describe('AuthModal', () => {
     fireEvent.click(googleBtn)
 
     await waitFor(() => {
-      expect(mockSignInWithOAuth).toHaveBeenCalledWith({ provider: 'google' })
+      expect(mockSignInWithOAuth).toHaveBeenCalledWith({
+        provider: 'google',
+        options: { redirectTo: window.location.origin },
+      })
     })
   })
 

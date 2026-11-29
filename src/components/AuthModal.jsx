@@ -138,7 +138,10 @@ export default function AuthModal({
     setIsLoading(true)
 
     try {
-      const { error: oauthError } = await signInWithOAuth({ provider: 'google' })
+      const { error: oauthError } = await signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: window.location.origin },
+      })
       if (oauthError) {
         setError(oauthError.message || t('auth.error_generic', 'Ocorreu um erro. Tente novamente.'))
       } else {
