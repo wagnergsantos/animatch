@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useModalFocusTrap } from '../hooks/useModalFocusTrap.js'
-import { legalContent } from '../locales/legalContent.jsx'
+import { legalContent } from '../locales/legalContent.js'
 import styles from './LegalModal.module.css'
 
 export default function LegalModal({ isOpen, onClose, initialTab = 'about' }) {

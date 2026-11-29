@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "prebuild": "node scripts/build-legal-pages.mjs",
     "build": "vite build",
     "lint": "oxlint",
     "check:i18n": "node scripts/check-i18n.mjs",

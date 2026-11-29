@@ -469,7 +469,6 @@
     "aboutTitle": "1. About & Copyright",
     "aboutText": "AniMatch is an independent, 100% free and non-commercial tool for personal anime discovery and cataloging. Metadata, covers, and synopses are loaded from the public APIs of AniList, Kitsu, and MyAnimeList for strictly informational use. All trademarks, titles, and images belong to their respective owners and streaming services, without any official affiliation or endorsement.",
     "privacyTitle": "2. Privacy & Data (LGPD / GDPR)",
-    "privacyText": "We only query public anime lists (with +18 / Safe Mode filter enabled by default). For fast offline operation, data is stored locally in your browser (localStorage and IndexedDB), with no advertising cookies or third-party trackers. Cloud account creation is optional and syncs only linked accounts confirmed by you (Supabase infrastructure in sa-east-1 and US subprocessors such as GitHub Pages and Google OAuth under Standard Contractual Clauses — SCCs). You can clear local data, unlink providers, revoke OAuth access in your Google account, or permanently delete your cloud account and data at any time in Settings.",
     "termsTitle": "3. Terms & Minimum Age",
     "termsText": "The service is provided \"as is\" without warranties of continuous availability. To create a cloud sync account, you must be 16 years of age or older (LGPD Art. 14 / GDPR Art. 8).",
     "contactTitle": "4. Contact & Source Code",

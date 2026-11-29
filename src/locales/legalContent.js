@@ -1,5 +1,3 @@
-import React from 'react'
-
 export const legalContent = {
   'pt-BR': {
     about: {
