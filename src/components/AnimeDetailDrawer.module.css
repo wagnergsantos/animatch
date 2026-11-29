@@ -561,9 +561,9 @@
 }
 
 .stream-tag--subscribed {
-  border-color: var(--match-tier-top-border, rgba(16, 185, 129, 0.35));
-  background: var(--match-tier-top-bg, rgba(16, 185, 129, 0.14));
-  color: var(--match-tier-top, #10b981);
+  border-color: var(--subscription-badge-border, rgba(99, 102, 241, 0.4));
+  background: var(--subscription-badge-bg, rgba(99, 102, 241, 0.16));
+  color: var(--subscription-badge, #818cf8);
   font-weight: 700;
 }
 

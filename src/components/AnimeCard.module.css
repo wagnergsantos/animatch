@@ -304,8 +304,8 @@
 }
 
 .anime-card__badge-floating--subscription {
-  border-color: rgba(16, 185, 129, 0.4);
-  background: rgba(16, 185, 129, 0.88);
+  border-color: var(--subscription-badge-border, rgba(99, 102, 241, 0.45));
+  background: var(--subscription-badge, #6366f1);
   color: #ffffff;
 }
 

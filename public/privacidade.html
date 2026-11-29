@@ -103,6 +103,7 @@
 
       <h2>2. Informações Consultadas e Armazenamento Local</h2>
       <p>O AniMatch consulta apenas listas públicas disponibilizadas pelo usuário nas plataformas externas (AniList, Kitsu, MyAnimeList). Para máxima velocidade e privacidade, todos os dados são normalizados e mantidos localmente no navegador (<strong>IndexedDB</strong> e <strong>localStorage</strong>).</p>
+      <p>No caso do MyAnimeList, devido a limitações de CORS do provedor, as consultas passam por um proxy intermediário. O endereço IP do requisitante é processado exclusivamente em memória volátil por até 60 segundos para controle de taxa (rate limiting) e prevenção de abusos, nunca sendo gravado em disco ou banco de dados, em conformidade com a LGPD.</p>
 
       <h2>3. Sincronização em Nuvem (Opcional)</h2>
       <p>A sincronização em nuvem via Supabase é 100% opcional e requer autenticação com vinculação explícita de conta pelo titular. Visitantes mantêm dados unicamente locais.</p>
@@ -135,6 +136,7 @@
 
       <h2>2. Queried Information & Local Storage</h2>
       <p>AniMatch only reads public anime lists provided by users on compatible platforms (AniList, Kitsu, MyAnimeList). To preserve privacy, all metadata is cached and processed locally inside your browser (<strong>IndexedDB</strong> and <strong>localStorage</strong>).</p>
+      <p>For MyAnimeList, due to CORS restrictions by the provider, queries pass through a proxy. Requester IP addresses are held strictly in volatile memory for up to 60 seconds solely for rate limiting and abuse prevention, never stored on disk or in a database.</p>
 
       <h2>3. Cloud Synchronization (Optional)</h2>
       <p>Cloud synchronization using Supabase is completely optional and strictly requires authentication and explicit account linking by the account owner. Guest data remains exclusively on your device.</p>
@@ -167,6 +169,7 @@
 
       <h2>2. 参照情報とローカル保存</h2>
       <p>AniMatchは、外部プラットフォーム（AniList、Kitsu、MyAnimeList）でユーザー自身が公開しているリストのみを参照します。プライバシー保護と高速化のため、すべてのデータはお使いのブラウザ内（<strong>IndexedDB</strong>および<strong>localStorage</strong>）にローカル保存されます。</p>
+      <p>MyAnimeListに関してはCORS制限のため中間プロキシを経由します。接続元IPアドレスはレートリミットおよび不正利用防止のため揮発性メモリ上で最大60秒間のみ一時保持され、ディスクやデータベースに保存されることはありません。</p>
 
       <h2>3. クラウド同期（任意）</h2>
       <p>Supabaseを用いたクラウド同期は任意機能であり、ユーザー本人の認証と連携承認が必要です。ゲスト利用時のデータがクラウドに保存されることはありません。</p>
