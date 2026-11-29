@@ -280,8 +280,8 @@
 }
 
 .anime-card__badge-floating--personal_bet {
-  border-color: #c084fc;
-  background: rgba(147, 51, 234, 0.85);
+  border-color: #f472b6;
+  background: rgba(219, 39, 119, 0.88);
   color: #ffffff;
 }
 
@@ -304,8 +304,8 @@
 }
 
 .anime-card__badge-floating--subscription {
-  border-color: var(--subscription-badge-border, rgba(99, 102, 241, 0.45));
-  background: var(--subscription-badge, #6366f1);
+  border-color: rgba(165, 180, 252, 0.5);
+  background: var(--subscription-badge-solid, #4338ca);
   color: #ffffff;
 }
 

@@ -36,9 +36,10 @@ html[data-theme="dark"] {
   --indigo-border: rgba(99, 102, 241, 0.4);
 
   /* Subscription / Streaming Tokens */
-  --subscription-badge: #818cf8;
+  --subscription-badge: #a5b4fc;
   --subscription-badge-bg: rgba(99, 102, 241, 0.16);
-  --subscription-badge-border: rgba(99, 102, 241, 0.4);
+  --subscription-badge-border: rgba(165, 180, 252, 0.4);
+  --subscription-badge-solid: #4338ca;
 
   /* Derived */
   --color-border: oklch(0.20 0.005 240);
@@ -126,9 +127,10 @@ html[data-theme="light"] {
   --indigo-border: rgba(79, 70, 229, 0.28);
 
   /* Subscription / Streaming Tokens */
-  --subscription-badge: #4f46e5;
+  --subscription-badge: #3730a3;
   --subscription-badge-bg: rgba(79, 70, 229, 0.12);
-  --subscription-badge-border: rgba(79, 70, 229, 0.32);
+  --subscription-badge-border: rgba(79, 70, 229, 0.35);
+  --subscription-badge-solid: #4338ca;
 
   --color-border: oklch(0.88 0.005 240);
   --color-primary-hover: oklch(0.50 0.16 195);

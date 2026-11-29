@@ -34,14 +34,14 @@ export const legalContent = {
     },
     privacy: {
       title: 'Política de Privacidade',
-      lastUpdated: 'Última atualização: 24 de novembro de 2026',
+      lastUpdated: 'Última atualização: 28 de novembro de 2026',
       intro: 'Esta Política de Privacidade explica como o AniMatch coleta, consulta, utiliza, armazena e protege informações durante a utilização do serviço. O AniMatch busca limitar o tratamento de informações ao necessário para oferecer suas funcionalidades de análise de preferências e recomendação personalizada.',
       sections: [
         {
           title: '1. Responsável pelo tratamento',
           paragraphs: [
-            'O responsável pelo AniMatch e pelo tratamento de dados pessoais realizado no âmbito do serviço é: Controlador: Wagner Santos. Canal para solicitações de privacidade e proteção de dados: github.com/wagnergsantos/animatch/issues.',
-            'Para solicitações relacionadas à privacidade, recomenda-se utilizar o canal indicado acima, evitando o envio de informações sensíveis em espaços públicos.',
+            'O responsável pelo AniMatch e pelo tratamento de dados no âmbito do serviço é: Controlador: Wagner Santos. Canal para solicitações de privacidade e proteção de dados: contato@animatch.app ou github.com/wagnergsantos/animatch/issues.',
+            'Para solicitações que envolvam dados pessoais, recomenda-se utilizar o e-mail indicado acima para evitar a exposição de informações em espaços públicos.',
           ],
         },
         {
@@ -49,7 +49,8 @@ export const legalContent = {
           paragraphs: [
             'Para realizar as análises e recomendações, o AniMatch consulta listas públicas de animes disponibilizadas pelo próprio usuário nas plataformas compatíveis (identificadores, títulos, notas, gêneros, status de visualização).',
             'A consulta depende da disponibilidade pública das listas e do funcionamento das APIs de terceiros. Listas públicas de outros usuários pesquisadas não são enviadas à nuvem sem o vínculo explícito da conta pelo titular.',
-            'No caso do MyAnimeList, devido a restrições técnicas do provedor (CORS), as requisições passam por um servidor intermediário (proxy). O endereço IP do requisitante é processado exclusivamente em memória de forma volátil durante até 60 segundos para prevenção de abusos e controle de taxa de requisições (rate limiting), não sendo gravado em disco, em banco de dados ou compartilhado com terceiros.',
+            'No caso do MyAnimeList, devido a restrições técnicas do provedor (CORS), as requisições passam por um servidor intermediário (proxy). O endereço IP do requisitante é processado exclusivamente em memória de forma volátil durante até 60 segundos para prevenção de abusos e controle de taxa de requisições (rate limiting). O AniMatch não grava o seu endereço IP nem as suas listas em disco ou banco de dados.',
+            'Tradução sob demanda de sinopses: ao solicitar tradução, apenas o título e o texto da sinopse em inglês são transmitidos ao serviço Cloudflare Workers AI. Não enviamos seus dados de conta, listas ou perfil.',
           ],
         },
         {
@@ -69,13 +70,14 @@ export const legalContent = {
         {
           title: '5. Informações armazenadas na nuvem',
           paragraphs: [
-            'Quando o usuário ativa a sincronização, podem ser armazenados no Supabase: preferências (tema, idioma, serviços de streaming), usernames vinculados, avaliações pessoais e credenciais criptografadas de login.',
+            'Quando o usuário ativa a sincronização opcional, são armazenados no Supabase: preferências (tema, idioma, serviços de streaming, modo de exibição), usernames vinculados e snapshots das listas de animes (títulos, notas e status).',
+            'A autenticação é gerenciada pelo Supabase Auth: armazenamos o e-mail do usuário e senhas protegidas com hash criptográfico seguro (sem armazenamento em texto simples) ou tokens de autenticação social.',
           ],
         },
         {
           title: '6. Processamento das recomendações',
           paragraphs: [
-            'O perfil de gosto do usuário e os indicadores de afinidade são calculados diretamente no navegador durante a execução do aplicativo em memória RAM, sem envio de perfil de preferência para servidores terceiros.',
+            'O perfil de gosto do usuário e os cálculos de afinidade (Match) são executados 100% no navegador durante a execução em memória RAM local e não saem do dispositivo. O histórico de notas e listas só é sincronizado na nuvem caso o usuário decida criar uma conta e ativar a sincronização.',
           ],
         },
         {
@@ -85,16 +87,16 @@ export const legalContent = {
           ],
         },
         {
-          title: '8. Cookies, Armazenamento Local e Publicidade',
+          title: '8. Cookies e Armazenamento Local',
           paragraphs: [
-            'O AniMatch utiliza armazenamento local (localStorage e IndexedDB) necessário ao funcionamento. Pode exibir anúncios do Google AdSense, cujos parceiros podem utilizar cookies para personalizar publicidade conforme a política do Google.',
-            'O usuário pode desativar anúncios personalizados acessando adssettings.google.com ou ajustando as preferências no navegador.',
+            'O AniMatch utiliza unicamente armazenamento local estritamente necessário ao funcionamento (localStorage e IndexedDB para cache de listas, preferências e histórico recente).',
+            'O aplicativo não utiliza cookies de rastreamento de terceiros nem redes de publicidade direcionada.',
           ],
         },
         {
           title: '9. Direitos dos titulares (LGPD)',
           paragraphs: [
-            'Nos termos da LGPD (Art. 18), você pode solicitar confirmação de tratamento, acesso, correção, eliminação de dados e revogação de consentimento pelo canal oficial no GitHub.',
+            'Nos termos da LGPD (Art. 18), você pode solicitar confirmação de tratamento, acesso, correção, eliminação de dados e revogação de consentimento pelo canal oficial de privacidade.',
           ],
         },
         {
@@ -199,14 +201,14 @@ export const legalContent = {
     },
     privacy: {
       title: 'Privacy Policy',
-      lastUpdated: 'Last updated: November 24, 2026',
+      lastUpdated: 'Last updated: November 28, 2026',
       intro: 'This Privacy Policy explains how AniMatch collects, accesses, uses, stores, and protects information. AniMatch minimizes data collection strictly to what is required for personalized recommendation features.',
       sections: [
         {
           title: '1. Data Controller',
           paragraphs: [
-            'The controller responsible for personal data processing within AniMatch is Wagner Santos. Privacy contact channel: github.com/wagnergsantos/animatch/issues.',
-            'Please use the official issue tracker for privacy inquiries and avoid submitting sensitive information publicly.',
+            'The controller responsible for personal data processing within AniMatch is Wagner Santos. Privacy contact: contato@animatch.app or github.com/wagnergsantos/animatch/issues.',
+            'For requests involving personal data, please contact us via email to avoid posting sensitive details in public repositories.',
           ],
         },
         {
@@ -214,7 +216,8 @@ export const legalContent = {
           paragraphs: [
             'To generate recommendations, AniMatch queries public anime lists provided by the user on compatible platforms (titles, genres, ratings, watch status).',
             'Queries depend on public list availability and external API health. Searching other public usernames never saves their data to the cloud unless explicitly linked by the owner.',
-            'For MyAnimeList, due to technical provider restrictions (CORS), queries are routed through an intermediate proxy server. The requester’s IP address is processed strictly in volatile memory for up to 60 seconds solely for abuse prevention and rate limiting; it is never persisted to disk or databases, nor shared with third parties.',
+            'For MyAnimeList, due to technical provider restrictions (CORS), queries are routed through an intermediate proxy server. The requester’s IP address is processed strictly in volatile memory for up to 60 seconds solely for abuse prevention and rate limiting. AniMatch does not store your IP address or your lists on disk or in a database.',
+            'On-demand synopsis translation: when requested, only the English title and synopsis text are sent to Cloudflare Workers AI. We do not transmit your account, list, or profile data.',
           ],
         },
         {
@@ -234,13 +237,14 @@ export const legalContent = {
         {
           title: '5. Cloud-Stored Data',
           paragraphs: [
-            'When sync is enabled, the Supabase backend stores preferences (theme, language, streaming subscriptions), linked usernames, ratings, and encrypted login credentials.',
+            'When optional sync is enabled, the Supabase backend stores preferences (theme, language, streaming subscriptions, display settings), linked usernames, and snapshots of your anime lists (titles, status, ratings).',
+            'Authentication is handled securely via Supabase Auth: we store your user email and cryptographically hashed passwords (no plain-text passwords) or social login tokens.',
           ],
         },
         {
           title: '6. Recommendation Processing',
           paragraphs: [
-            'Taste profiles and Bayesian affinity scores are computed directly in client-side RAM during session execution. Profiles are not sent to third-party tracking servers.',
+            'Taste profiles and Bayesian affinity calculations (Match) are computed 100% inside client-side RAM and never leave your device. Ratings and lists are only synchronized to the cloud if you create an account and enable cloud sync.',
           ],
         },
         {
@@ -250,16 +254,16 @@ export const legalContent = {
           ],
         },
         {
-          title: '8. Cookies, Local Storage & Advertising',
+          title: '8. Cookies & Local Storage',
           paragraphs: [
-            'AniMatch uses browser storage (localStorage and IndexedDB) required for basic functionality. Non-intrusive ads via Google AdSense may use cookies under standard Google policies.',
-            'You can opt out of personalized ads at any time via adssettings.google.com or your browser settings.',
+            'AniMatch uses browser storage (localStorage and IndexedDB) strictly required for application functionality (list caching, preferences, recent history).',
+            'The application does not use third-party tracking cookies or targeted advertising networks.',
           ],
         },
         {
           title: '9. User Rights (GDPR / LGPD)',
           paragraphs: [
-            'Under data protection laws, you have the right to access, rectify, export, or erase your data, or revoke consent at any time through our GitHub contact channel.',
+            'Under data protection laws, you have the right to access, rectify, export, or erase your data, or revoke consent at any time through our official privacy contact.',
           ],
         },
         {
@@ -363,14 +367,14 @@ export const legalContent = {
     },
     privacy: {
       title: 'プライバシーポリシー',
-      lastUpdated: '最終更新日：2026年11月24日',
+      lastUpdated: '最終更新日：2026年11月28日',
       intro: '本プライバシーポリシーは、AniMatchにおける情報の収集、利用、保管、および保護方針を説明するものです。必要な最小限のデータのみを処理します。',
       sections: [
         {
           title: '1. データ管理者',
           paragraphs: [
-            'AniMatchのデータ管理責任者：Wagner Santos。プライバシーに関するお問い合わせ窓口：github.com/wagnergsantos/animatch/issues。',
-            '機密情報を公開のIssueに投稿しないようご配慮ください。',
+            'AniMatchのデータ管理責任者：Wagner Santos。プライバシーに関するお問い合わせ窓口：contato@animatch.app または github.com/wagnergsantos/animatch/issues。',
+            '個人情報を含むお問い合わせは、公開リポジトリでの情報露出を避けるため、上記メールアドレス宛にお願いいたします。',
           ],
         },
         {
@@ -378,7 +382,8 @@ export const legalContent = {
           paragraphs: [
             'レコメンド生成のため、ユーザーが指定した公開アニメリスト（タイトル、ジャンル、評価スコア、視聴ステータス）を参照します。',
             'アカウント連携を行っていない他のユーザーの公開リストを検索した場合でも、本人の明示的な連携なしにクラウドへ保存されることはありません。',
-            'MyAnimeListの場合、プロバイダ側の技術的制限（CORS）により、通信は中間プロキシサーバーを経由します。不正利用防止およびレートリミット制御のため、接続元IPアドレスは揮発性メモリ上で最大60秒間のみ処理され、ディスクやデータベースへの保存、第三者への提供は一切行われません。',
+            'MyAnimeListの場合、プロバイダ側の技術的制限（CORS）により、通信は中間プロキシサーバーを経由します。不正利用防止およびレートリミット制御のため、接続元IPアドレスは揮発性メモリ上で最大60秒間のみ一時処理されます。AniMatchがお客様のIPアドレスやリストをディスクやデータベースに保存することはありません。',
+            'オンデマンドのあらすじ翻訳：翻訳要求時、英語タイトルとあらすじテキストのみがCloudflare Workers AIに送信されます。アカウント、リスト、プロフィールのデータが送信されることはありません。',
           ],
         },
         {
@@ -398,13 +403,14 @@ export const legalContent = {
         {
           title: '5. クラウドに保存される情報',
           paragraphs: [
-            '同期有効時、Supabase上に設定情報（テーマ、言語、配信サブスクリプション）、連携ユーザー名、評価データ、暗号化認証情報が安全に保存されます。',
+            '同期有効時、Supabase上に設定情報（テーマ、言語、配信サブスクリプション、表示設定）、連携ユーザー名、アニメリストのスナップショット（タイトル、評価、ステータス）が安全に保存されます。',
+            '認証はSupabase Authによって安全に管理されます。メールアドレスと暗号化ハッシュ化されたパスワード（平文保存なし）またはソーシャルログインのトークンのみを保存します。',
           ],
         },
         {
           title: '6. レコメンド処理',
           paragraphs: [
-            '好みのプロファイルおよびベイズ親和性スコアは、ブラウザ実行時にRAM内で直接計算されます。外部の追跡サーバーへ送信されることはありません。',
+            '好みのプロファイルおよび親和性計算（Match）は、ブラウザ実行時に端末のRAM内でのみ100%直接計算され、端末外に送信されることはありません。評価履歴やリストは、ユーザーがアカウントを作成して同期を有効にした場合にのみクラウドに保存されます。',
           ],
         },
         {
@@ -414,16 +420,16 @@ export const legalContent = {
           ],
         },
         {
-          title: '8. Cookie、ローカルストレージ、広告',
+          title: '8. Cookieおよびローカルストレージ',
           paragraphs: [
-            'AniMatchは基本機能のためにローカルストレージを使用します。Google AdSenseによる広告表示において、Googleのポリシーに基づくCookieが使用される場合があります。',
-            'パーソナライズ広告は adssettings.google.com またはブラウザの設定から無効化できます。',
+            'AniMatchはサービスの基本機能（リストのキャッシュ、設定、最近の履歴）に必要なローカルストレージのみを使用します。',
+            'サードパーティによる追跡用Cookieやターゲティング広告ネットワークは使用していません。',
           ],
         },
         {
           title: '9. 利用者の権利 (GDPR / LGPD)',
           paragraphs: [
-            '利用者は、自身のデータへのアクセス、訂正、削除、同意撤回をGitHubの公式窓口を通じていつでも請求できます。',
+            '利用者は、自身のデータへのアクセス、訂正、削除、同意撤回を公式窓口を通じていつでも請求できます。',
           ],
         },
         {

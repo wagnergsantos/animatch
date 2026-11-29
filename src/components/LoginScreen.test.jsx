@@ -246,7 +246,7 @@ describe('LoginScreen', () => {
     expect(screen.getByText(/O que significa o Match/i)).toBeInTheDocument()
     expect(screen.getByText(/O AniMatch usa inteligência artificial\?/i)).toBeInTheDocument()
     expect(screen.getByText(/Quais são os critérios dos selos/i)).toBeInTheDocument()
-    expect(screen.getByText(/Como funciona o modo Variedade e as coleções/i)).toBeInTheDocument()
+    expect(screen.getByText(/Como funcionam os modos Destaques/i)).toBeInTheDocument()
     expect(screen.getByText(/Como funciona a disponibilidade/i)).toBeInTheDocument()
     expect(screen.getByText(/As recomendações vêm de onde\? O que é o escopo Plan-to-Watch/i)).toBeInTheDocument()
   })

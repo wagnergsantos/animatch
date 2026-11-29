@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Política de Privacidade — AniMatch</title>
-  <meta name="description" content="Política de Privacidade do AniMatch: conformidade com LGPD, GDPR, uso de cookies e publicidade do Google AdSense." />
+  <meta name="description" content="Política de Privacidade do AniMatch: princípios de minimização de dados, armazenamento local no navegador e conformidade com LGPD e GDPR." />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <style>
     :root {
@@ -93,30 +93,27 @@
     <!-- PT-BR -->
     <main data-lang="pt">
       <h1>Política de Privacidade</h1>
-      <p class="last-updated">Última atualização: 24 de novembro de 2026</p>
+      <p class="last-updated">Última atualização: 28 de novembro de 2026</p>
 
       <p>Esta Política de Privacidade explica como o AniMatch coleta, consulta, utiliza, armazena e protege informações durante a navegação. O serviço é estruturado segundo os princípios de minimização de dados e conformidade com a LGPD (Lei 13.709/2018) e o GDPR.</p>
 
       <h2>1. Responsável pelo Tratamento</h2>
       <p><strong>Controlador:</strong> Wagner Santos<br />
-      <strong>Canal de Privacidade:</strong> <a href="https://github.com/wagnergsantos/animatch/issues" target="_blank" rel="noopener noreferrer">github.com/wagnergsantos/animatch/issues</a></p>
+      <strong>Canal de Privacidade:</strong> <a href="mailto:contato@animatch.app">contato@animatch.app</a> ou <a href="https://github.com/wagnergsantos/animatch/issues" target="_blank" rel="noopener noreferrer">github.com/wagnergsantos/animatch/issues</a></p>
 
       <h2>2. Informações Consultadas e Armazenamento Local</h2>
       <p>O AniMatch consulta apenas listas públicas disponibilizadas pelo usuário nas plataformas externas (AniList, Kitsu, MyAnimeList). Para máxima velocidade e privacidade, todos os dados são normalizados e mantidos localmente no navegador (<strong>IndexedDB</strong> e <strong>localStorage</strong>).</p>
-      <p>No caso do MyAnimeList, devido a limitações de CORS do provedor, as consultas passam por um proxy intermediário. O endereço IP do requisitante é processado exclusivamente em memória volátil por até 60 segundos para controle de taxa (rate limiting) e prevenção de abusos, nunca sendo gravado em disco ou banco de dados, em conformidade com a LGPD.</p>
+      <p>No caso do MyAnimeList, devido a limitações técnicas de CORS do provedor, as consultas passam por um proxy intermediário. O endereço IP do requisitante é processado exclusivamente em memória volátil por até 60 segundos para controle de taxa (rate limiting) e prevenção de abusos. O AniMatch não grava o seu endereço IP nem suas listas em disco ou banco de dados.</p>
+      <p>Para traduções sob demanda de sinopses em inglês, apenas o título e o texto da sinopse são enviados ao serviço Cloudflare Workers AI. Não enviamos seus dados de conta, listas ou perfil.</p>
 
       <h2>3. Sincronização em Nuvem (Opcional)</h2>
-      <p>A sincronização em nuvem via Supabase é 100% opcional e requer autenticação com vinculação explícita de conta pelo titular. Visitantes mantêm dados unicamente locais.</p>
+      <p>A sincronização em nuvem via Supabase é 100% opcional e requer autenticação com vinculação explícita de conta pelo titular. O Supabase armazena apenas preferências (tema, idioma, streaming), usernames vinculados e snapshots das listas de animes (títulos, status e notas). As credenciais são protegidas por hash criptográfico seguro via Supabase Auth (sem texto simples). Visitantes mantêm dados unicamente locais.</p>
 
-      <h2>4. Cookies e Publicidade (Google AdSense)</h2>
-      <p>O AniMatch veicula anúncios por meio do Google AdSense para manter o serviço gratuito:</p>
-      <ul>
-        <li>Fornecedores terceirizados, incluindo o Google, utilizam cookies para veicular anúncios baseados em visitas anteriores.</li>
-        <li>Você pode desativar anúncios personalizados acessando as <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Configurações de Anúncios do Google</a> ou <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">aboutads.info</a>.</li>
-      </ul>
+      <h2>4. Cookies e Armazenamento Local</h2>
+      <p>O AniMatch utiliza unicamente armazenamento local estritamente necessário ao funcionamento (localStorage e IndexedDB para cache de listas, preferências e histórico recente). O aplicativo não utiliza cookies de terceiros para rastreamento ou redes de anúncios direcionados.</p>
 
       <h2>5. Seus Direitos (LGPD / GDPR)</h2>
-      <p>Você pode a qualquer momento limpar todos os dados locais nas Configurações ou excluir permanentemente sua conta na nuvem.</p>
+      <p>Você pode a qualquer momento limpar todos os dados locais nas Configurações ("Limpar dados locais") ou excluir permanentemente sua conta na nuvem ("Excluir minha conta e dados da nuvem").</p>
 
       <footer>
         <p>© 2026 AniMatch • <a href="/sobre.html">Sobre</a> • <a href="/termos.html">Termos de Uso</a> • <a href="/">Início</a></p>
@@ -126,27 +123,24 @@
     <!-- EN -->
     <main data-lang="en">
       <h1>Privacy Policy</h1>
-      <p class="last-updated">Last updated: November 24, 2026</p>
+      <p class="last-updated">Last updated: November 28, 2026</p>
 
       <p>This Privacy Policy outlines how AniMatch handles, stores, and protects your information. The service is built upon data minimization principles in compliance with LGPD and GDPR standards.</p>
 
       <h2>1. Data Controller</h2>
       <p><strong>Controller:</strong> Wagner Santos<br />
-      <strong>Privacy Contact:</strong> <a href="https://github.com/wagnergsantos/animatch/issues" target="_blank" rel="noopener noreferrer">github.com/wagnergsantos/animatch/issues</a></p>
+      <strong>Privacy Contact:</strong> <a href="mailto:contato@animatch.app">contato@animatch.app</a> or <a href="https://github.com/wagnergsantos/animatch/issues" target="_blank" rel="noopener noreferrer">github.com/wagnergsantos/animatch/issues</a></p>
 
       <h2>2. Queried Information & Local Storage</h2>
       <p>AniMatch only reads public anime lists provided by users on compatible platforms (AniList, Kitsu, MyAnimeList). To preserve privacy, all metadata is cached and processed locally inside your browser (<strong>IndexedDB</strong> and <strong>localStorage</strong>).</p>
-      <p>For MyAnimeList, due to CORS restrictions by the provider, queries pass through a proxy. Requester IP addresses are held strictly in volatile memory for up to 60 seconds solely for rate limiting and abuse prevention, never stored on disk or in a database.</p>
+      <p>For MyAnimeList, due to CORS restrictions by the provider, queries pass through an intermediate proxy. Requester IP addresses are held strictly in volatile memory for up to 60 seconds solely for rate limiting and abuse prevention. AniMatch does not store your IP address or your lists on disk or in a database.</p>
+      <p>For on-demand synopsis translation, only the English title and synopsis text are sent to Cloudflare Workers AI. We do not transmit your account, list, or profile data.</p>
 
       <h2>3. Cloud Synchronization (Optional)</h2>
-      <p>Cloud synchronization using Supabase is completely optional and strictly requires authentication and explicit account linking by the account owner. Guest data remains exclusively on your device.</p>
+      <p>Cloud synchronization using Supabase is completely optional and strictly requires authentication and explicit account linking. Supabase stores only preferences (theme, language, streaming), linked usernames, and anime list snapshots (titles, status, ratings). Passwords are cryptographically hashed via Supabase Auth (no plain-text storage). Guest data remains exclusively on your device.</p>
 
-      <h2>4. Cookies and Advertising (Google AdSense)</h2>
-      <p>AniMatch displays ads served by Google AdSense to sustain free operation:</p>
-      <ul>
-        <li>Third-party vendors, including Google, use cookies to serve ads based on prior web visits.</li>
-        <li>You may opt out of personalized advertising by visiting <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Google Ads Settings</a> or <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">aboutads.info</a>.</li>
-      </ul>
+      <h2>4. Cookies & Local Storage</h2>
+      <p>AniMatch uses browser storage (localStorage and IndexedDB) strictly required for core functionality (list caching, preferences, recent history). The application does not use third-party tracking cookies or targeted advertising networks.</p>
 
       <h2>5. Your Rights (LGPD / GDPR)</h2>
       <p>You can erase all local data at any time via Settings or permanently purge your cloud account and linked records.</p>
@@ -159,27 +153,24 @@
     <!-- JA -->
     <main data-lang="ja">
       <h1>プライバシーポリシー</h1>
-      <p class="last-updated">最終更新日：2026年11月24日</p>
+      <p class="last-updated">最終更新日：2026年11月28日</p>
 
       <p>本プライバシーポリシーは、AniMatchにおける情報の収集、利用、保管、保護方針を説明するものです。データ最小化の原則に基づき、LGPDおよびGDPRの要件に準拠しています。</p>
 
       <h2>1. データ管理者</h2>
       <p><strong>管理者：</strong> Wagner Santos<br />
-      <strong>連絡窓口：</strong> <a href="https://github.com/wagnergsantos/animatch/issues" target="_blank" rel="noopener noreferrer">github.com/wagnergsantos/animatch/issues</a></p>
+      <strong>連絡窓口：</strong> <a href="mailto:contato@animatch.app">contato@animatch.app</a> または <a href="https://github.com/wagnergsantos/animatch/issues" target="_blank" rel="noopener noreferrer">github.com/wagnergsantos/animatch/issues</a></p>
 
       <h2>2. 参照情報とローカル保存</h2>
       <p>AniMatchは、外部プラットフォーム（AniList、Kitsu、MyAnimeList）でユーザー自身が公開しているリストのみを参照します。プライバシー保護と高速化のため、すべてのデータはお使いのブラウザ内（<strong>IndexedDB</strong>および<strong>localStorage</strong>）にローカル保存されます。</p>
-      <p>MyAnimeListに関してはCORS制限のため中間プロキシを経由します。接続元IPアドレスはレートリミットおよび不正利用防止のため揮発性メモリ上で最大60秒間のみ一時保持され、ディスクやデータベースに保存されることはありません。</p>
+      <p>MyAnimeListに関してはCORS制限のため中間プロキシを経由します。接続元IPアドレスはレートリミットおよび不正利用防止のため揮発性メモリ上で最大60秒間のみ一時保持されます。AniMatchがお客様のIPアドレスやリストをディスクやデータベースに保存することはありません。</p>
+      <p>オンデマンドのあらすじ翻訳では、英語タイトルとあらすじ本文のみがCloudflare Workers AIに送信されます。アカウント、リスト、プロフィールのデータが送信されることはありません。</p>
 
       <h2>3. クラウド同期（任意）</h2>
-      <p>Supabaseを用いたクラウド同期は任意機能であり、ユーザー本人の認証と連携承認が必要です。ゲスト利用時のデータがクラウドに保存されることはありません。</p>
+      <p>Supabaseを用いたクラウド同期は任意機能であり、ユーザー本人の認証と連携承認が必要です。Supabaseには設定情報（テーマ、言語、配信サブスク）、連携ユーザー名、アニメリストのスナップショット（タイトル、評価、ステータス）のみが安全に保存されます。認証はSupabase Authによって安全にハッシュ化管理されます。ゲスト利用時のデータがクラウドに保存されることはありません。</p>
 
-      <h2>4. クッキーおよび広告配信（Google AdSense）</h2>
-      <p>無料運営継続のため、Google AdSenseによる広告を配信しています：</p>
-      <ul>
-        <li>Googleを含む第三者配信事業者はCookieを使用して、過去のアクセス情報に基づいた広告を配信します。</li>
-        <li>パーソナライズド広告は、<a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Google広告設定</a>または<a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">aboutads.info</a>から無効化できます。</li>
-      </ul>
+      <h2>4. Cookieおよびローカルストレージ</h2>
+      <p>AniMatchはサービスの基本機能（リストのキャッシュ、設定、最近の履歴）に必要なローカルストレージのみを使用します。サードパーティによる追跡用Cookieやターゲティング広告ネットワークは使用していません。</p>
 
       <h2>5. ユーザーの権利</h2>
       <p>設定画面からいつでもローカルデータを全消去したり、クラウドアカウントおよび連携情報を完全に削除することができます。</p>

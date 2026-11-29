@@ -256,7 +256,7 @@ export default function AnimeCard({
                       }
                     }}
                   >
-                    <span className={styles['anime-card__badge-icon']}>✓</span>
+                    <BadgeIcon type="subscription" className={styles['anime-card__badge-icon']} size={12} />
                     <span className={styles['anime-card__badge-label']}>{t('labels.inYourSubscription', 'Na sua assinatura')}</span>
                   </span>
                 )
@@ -492,15 +492,13 @@ export default function AnimeCard({
                 ? (primaryAnchor.title.english || primaryAnchor.title.romaji || primaryAnchor.title.userPreferred)
                 : (primaryAnchor?.title || primaryAnchor?.name)
               if (rawAnchorTitle) {
-                const anchorTitle = (primaryItem?.count > 1 || rawAnchorTitle.length > 25)
-                  ? extractBaseFranchiseTitle(rawAnchorTitle)
-                  : rawAnchorTitle
+                const anchorTitle = extractBaseFranchiseTitle(rawAnchorTitle) || rawAnchorTitle
                 const scoreVal = primaryItem?.maxScore ?? primaryAnchor?.score
                 const anchorScore = typeof scoreVal === 'number' && scoreVal > 0
-                  ? ` (★ ${(scoreVal <= 10 ? scoreVal : scoreVal / 10).toFixed(1)})`
+                  ? `\u00A0(★\u00A0${(scoreVal <= 10 ? scoreVal : scoreVal / 10).toFixed(1)})`
                   : ''
                 const countBadge = primaryItem?.count > 1
-                  ? ` · ${t('drawer.anchorSeasonCount', { count: primaryItem.count, defaultValue: `${primaryItem.count} obras` })}`
+                  ? `\u00A0·\u00A0${t('drawer.anchorSeasonCount', { count: primaryItem.count, defaultValue: `${primaryItem.count} obras` })}`
                   : ''
                 reasonText = `${t('labels.cardReasonAnchor', { title: anchorTitle })}${anchorScore}${countBadge}`
               }

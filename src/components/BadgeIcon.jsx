@@ -84,6 +84,16 @@ export default function BadgeIcon({ type, className = '', size = 14 }) {
         </svg>
       )
 
+    case 'SUBSCRIPTION':
+    case 'subscription':
+    case 'check':
+      // Checkmark de linha
+      return (
+        <svg {...iconProps}>
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+      )
+
     default:
       return (
         <svg {...iconProps}>

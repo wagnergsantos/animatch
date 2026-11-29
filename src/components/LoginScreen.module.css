@@ -443,9 +443,15 @@
 }
 
 .example-badge--gem {
-  background: rgba(147, 51, 234, 0.85);
+  background: rgba(234, 179, 8, 0.88);
   color: #ffffff;
-  border: 1px solid #c084fc;
+  border: 1px solid #facc15;
+}
+
+.example-badge--bet {
+  background: rgba(219, 39, 119, 0.88);
+  color: #ffffff;
+  border: 1px solid #f472b6;
 }
 
 /* Botão rápido AniList */

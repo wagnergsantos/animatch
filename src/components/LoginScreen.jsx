@@ -7,6 +7,11 @@ import InstitutionalFooter from './InstitutionalFooter.jsx'
 import BadgeIcon from './BadgeIcon.jsx'
 import styles from './LoginScreen.module.css'
 
+function formatReasonText(text) {
+  if (!text) return ''
+  return text.replace(/\s*\((★)\s*([\d.]+)\)/g, '\u00A0($1\u00A0$2)')
+}
+
 export default function LoginScreen({
   onSubmit,
   isLoading,
@@ -301,7 +306,7 @@ export default function LoginScreen({
                     <path d="M10 22h4" />
                   </svg>
                   <p className={styles['example-reason-text']}>
-                    {t('landing.card1_reason')}
+                    {formatReasonText(t('landing.card1_reason'))}
                   </p>
                 </div>
 
@@ -370,7 +375,7 @@ export default function LoginScreen({
                     <path d="M10 22h4" />
                   </svg>
                   <p className={styles['example-reason-text']}>
-                    {t('landing.card2_reason')}
+                    {formatReasonText(t('landing.card2_reason'))}
                   </p>
                 </div>
 
@@ -439,7 +444,7 @@ export default function LoginScreen({
                     <path d="M10 22h4" />
                   </svg>
                   <p className={styles['example-reason-text']}>
-                    {t('landing.card3_reason')}
+                    {formatReasonText(t('landing.card3_reason'))}
                   </p>
                 </div>
 
