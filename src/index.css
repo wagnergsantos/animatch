@@ -41,6 +41,20 @@ html[data-theme="dark"] {
   --subscription-badge-border: rgba(165, 180, 252, 0.4);
   --subscription-badge-solid: #4338ca;
 
+  /* Floating & Example Badge Tokens (WCAG AA opaque backgrounds) */
+  --badge-acclaimed-bg: #eab308;
+  --badge-acclaimed-border: #facc15;
+  --badge-acclaimed-fg: #1c1917;
+  --badge-personal-bet-bg: #db2777;
+  --badge-personal-bet-border: #f472b6;
+  --badge-personal-bet-fg: #ffffff;
+  --badge-consensus-bg: #dc2626;
+  --badge-consensus-border: #f87171;
+  --badge-consensus-fg: #ffffff;
+  --badge-discovery-bg: #0f766e;
+  --badge-discovery-border: #2dd4bf;
+  --badge-discovery-fg: #ffffff;
+
   /* Derived */
   --color-border: oklch(0.20 0.005 240);
   --color-primary-hover: oklch(0.77 0.14 195);
@@ -131,6 +145,20 @@ html[data-theme="light"] {
   --subscription-badge-bg: rgba(79, 70, 229, 0.12);
   --subscription-badge-border: rgba(79, 70, 229, 0.35);
   --subscription-badge-solid: #4338ca;
+
+  /* Floating & Example Badge Tokens (WCAG AA opaque backgrounds) */
+  --badge-acclaimed-bg: #eab308;
+  --badge-acclaimed-border: #facc15;
+  --badge-acclaimed-fg: #1c1917;
+  --badge-personal-bet-bg: #db2777;
+  --badge-personal-bet-border: #f472b6;
+  --badge-personal-bet-fg: #ffffff;
+  --badge-consensus-bg: #dc2626;
+  --badge-consensus-border: #f87171;
+  --badge-consensus-fg: #ffffff;
+  --badge-discovery-bg: #0f766e;
+  --badge-discovery-border: #2dd4bf;
+  --badge-discovery-fg: #ffffff;
 
   --color-border: oklch(0.88 0.005 240);
   --color-primary-hover: oklch(0.50 0.16 195);

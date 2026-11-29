@@ -274,27 +274,32 @@
 }
 
 .anime-card__badge-floating--acclaimed {
-  border-color: #facc15;
-  background: rgba(234, 179, 8, 0.85);
-  color: #ffffff;
+  border-color: var(--badge-acclaimed-border, #facc15);
+  background: var(--badge-acclaimed-bg, #eab308);
+  color: var(--badge-acclaimed-fg, #1c1917);
+}
+
+.anime-card__badge-floating--acclaimed .anime-card__badge-label {
+  color: var(--badge-acclaimed-fg, #1c1917);
+  text-shadow: none;
 }
 
 .anime-card__badge-floating--personal_bet {
-  border-color: #f472b6;
-  background: rgba(219, 39, 119, 0.88);
-  color: #ffffff;
+  border-color: var(--badge-personal-bet-border, #f472b6);
+  background: var(--badge-personal-bet-bg, #db2777);
+  color: var(--badge-personal-bet-fg, #ffffff);
 }
 
 .anime-card__badge-floating--strong_consensus {
-  border-color: #f87171;
-  background: rgba(220, 38, 38, 0.85);
-  color: #ffffff;
+  border-color: var(--badge-consensus-border, #f87171);
+  background: var(--badge-consensus-bg, #dc2626);
+  color: var(--badge-consensus-fg, #ffffff);
 }
 
 .anime-card__badge-floating--discovery {
-  border-color: #2dd4bf;
-  background: rgba(13, 148, 136, 0.88);
-  color: #ffffff;
+  border-color: var(--badge-discovery-border, #2dd4bf);
+  background: var(--badge-discovery-bg, #0f766e);
+  color: var(--badge-discovery-fg, #ffffff);
 }
 
 .anime-card__badge-floating--community {

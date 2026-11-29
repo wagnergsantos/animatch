@@ -431,27 +431,27 @@
 }
 
 .example-badge--consensus {
-  background: rgba(220, 38, 38, 0.85);
-  color: #ffffff;
-  border: 1px solid #f87171;
+  background: var(--badge-consensus-bg, #dc2626);
+  color: var(--badge-consensus-fg, #ffffff);
+  border: 1px solid var(--badge-consensus-border, #f87171);
 }
 
 .example-badge--discovery {
-  background: rgba(13, 148, 136, 0.88);
-  color: #ffffff;
-  border: 1px solid #2dd4bf;
+  background: var(--badge-discovery-bg, #0f766e);
+  color: var(--badge-discovery-fg, #ffffff);
+  border: 1px solid var(--badge-discovery-border, #2dd4bf);
 }
 
 .example-badge--gem {
-  background: rgba(234, 179, 8, 0.88);
-  color: #ffffff;
-  border: 1px solid #facc15;
+  background: var(--badge-acclaimed-bg, #eab308);
+  color: var(--badge-acclaimed-fg, #1c1917);
+  border: 1px solid var(--badge-acclaimed-border, #facc15);
 }
 
 .example-badge--bet {
-  background: rgba(219, 39, 119, 0.88);
-  color: #ffffff;
-  border: 1px solid #f472b6;
+  background: var(--badge-personal-bet-bg, #db2777);
+  color: var(--badge-personal-bet-fg, #ffffff);
+  border: 1px solid var(--badge-personal-bet-border, #f472b6);
 }
 
 /* Botão rápido AniList */
