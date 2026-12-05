@@ -207,6 +207,36 @@ describe('AuthContext & useAuth', () => {
     expect(screen.getByTestId('user-state')).toHaveTextContent('none')
   })
 
+  it('clears user and session even when remote signOut rejects', async () => {
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const mockUser = { id: 'u1', email: 'stale@test.com' }
+    sessionModule.getSession.mockResolvedValue({ user: mockUser })
+    sessionModule.signOut.mockRejectedValue(new Error('401 Invalid JWT'))
+
+    let authContextVal
+    const TestComponent = () => {
+      authContextVal = useAuth()
+      return <div data-testid="user-state">{authContextVal.user ? authContextVal.user.email : 'none'}</div>
+    }
+
+    render(
+      <AuthProvider>
+        <TestComponent />
+      </AuthProvider>
+    )
+
+    await waitFor(() => {
+      expect(screen.getByTestId('user-state')).toHaveTextContent('stale@test.com')
+    })
+
+    await act(async () => {
+      await authContextVal.signOut()
+    })
+
+    expect(screen.getByTestId('user-state')).toHaveTextContent('none')
+    warnSpy.mockRestore()
+  })
+
   it('unsubscribes from onAuthStateChange on unmount', () => {
     const { unmount } = render(
       <AuthProvider>

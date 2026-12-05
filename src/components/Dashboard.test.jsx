@@ -531,6 +531,29 @@ describe('Dashboard', () => {
     expect(screen.queryByRole('link', { name: /alice \(AniList\)/i })).not.toBeInTheDocument()
   })
 
+  it('does NOT activate ensemble when current username does not match linkedUsernames for active provider', () => {
+    const linkedUsernames = { anilist: 'alice', mal: 'bob', kitsu: 'carol' }
+    useEnsembleData.mockReturnValue({
+      entriesByProvider: { anilist: [], mal: [], kitsu: [] },
+      consolidatedEntries: [],
+      failedProviders: [],
+      isLoading: false,
+      refetch: vi.fn(),
+    })
+
+    render(
+      <Dashboard
+        username="stranger_user"
+        provider="mal"
+        linkedUsernames={linkedUsernames}
+      />
+    )
+
+    expect(useEnsembleData).toHaveBeenCalledWith(linkedUsernames, { enabled: false })
+    expect(screen.queryByRole('region', { name: /Escopo de Provedor/i })).not.toBeInTheDocument()
+    expect(screen.getByText('stranger_user')).toBeInTheDocument()
+  })
+
   it('switching scope between ensemble and individual provider updates displayed recommendations', async () => {
     const linkedUsernames = { anilist: 'alice', kitsu: 'alice_kitsu', mal: '' }
     const anilistEntry = {

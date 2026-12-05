@@ -69,6 +69,7 @@ export function useUserSettings({ debounceMs = 400 } = {}) {
   const debounceTimerRef = useRef(null)
   const settingsRef = useRef(settings)
   const isMountedRef = useRef(true)
+  const prevUserIdRef = useRef(user?.id ?? null)
 
   // Keep settingsRef in sync
   useEffect(() => {
@@ -87,7 +88,19 @@ export function useUserSettings({ debounceMs = 400 } = {}) {
 
   // Sync on auth state changes (login / logout)
   useEffect(() => {
+    const prevUserId = prevUserIdRef.current
+    const currentUserId = user?.id ?? null
+    prevUserIdRef.current = currentUserId
+
     if (!user) {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current)
+        debounceTimerRef.current = null
+      }
+      if (prevUserId) {
+        setSettings(DEFAULT_SETTINGS)
+        settingsRef.current = DEFAULT_SETTINGS
+      }
       setSyncStatus('idle')
       return
     }
@@ -226,10 +239,30 @@ export function useUserSettings({ debounceMs = 400 } = {}) {
     [updateSettings]
   )
 
+  const resetSettings = useCallback(() => {
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current)
+      debounceTimerRef.current = null
+    }
+    settingsRef.current = DEFAULT_SETTINGS
+    setSettings(DEFAULT_SETTINGS)
+    if (typeof window !== 'undefined' && window.localStorage) {
+      try {
+        window.localStorage.removeItem(SETTINGS_STORAGE_KEY)
+      } catch {
+        // ignore storage errors
+      }
+    }
+    if (!user) {
+      setSyncStatus('idle')
+    }
+  }, [user])
+
   return {
     settings,
     updateSetting,
     updateSettings,
+    resetSettings,
     syncStatus,
     isLoggedIn,
     user,

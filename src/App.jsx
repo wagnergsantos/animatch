@@ -13,7 +13,7 @@ import { STORAGE_KEYS } from './lib/storageKeys.js'
 
 export function AppContent() {
   const { user, signOut, deleteAccount } = useAuth()
-  const { settings, updateSetting, syncStatus } = useUserSettings()
+  const { settings, updateSetting, resetSettings, syncStatus } = useUserSettings()
   const { i18n } = useTranslation()
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false)
   const [isLegalModalOpen, setIsLegalModalOpen] = useState(false)
@@ -211,6 +211,9 @@ export function AppContent() {
     setStoredUsername(null)
     setAllEntries([])
     setError(null)
+    if (!user) {
+      resetSettings()
+    }
 
     if (typeof window !== 'undefined' && window.history && window.history.replaceState) {
       const url = new URL(window.location.href)
@@ -225,8 +228,16 @@ export function AppContent() {
   }
 
   async function handleSignOut() {
-    hasAttemptedCloudLoginRef.current = false
+    hasAttemptedCloudLoginRef.current = true
     await signOut()
+    resetSettings()
+    setRecentUsers([])
+    handleLogout()
+  }
+
+  function handleClearLocalData() {
+    resetSettings()
+    setRecentUsers([])
     handleLogout()
   }
 
@@ -315,6 +326,7 @@ export function AppContent() {
           linkedUsernames={settings.linked_usernames}
           onLinkedUsernamesChange={(newUsernames) => updateSetting('linked_usernames', newUsernames)}
           onLogout={handleLogout}
+          onClearLocalData={handleClearLocalData}
           onRefresh={handleRefresh}
           isLoading={isLoading}
         />

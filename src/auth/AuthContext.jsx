@@ -75,10 +75,15 @@ export function AuthProvider({ children }) {
   }, [])
 
   const signOut = useCallback(async () => {
-    await apiSignOut()
-    await clearAllLocalData()
-    setSession(null)
-    setUser(null)
+    try {
+      await apiSignOut()
+    } catch (error) {
+      console.warn('[AuthContext] Error during remote signOut, clearing local session anyway:', error)
+    } finally {
+      await clearAllLocalData()
+      setSession(null)
+      setUser(null)
+    }
   }, [])
 
   const deleteAccount = useCallback(async () => {

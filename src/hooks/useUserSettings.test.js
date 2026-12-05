@@ -322,5 +322,53 @@ describe('useUserSettings', () => {
       expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('64 KB'))
       warnSpy.mockRestore()
     })
+
+    it('resets settings (including linked_usernames) to defaults when user signs out', async () => {
+      mockAuthUser = { id: 'user-logout', email: 'out@test.com' }
+      mockSupabaseSelect.mockResolvedValueOnce({
+        data: {
+          settings: {
+            ...DEFAULT_SETTINGS,
+            linked_usernames: { anilist: 'aniUser', kitsu: 'kitsuUser', mal: 'malUser' },
+          },
+        },
+        error: null,
+      })
+
+      const { result, rerender } = renderHook(() => useUserSettings({ debounceMs: 50 }))
+
+      await waitFor(() => {
+        expect(result.current.settings.linked_usernames.anilist).toBe('aniUser')
+      })
+
+      mockAuthUser = null
+      rerender()
+
+      await waitFor(() => {
+        expect(result.current.syncStatus).toBe('idle')
+        expect(result.current.settings.linked_usernames).toEqual(DEFAULT_SETTINGS.linked_usernames)
+      })
+    })
+
+    it('resetSettings clears linked_usernames in memory and localStorage even when logged out', () => {
+      mockAuthUser = null
+      localStorage.setItem(
+        SETTINGS_STORAGE_KEY,
+        JSON.stringify({
+          ...DEFAULT_SETTINGS,
+          linked_usernames: { anilist: 'u1', kitsu: 'u2', mal: 'u3' },
+        })
+      )
+
+      const { result } = renderHook(() => useUserSettings({ debounceMs: 50 }))
+      expect(result.current.settings.linked_usernames).toEqual({ anilist: 'u1', kitsu: 'u2', mal: 'u3' })
+
+      act(() => {
+        result.current.resetSettings()
+      })
+
+      expect(result.current.settings.linked_usernames).toEqual(DEFAULT_SETTINGS.linked_usernames)
+      expect(localStorage.getItem(SETTINGS_STORAGE_KEY)).toBeNull()
+    })
   })
 })

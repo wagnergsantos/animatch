@@ -134,6 +134,7 @@ export default function SettingsPage({
   isLoading = false,
   loadingProviders = [],
   onLogout,
+  onClearLocalData,
   provider = 'anilist',
 }) {
   const { t, i18n } = useTranslation()
@@ -255,7 +256,11 @@ export default function SettingsPage({
 
   const handleClearLocalData = async () => {
     await clearAllLocalData()
-    onLogout?.()
+    if (onClearLocalData) {
+      onClearLocalData()
+    } else {
+      onLogout?.()
+    }
   }
 
   const handleConfirmDeleteAccount = async () => {

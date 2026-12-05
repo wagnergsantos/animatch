@@ -45,9 +45,18 @@ export async function resetPasswordForEmail(email) {
   return supabaseClient.auth.resetPasswordForEmail(email)
 }
 
-/** Encerra a sessão do usuário no Supabase Auth. */
+/** Encerra a sessão do usuário no Supabase Auth (com fallback local se o token remoto já expirou/foi invalidado). */
 export async function signOut() {
-  return supabaseClient.auth.signOut()
+  try {
+    const res = await supabaseClient.auth.signOut()
+    if (res?.error) {
+      await supabaseClient.auth.signOut({ scope: 'local' }).catch(() => {})
+    }
+    return res
+  } catch (err) {
+    await supabaseClient.auth.signOut({ scope: 'local' }).catch(() => {})
+    return { error: err }
+  }
 }
 
 /** Exclui permanentemente a própria conta e todos os dados na nuvem via RPC security definer. */

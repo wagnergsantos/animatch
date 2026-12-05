@@ -54,6 +54,7 @@ export default function Dashboard({
   titlePref = 'english',
   onTitlePrefChange,
   onLogout,
+  onClearLocalData,
   onRefresh,
   isLoading,
   subscriptions: propsSubscriptions,
@@ -122,7 +123,14 @@ export default function Dashboard({
     ).length
   }, [linkedUsernames])
 
-  const hasMultiAccounts = activeAccountsCount >= 2
+  const isCurrentUserInLinked = useMemo(() => {
+    const current = (username || '').trim().toLowerCase()
+    if (!current) return false
+    const linkedForProvider = (linkedUsernames?.[provider] || '').trim().toLowerCase()
+    return linkedForProvider === current
+  }, [username, provider, linkedUsernames])
+
+  const hasMultiAccounts = activeAccountsCount >= 2 && isCurrentUserInLinked
 
   const {
     entriesByProvider,
@@ -498,7 +506,7 @@ export default function Dashboard({
       </header>
 
       <main className={styles.dashboard__main}>
-        {(activeTab === 'recommendations' || activeTab === 'statistics') && (
+        {(activeTab === 'recommendations' || activeTab === 'statistics') && hasMultiAccounts && (
           <ProviderTabs
             linkedUsernames={linkedUsernames}
             activeScope={activeScope}
@@ -663,6 +671,7 @@ export default function Dashboard({
             isLoading={Boolean(isLoading || (hasMultiAccounts && isEnsembleLoading))}
             loadingProviders={loadingProviders}
             onLogout={onLogout}
+            onClearLocalData={onClearLocalData}
             subscriptions={subscriptions}
             onSubscriptionsChange={setSubscriptions}
             streamingBoost={streamingBoost}
