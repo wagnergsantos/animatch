@@ -19,6 +19,17 @@ Este documento consolida todas as melhorias técnicas, matemáticas e de interfa
 
 > Evolui a inferência de gosto estática para um modelo sensível à confiança estatística, imune a outliers de poucos votos, tolerante a listas sem notas e organizado por franquias.
 
+### 1.0 Algoritmo Atual (`scoreRecommendations` — resumo consolidado de `docs/DESIGN.md`)
+- **Base de gosto (`BaseTasteScore`)**: média ponderada do `adjustedAverage` (média Bayesiana por gênero no `tasteProfile`) sobre os gêneros coincidentes do anime (`matchingGenres`).
+- **Combinação híbrida com confiança contínua** *(substitui a fórmula estática 85/15 e o fallback binário de 100% comunidade)*:
+  - $c = \frac{n_{\text{eff}}}{n_{\text{eff}} + 10}$, $\text{pesoGosto} = 0.85 \cdot c$, $\text{pesoComunidade} = 1.0 - \text{pesoGosto}$.
+  - $\text{PredictedScore} = (\text{BaseTasteScore} \times \text{pesoGosto}) + (\text{CommunityScore} \times \text{pesoComunidade})$.
+  - Quando não há interseção de gêneros (`predictionSource: 'community'`), utiliza a nota da comunidade amortecida; na UI (`AnimeCard.jsx` / `AnimeDetailDrawer.jsx`), exibe aviso de nota da comunidade ou decomposição por gênero.
+- **Badges de discrepância/destaque (`badges`)**:
+  - `ACCLAIMED` (*Aclamado pela crítica*): $\text{CommunityScore} \ge 8.5$ e $\text{CommunityScore} - \text{BaseTasteScore} \ge 1.0$.
+  - `PERSONAL_BET` (*Aposta Pessoal*): $\text{BaseTasteScore} - \text{CommunityScore} \ge 1.5$.
+  - `STRONG_CONSENSUS` (*Recomendação Forte*): $\text{BaseTasteScore} \ge 8.0$ e $\text{CommunityScore} \ge 8.0$.
+
 ### 1.1 Amortecimento Bayesiano de Popularidade por Membros
 - **Origem**: [Fonte A] `scoring_engine.dart` (`_popularityScore`).
 - **Status**: ✅ **Implementado & Calibrado** (`src/logic/recommender.js`, commit `cb9704d`).
@@ -162,7 +173,7 @@ Este documento consolida todas as melhorias técnicas, matemáticas e de interfa
 
 ### 4.2 Pipeline Progressivo & SWR
 - **Status**: ✅ **Parcialmente Implementado** (`useProgressiveRecommendationPipeline.js` com Fase 1 rápida em lote inicial de 30 e Fase 2 assíncrona).
-- **Melhoria Futura**: Persistência do ranking calculado em IndexedDB para render instantâneo de re-visita.
+- **Melhoria Futura**: Persistência do ranking calculado em IndexedDB para render instantâneo de re-visita — especificação completa e gate de decisão (A3 / Gate G1) em [roadmap_performance.md](./roadmap_performance.md).
 
 ### 4.3 Histórico de Busca Recente Persistido
 - **Origem**: [Fonte A] `watchlist_repository.dart`.

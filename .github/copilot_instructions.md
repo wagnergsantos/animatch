@@ -29,6 +29,6 @@ Resumo das regras (autoridade):
 
 Notas de implementação
 - Use estas regras ao implementar novas métricas, gráficos ou relatórios.
-- Mantenha a documentação detalhada em docs/plano_implementacao_estatisticas.md e remova duplicações.
+- Histórico de implementação inicial arquivado em `docs/archive/plano_implementacao_estatisticas.md`.
 
 (Arquivo de autoridade para agentes — alterações devem ser revisadas por um mantenedor.)

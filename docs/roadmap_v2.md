@@ -7,7 +7,7 @@
 **Changelog desta revisão:**
 - **Débitos técnicos e features concluídas:** A1 (LRU Cache), A2 (Erros tipados), A3 (predictionSource/badges), A4 (Constantes), A5 (useLocalStorage), A6 (Cleanup legados), A9 (SEO/OG/a11y), A10 (Code-splitting/LCP), B1 (Justificativas), B2 (Modo Decisão & Descoberta #9/#20), B4a (Filtro de inéditos `NOT_YET_RELEASED` nas recomendações e anos #22), B5 (Exportação Visual Wrapped #15), B6 (Supabase Auth & Settings), B7 (Recomendação Unificada Multi-Provider / Ensemble Recommender #14), B8 (Persistência Offline-First IndexedDB & Supabase Sync #16) e Média Bayesiana com Lower Bound `C=25` (#17, #18, #19).
 - **Novas Melhorias Técnicas mapeadas (Issues #23–#25):** Adicionadas à Frente A (`A11` Refatoração/Hooks/StorageKeys, `A12` Evolução do Algoritmo, `A13` Higiene de Lint/Kitsu/Testes).
-- **Roadmaps dedicados de Segurança e Privacidade:** O item `A14` (#26) foi movido e expandido para [roadmap_seguranca.md](./roadmap_seguranca.md) (`S1–S4`, Issues `#26`, `#31–#33`), acompanhado por [roadmap_legal_privacidade.md](./roadmap_legal_privacidade.md) (`L1–L4`, Issues `#27–#30`).
+- **Segurança e Privacidade (Concluídos):** `S1–S4` (#26, #31–#33) e `L1–L5` (#27–#30, #34) consolidados em [seguranca_privacidade.md](./seguranca_privacidade.md).
 - **Sugestões de Funcionalidades (Frente C — Candidatas ao Roadmap v3):** Seção dedicada separando evoluções de produto (`C1–C7`) das melhorias técnicas (`A11–A14`).
 - **A7 (Web Worker #3) e A8 (OpenTelemetry #2):** Avaliados e arquivados — `A7` tem ganho imperceptível (~2-4ms vs overhead de `postMessage`) e `A8` adiciona peso/infra desnecessários frente aos erros tipados (`A2`) e cache offline SWR (`B8`).
 - Seções `A2–A6` restauradas com suas especificações originais e `B4` dividido em `B4a` (filtro de inéditos) e `B4b` (notificações de estreia).
@@ -161,7 +161,7 @@ Monitorar latência de APIs externas (AniList/Kitsu/MAL), taxas de erro de rende
 
 **Esforço estimado:** Pequeno (2–3 horas).
 
-> **Nota sobre Segurança e Privacidade:** O item `A14` (#26) foi movido e expandido para [roadmap_seguranca.md](./roadmap_seguranca.md) (`S1–S4`, Issues `#26`, `#31–#33`), junto ao [roadmap_legal_privacidade.md](./roadmap_legal_privacidade.md) (`L1–L4`, Issues `#27–#30`).
+> **Nota sobre Segurança e Privacidade:** `S1–S4` (#26, #31–#33) e `L1–L5` (#27–#30, #34) foram concluídos e consolidados em [seguranca_privacidade.md](./seguranca_privacidade.md).
 
 ---
 
@@ -303,15 +303,18 @@ P = pequeno, M = médio, A = alto.
 
 ## 6. Próximos passos
 
-- **Backlog Técnico ativo neste Roadmap:**
-  - **#24 (A13)**: Higiene de código — zerar 12 warnings de lint, aplicar `CANONICAL_GENRES` no Kitsu e resolver teste pulado.
-  - **#23 (A12)**: Algoritmo — ponderação de gêneros, pesos configuráveis, padronização de boost e suporte a animes sem nota da comunidade.
-  - **#25 (A11)**: Refatoração de arquitetura — extrair `useRecommendationPipeline`, centralizar `STORAGE_KEYS` e unificar normalização.
-- **Roadmaps Dedicados de Segurança e Adequação Legal:**
-  - [roadmap_seguranca.md](./roadmap_seguranca.md): **#26 (`S1/A14`)**, **#31 (`S2`)**, **#32 (`S3`)** e **#33 (`S4`)**.
-  - [roadmap_legal_privacidade.md](./roadmap_legal_privacidade.md): **#27 (`L1`)**, **#28 (`L2`)**, **#29 (`L3`)**, **#30 (`L4`)** e **#34 (`L5`)**.
 - **Backlog de Funcionalidades (Produto):**
   - **#21 (B3)**: Comparação de perfil de gosto entre dois usuários (Nice-to-Have).
-  - **Frente C (`C1–C7`)**: Candidatas ao Roadmap v3 (priorizando `C1` PWA, `C2` Exportação XML e `C3` Watch Queue).
+  - **Frente C (`C1–C8`)**: Candidatas ao Roadmap v3 (priorizando `C1` PWA, `C2` Exportação XML e `C3` Watch Queue).
+- **Infraestrutura, Domínio & Landing (itens migrados):**
+  - **CF5 — Domínio Próprio (Cloudflare Pages)**: registrar domínio internacional no Cloudflare Registrar, vincular em Custom Domains (SSL/TLS), atualizar `link[rel="canonical"]` / `og:url` em `index.html`, Redirect URLs do Supabase Auth e CSP *(migrado de `archive/roadmap_migracao_cloudflare.md`)*.
+  - **Landing — Formulário abaixo do hero**: reavaliar posicionamento do formulário após coleta de analytics *(migrado de `archive/animatch-revisao-consolidada.md`; também rastreado em `roadmap_monetizacao_adsense.md` AD6)*.
+- **Roadmaps Ativos Complementares:**
+  - [roadmap_performance.md](./roadmap_performance.md) (medições G1/G2, A3 cache IDB e C1 Worker condicionais)
+  - [ROADMAP_SCORING_ENGINE.md](./ROADMAP_SCORING_ENGINE.md) (Sprint B: 3.6 FAQ/badges; Sprint E: 4.3 histórico de busca no IDB)
+  - [roadmap_monetizacao_adsense.md](./roadmap_monetizacao_adsense.md) (AD3–AD6: CMP, `ads.txt`, CSP, snippet)
+  - [spec-anime-map-ponte.md](./spec-anime-map-ponte.md) (identidade/franquias `anime-map.json`, TMDB, Simkl)
+- **Histórico Concluído:**
+  - [seguranca_privacidade.md](./seguranca_privacidade.md) (`S1–S4` e `L1–L5`).
 - O progresso e conclusão das tarefas são gerenciados diretamente via GitHub Issues (`gh issue list`, `gh issue close <id>`).
 - Este documento funciona como pré-especificação técnica dos epics e deve ser mantido atualizado conforme novas ideias surgirem.
