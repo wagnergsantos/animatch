@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
 import SettingsPage from './SettingsPage.jsx'
 import { STREAMING_SERVICES } from '../logic/streaming.js'
 import { clearProviderCache } from '../api/index.js'
@@ -102,33 +102,57 @@ describe('SettingsPage', () => {
   })
 
   describe('Linked Accounts', () => {
-    it('renders provider inputs and triggers onLinkedUsernamesChange', () => {
+    it('adds a linked account only when clicking Connect (never on keystroke)', () => {
       const onLinkedUsernamesChange = vi.fn()
       render(
         <SettingsPage
           {...defaultProps}
-          linkedUsernames={{ anilist: 'ani_hero', kitsu: 'kitsu_hero', mal: 'mal_hero' }}
+          linkedUsernames={{ anilist: 'ani_hero', kitsu: '', mal: '' }}
           onLinkedUsernamesChange={onLinkedUsernamesChange}
         />
       )
 
-      const anilistInput = screen.getByLabelText(/usuário anilist/i)
-      const kitsuInput = screen.getByLabelText(/usuário kitsu/i)
-      const malInput = screen.getByLabelText(/usuário myanimelist/i)
+      const usernameInput = screen.getByLabelText(/usuário/i)
+      const providerSelect = screen.getByLabelText(/provedor/i)
+      const connectBtn = screen.getByRole('button', { name: /^conectar$/i })
 
-      expect(anilistInput).toHaveValue('ani_hero')
-      expect(kitsuInput).toHaveValue('kitsu_hero')
-      expect(malInput).toHaveValue('mal_hero')
+      // AniList já está conectado → só Kitsu e MyAnimeList aparecem no select
+      expect(within(providerSelect).queryByRole('option', { name: 'AniList' })).not.toBeInTheDocument()
+      expect(within(providerSelect).getByRole('option', { name: 'Kitsu' })).toBeInTheDocument()
+      expect(within(providerSelect).getByRole('option', { name: 'MyAnimeList' })).toBeInTheDocument()
+      expect(connectBtn).toBeDisabled()
 
-      fireEvent.change(anilistInput, { target: { value: 'new_ani' } })
+      fireEvent.change(providerSelect, { target: { value: 'mal' } })
+      fireEvent.change(usernameInput, { target: { value: '  mal_hero  ' } })
+
+      // Digitar não conecta nem dispara onLinkedUsernamesChange
+      expect(onLinkedUsernamesChange).not.toHaveBeenCalled()
+      expect(connectBtn).not.toBeDisabled()
+
+      fireEvent.click(connectBtn)
       expect(onLinkedUsernamesChange).toHaveBeenCalledWith({
-        anilist: 'new_ani',
-        kitsu: 'kitsu_hero',
+        anilist: 'ani_hero',
+        kitsu: '',
         mal: 'mal_hero',
       })
+      expect(usernameInput).toHaveValue('')
     })
 
-    it('allows syncing and unlinking individual providers', () => {
+    it('hides the add-account form when all providers are already linked', () => {
+      render(
+        <SettingsPage
+          {...defaultProps}
+          linkedUsernames={{ anilist: 'ani_hero', kitsu: 'kitsu_hero', mal: 'mal_hero' }}
+        />
+      )
+
+      expect(screen.queryByRole('button', { name: /^conectar$/i })).not.toBeInTheDocument()
+      expect(screen.getByText('@ani_hero')).toBeInTheDocument()
+      expect(screen.getByText('@kitsu_hero')).toBeInTheDocument()
+      expect(screen.getByText('@mal_hero')).toBeInTheDocument()
+    })
+
+    it('allows syncing and unlinking individual connected providers', () => {
       const onRefreshProvider = vi.fn()
       const onLinkedUsernamesChange = vi.fn()
       render(
@@ -146,9 +170,8 @@ describe('SettingsPage', () => {
       fireEvent.click(aniSyncBtn)
       expect(onRefreshProvider).toHaveBeenCalledWith('anilist')
 
-      // Sync button for empty MAL should be disabled
-      const malSyncBtn = screen.getByTitle('Sincronizar MyAnimeList')
-      expect(malSyncBtn).toBeDisabled()
+      // Empty MAL is not in the connected list
+      expect(screen.queryByTitle('Sincronizar MyAnimeList')).not.toBeInTheDocument()
 
       // Unlink button for Kitsu
       const kitsuUnlinkBtn = screen.getByTitle('Desvincular conta do Kitsu')

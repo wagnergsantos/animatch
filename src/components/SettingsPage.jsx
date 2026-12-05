@@ -14,6 +14,12 @@ const LANG_OPTIONS = [
   { id: 'ja' },
 ]
 
+const LINKED_PROVIDERS = [
+  { id: 'anilist', label: 'AniList' },
+  { id: 'kitsu', label: 'Kitsu' },
+  { id: 'mal', label: 'MyAnimeList' },
+]
+
 function SyncIcon({ size = 14, style = {} }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ verticalAlign: 'middle', marginRight: '5px', ...style }}>
@@ -142,6 +148,25 @@ export default function SettingsPage({
   const [deleteConfirmText, setDeleteConfirmText] = useState('')
   const [isDeletingAccount, setIsDeletingAccount] = useState(false)
   const [syncTimestamps, setSyncTimestamps] = useState({})
+  const [newAccountUsername, setNewAccountUsername] = useState('')
+  const [newAccountProvider, setNewAccountProvider] = useState('')
+
+  const connectedProviders = LINKED_PROVIDERS.filter((p) => Boolean(linkedUsernames?.[p.id]?.trim()))
+  const availableProviders = LINKED_PROVIDERS.filter((p) => !linkedUsernames?.[p.id]?.trim())
+  const effectiveNewProvider = availableProviders.some((p) => p.id === newAccountProvider)
+    ? newAccountProvider
+    : (availableProviders[0]?.id || '')
+
+  const handleAddAccount = (e) => {
+    e.preventDefault()
+    const clean = newAccountUsername.trim()
+    if (!clean || !effectiveNewProvider) return
+    onLinkedUsernamesChange?.({
+      ...linkedUsernames,
+      [effectiveNewProvider]: clean,
+    })
+    setNewAccountUsername('')
+  }
 
   useEffect(() => {
     let isMounted = true
@@ -372,198 +397,116 @@ export default function SettingsPage({
           </p>
         </div>
 
-        {(() => {
-          const isSyncingAni = loadingProviders.includes('anilist')
-          const isSyncingKitsu = loadingProviders.includes('kitsu')
-          const isSyncingMal = loadingProviders.includes('mal')
-
-          return (
-            <div className={styles['settings-page__inputs-grid']}>
-              {/* AniList */}
-              <div className={styles['settings-page__field']}>
-                <label className={styles['settings-page__field-label']} htmlFor="page-linked-anilist">
-                  {t('settings.anilistUsername', { defaultValue: 'Usuário AniList' })}
-                </label>
-                <input
-                  id="page-linked-anilist"
-                  type="text"
-                  className={styles['settings-page__input']}
-                  placeholder="Ex: seu_usuario"
-                  value={linkedUsernames?.anilist || ''}
-                  onChange={(e) =>
-                    onLinkedUsernamesChange?.({
-                      ...linkedUsernames,
-                      anilist: e.target.value,
-                    })
-                  }
-                />
-                <div className={styles['settings-page__field-actions']}>
-                  {Boolean(linkedUsernames?.anilist?.trim()) && (
-                    <span
-                      className={`${styles['settings-page__field-status']} ${isSyncingAni ? styles['settings-page__field-status--syncing'] : ''}`}
-                    >
-                      {isSyncingAni
-                        ? '⏳ Sincronizando...'
-                        : `✓ Conectada${syncTimestamps.anilist ? ` • ${formatRelativeSyncTime(syncTimestamps.anilist, t)}` : ''}`}
-                    </span>
-                  )}
-                  <button
-                    type="button"
-                    className={styles['settings-page__btn-subtle']}
-                    disabled={!linkedUsernames?.anilist?.trim() || isSyncingAni}
-                    onClick={() => (onRefreshProvider ? onRefreshProvider('anilist') : onRefresh?.())}
-                    title={t('settings.sync_provider_title', { provider: 'AniList', defaultValue: 'Sincronizar AniList' })}
-                  >
-                    {isSyncingAni ? (
-                      <>
-                        <SpinnerIcon />
-                        {t('settings.syncing_short', { defaultValue: 'Sincronizando...' })}
-                      </>
-                    ) : (
-                      <>
-                        <SyncIcon />
-                        {t('settings.sync_short', { defaultValue: 'Sincronizar' })}
-                      </>
-                    )}
-                  </button>
-                  {Boolean(linkedUsernames?.anilist?.trim()) && (
-                    <button
-                      type="button"
-                      className={`${styles['settings-page__btn-subtle']} ${styles['settings-page__btn-subtle--danger']}`}
-                      disabled={isSyncingAni}
-                      onClick={() => handleUnlinkProvider('anilist')}
-                      title={t('settings.unlink_provider_title', { provider: 'AniList', defaultValue: 'Desvincular conta do AniList' })}
-                    >
-                      ✕ {t('settings.unlink_provider', { defaultValue: 'Desvincular' })}
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {/* Kitsu */}
-              <div className={styles['settings-page__field']}>
-                <label className={styles['settings-page__field-label']} htmlFor="page-linked-kitsu">
-                  {t('settings.kitsuUsername', { defaultValue: 'Usuário Kitsu' })}
-                </label>
-                <input
-                  id="page-linked-kitsu"
-                  type="text"
-                  className={styles['settings-page__input']}
-                  placeholder="Ex: seu_usuario"
-                  value={linkedUsernames?.kitsu || ''}
-                  onChange={(e) =>
-                    onLinkedUsernamesChange?.({
-                      ...linkedUsernames,
-                      kitsu: e.target.value,
-                    })
-                  }
-                />
-                <div className={styles['settings-page__field-actions']}>
-                  {Boolean(linkedUsernames?.kitsu?.trim()) && (
-                    <span
-                      className={`${styles['settings-page__field-status']} ${isSyncingKitsu ? styles['settings-page__field-status--syncing'] : ''}`}
-                    >
-                      {isSyncingKitsu
-                        ? '⏳ Sincronizando...'
-                        : `✓ Conectada${syncTimestamps.kitsu ? ` • ${formatRelativeSyncTime(syncTimestamps.kitsu, t)}` : ''}`}
-                    </span>
-                  )}
-                  <button
-                    type="button"
-                    className={styles['settings-page__btn-subtle']}
-                    disabled={!linkedUsernames?.kitsu?.trim() || isSyncingKitsu}
-                    onClick={() => (onRefreshProvider ? onRefreshProvider('kitsu') : onRefresh?.())}
-                    title={t('settings.sync_provider_title', { provider: 'Kitsu', defaultValue: 'Sincronizar Kitsu' })}
-                  >
-                    {isSyncingKitsu ? (
-                      <>
-                        <SpinnerIcon />
-                        {t('settings.syncing_short', { defaultValue: 'Sincronizando...' })}
-                      </>
-                    ) : (
-                      <>
-                        <SyncIcon />
-                        {t('settings.sync_short', { defaultValue: 'Sincronizar' })}
-                      </>
-                    )}
-                  </button>
-                  {Boolean(linkedUsernames?.kitsu?.trim()) && (
-                    <button
-                      type="button"
-                      className={`${styles['settings-page__btn-subtle']} ${styles['settings-page__btn-subtle--danger']}`}
-                      disabled={isSyncingKitsu}
-                      onClick={() => handleUnlinkProvider('kitsu')}
-                      title={t('settings.unlink_provider_title', { provider: 'Kitsu', defaultValue: 'Desvincular conta do Kitsu' })}
-                    >
-                      ✕ {t('settings.unlink_provider', { defaultValue: 'Desvincular' })}
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {/* MyAnimeList */}
-              <div className={styles['settings-page__field']}>
-                <label className={styles['settings-page__field-label']} htmlFor="page-linked-mal">
-                  {t('settings.malUsername', { defaultValue: 'Usuário MyAnimeList' })}
-                </label>
-                <input
-                  id="page-linked-mal"
-                  type="text"
-                  className={styles['settings-page__input']}
-                  placeholder="Ex: seu_usuario"
-                  value={linkedUsernames?.mal || ''}
-                  onChange={(e) =>
-                    onLinkedUsernamesChange?.({
-                      ...linkedUsernames,
-                      mal: e.target.value,
-                    })
-                  }
-                />
-                <div className={styles['settings-page__field-actions']}>
-                  {Boolean(linkedUsernames?.mal?.trim()) && (
-                    <span
-                      className={`${styles['settings-page__field-status']} ${isSyncingMal ? styles['settings-page__field-status--syncing'] : ''}`}
-                    >
-                      {isSyncingMal
-                        ? '⏳ Sincronizando...'
-                        : `✓ Conectada${syncTimestamps.mal ? ` • ${formatRelativeSyncTime(syncTimestamps.mal, t)}` : ''}`}
-                    </span>
-                  )}
-                  <button
-                    type="button"
-                    className={styles['settings-page__btn-subtle']}
-                    disabled={!linkedUsernames?.mal?.trim() || isSyncingMal}
-                    onClick={() => (onRefreshProvider ? onRefreshProvider('mal') : onRefresh?.())}
-                    title={t('settings.sync_provider_title', { provider: 'MyAnimeList', defaultValue: 'Sincronizar MyAnimeList' })}
-                  >
-                    {isSyncingMal ? (
-                      <>
-                        <SpinnerIcon />
-                        {t('settings.syncing_short', { defaultValue: 'Sincronizando...' })}
-                      </>
-                    ) : (
-                      <>
-                        <SyncIcon />
-                        {t('settings.sync_short', { defaultValue: 'Sincronizar' })}
-                      </>
-                    )}
-                  </button>
-                  {Boolean(linkedUsernames?.mal?.trim()) && (
-                    <button
-                      type="button"
-                      className={`${styles['settings-page__btn-subtle']} ${styles['settings-page__btn-subtle--danger']}`}
-                      disabled={isSyncingMal}
-                      onClick={() => handleUnlinkProvider('mal')}
-                      title={t('settings.unlink_provider_title', { provider: 'MyAnimeList', defaultValue: 'Desvincular conta do MyAnimeList' })}
-                    >
-                      ✕ {t('settings.unlink_provider', { defaultValue: 'Desvincular' })}
-                    </button>
-                  )}
-                </div>
-              </div>
+        {availableProviders.length > 0 && (
+          <form className={styles['settings-page__add-account-form']} onSubmit={handleAddAccount}>
+            <div className={styles['settings-page__add-account-field']}>
+              <label className={styles['settings-page__field-label']} htmlFor="settings-new-account-username">
+                {t('settings.accountUsernameLabel', { defaultValue: 'Usuário' })}
+              </label>
+              <input
+                id="settings-new-account-username"
+                type="text"
+                className={styles['settings-page__input']}
+                placeholder={t('settings.accountUsernamePlaceholder', { defaultValue: 'Ex: seu_usuario' })}
+                value={newAccountUsername}
+                onChange={(e) => setNewAccountUsername(e.target.value)}
+              />
             </div>
-          )
-        })()}
+
+            <div className={styles['settings-page__add-account-provider']}>
+              <label className={styles['settings-page__field-label']} htmlFor="settings-new-account-provider">
+                {t('settings.accountProviderLabel', { defaultValue: 'Provedor' })}
+              </label>
+              <select
+                id="settings-new-account-provider"
+                className={styles['settings-page__select']}
+                value={effectiveNewProvider}
+                onChange={(e) => setNewAccountProvider(e.target.value)}
+              >
+                {availableProviders.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className={styles['settings-page__add-account-submit']}>
+              <button
+                type="submit"
+                className={`${styles['settings-page__btn']} ${styles['settings-page__btn--primary']}`}
+                disabled={!newAccountUsername.trim() || !effectiveNewProvider}
+              >
+                {t('settings.connectAccount', { defaultValue: 'Conectar' })}
+              </button>
+            </div>
+          </form>
+        )}
+
+        {connectedProviders.length === 0 ? (
+          <p className={styles['settings-page__empty-accounts']}>
+            {t('settings.noLinkedAccounts', { defaultValue: 'Nenhuma conta vinculada ainda.' })}
+          </p>
+        ) : (
+          <ul className={styles['settings-page__account-list']}>
+            {connectedProviders.map((p) => {
+              const isSyncing = loadingProviders.includes(p.id)
+              const linkedName = linkedUsernames?.[p.id]?.trim() || ''
+              return (
+                <li key={p.id} className={styles['settings-page__account-row']}>
+                  <div className={styles['settings-page__account-info']}>
+                    <div className={styles['settings-page__account-identity']}>
+                      <span
+                        className={`${styles['settings-page__provider-badge']} ${styles[`settings-page__provider-badge--${p.id}`]}`}
+                      >
+                        {p.label}
+                      </span>
+                      <span className={styles['settings-page__account-username']}>@{linkedName}</span>
+                    </div>
+                    <span
+                      className={`${styles['settings-page__field-status']} ${isSyncing ? styles['settings-page__field-status--syncing'] : ''}`}
+                    >
+                      {isSyncing
+                        ? `⏳ ${t('settings.syncing_short', { defaultValue: 'Sincronizando...' })}`
+                        : `✓ ${t('settings.connected', { defaultValue: 'Conectada' })}${syncTimestamps[p.id] ? ` • ${formatRelativeSyncTime(syncTimestamps[p.id], t)}` : ''}`}
+                    </span>
+                  </div>
+
+                  <div className={styles['settings-page__account-actions']}>
+                    <button
+                      type="button"
+                      className={`${styles['settings-page__btn-subtle']} ${styles['settings-page__btn-subtle--inline']}`}
+                      disabled={isSyncing}
+                      onClick={() => (onRefreshProvider ? onRefreshProvider(p.id) : onRefresh?.())}
+                      title={t('settings.sync_provider_title', { provider: p.label, defaultValue: `Sincronizar ${p.label}` })}
+                    >
+                      {isSyncing ? (
+                        <>
+                          <SpinnerIcon />
+                          {t('settings.syncing_short', { defaultValue: 'Sincronizando...' })}
+                        </>
+                      ) : (
+                        <>
+                          <SyncIcon />
+                          {t('settings.sync_short', { defaultValue: 'Sincronizar' })}
+                        </>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      className={`${styles['settings-page__btn-subtle']} ${styles['settings-page__btn-subtle--inline']} ${styles['settings-page__btn-subtle--danger']}`}
+                      disabled={isSyncing}
+                      onClick={() => handleUnlinkProvider(p.id)}
+                      title={t('settings.unlink_provider_title', { provider: p.label, defaultValue: `Desvincular conta do ${p.label}` })}
+                    >
+                      ✕ {t('settings.unlink_provider', { defaultValue: 'Desvincular' })}
+                    </button>
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+        )}
       </section>
 
       {/* Seção 3: Streaming & Assinaturas */}
