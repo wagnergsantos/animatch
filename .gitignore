@@ -38,3 +38,6 @@ docs/animatch-revisao-consolidada.md
 *.njsproj
 *.sln
 *.sw?
+
+# Local code index
+.codegraph/
