@@ -4,7 +4,12 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "predev": "node scripts/ensure-supabase.mjs",
     "dev": "vite",
+    "dev:web": "vite",
+    "supabase:start": "node scripts/ensure-supabase.mjs start",
+    "supabase:stop": "node scripts/ensure-supabase.mjs stop",
+    "supabase:status": "node scripts/ensure-supabase.mjs status",
     "prebuild": "node scripts/build-legal-pages.mjs",
     "build": "vite build",
     "lint": "oxlint",
