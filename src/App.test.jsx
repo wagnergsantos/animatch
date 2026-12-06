@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
-import App from './App.jsx'
+import { Suspense } from 'react'
 
 // Mock the API module while preserving validation helpers
 vi.mock('./api/index.js', async (importOriginal) => {
@@ -11,7 +11,17 @@ vi.mock('./api/index.js', async (importOriginal) => {
   }
 })
 
+import App from './App.jsx'
 import { fetchUserEntries } from './api/index.js'
+
+// Helper to render App with Suspense boundary for lazy components
+function renderApp() {
+  return render(
+    <Suspense fallback={<div data-testid="loading-fallback">Carregando...</div>}>
+      <App />
+    </Suspense>
+  )
+}
 
 const allData = [
   { status: 'COMPLETED', score: 9, media: { id: 1, title: { romaji: 'A', english: 'A' }, genres: ['Adventure', 'Fantasy'], coverImage: { large: '' } } },
@@ -31,30 +41,36 @@ beforeEach(() => {
 })
 
 describe('App', () => {
-  it('shows login screen initially', () => {
-    render(<App />)
+  it('shows login screen initially', async () => {
+    renderApp()
 
-    expect(screen.getByLabelText('Username do AniList')).toBeInTheDocument()
+    expect(await screen.findByLabelText('Username do AniList')).toBeInTheDocument()
   })
 
   it('transitions to dashboard after successful login', async () => {
     fetchUserEntries.mockResolvedValueOnce(allData)
 
-    render(<App />)
+    renderApp()
+
+    // Wait for LoginScreen to load
+    await screen.findByLabelText('Username do AniList', { timeout: 10000 })
 
     fireEvent.change(screen.getByLabelText('Username do AniList'), {
       target: { value: 'testuser' },
     })
     fireEvent.click(screen.getByRole('button', { name: /gerar recomendações/i }))
 
+    // Wait for Dashboard to load (lazy component)
     await waitFor(() => {
       expect(screen.getByText('testuser')).toBeInTheDocument()
-    })
+    }, { timeout: 10000 })
 
     expect(window.location.search).toContain('user=testuser')
     expect(window.location.search).toContain('provider=anilist')
 
-    expect(screen.getByText('Rec1')).toBeInTheDocument()
+    await waitFor(() => {
+      expect(screen.getByText('Rec1')).toBeInTheDocument()
+    })
     expect(screen.getByText(/(Match: 6\.9\/10|Match 69%)/)).toBeInTheDocument()
     expect(screen.getByText(/(Comunidade: 7\.1\/10|★ 7\.1 geral)/)).toBeInTheDocument()
     expect(screen.getByTestId('low-confidence-banner')).toBeInTheDocument()
@@ -63,7 +79,10 @@ describe('App', () => {
   it('shows error on login screen when API fails', async () => {
     fetchUserEntries.mockRejectedValueOnce(new Error('Usuário não encontrado no AniList.'))
 
-    render(<App />)
+    renderApp()
+
+    // Wait for LoginScreen to load
+    await screen.findByLabelText('Username do AniList', { timeout: 10000 })
 
     fireEvent.change(screen.getByLabelText('Username do AniList'), {
       target: { value: 'baduser' },
@@ -78,7 +97,11 @@ describe('App', () => {
   it('returns to login screen when logout is clicked', async () => {
     fetchUserEntries.mockResolvedValueOnce(allData)
 
-    render(<App />)
+    renderApp()
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('Username do AniList')).toBeInTheDocument()
+    })
 
     fireEvent.change(screen.getByLabelText('Username do AniList'), {
       target: { value: 'testuser' },
@@ -92,7 +115,9 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: /configurações/i }))
     fireEvent.click(screen.getByRole('button', { name: /trocar de conta/i }))
 
-    expect(screen.getByLabelText('Username do AniList')).toBeInTheDocument()
+    await waitFor(() => {
+      expect(screen.getByLabelText('Username do AniList')).toBeInTheDocument()
+    })
     expect(window.location.search).not.toContain('user=')
     expect(window.location.search).not.toContain('provider=')
   })
@@ -100,7 +125,11 @@ describe('App', () => {
   it('shows error when planning list is empty', async () => {
     fetchUserEntries.mockResolvedValueOnce(allData.filter(e => e.status !== 'PLANNING'))
 
-    render(<App />)
+    renderApp()
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('Username do AniList')).toBeInTheDocument()
+    })
 
     fireEvent.change(screen.getByLabelText('Username do AniList'), {
       target: { value: 'testuser' },
@@ -114,7 +143,11 @@ describe('App', () => {
   it('calls fetchAllLists with forceRefresh: true when handleRefresh is triggered', async () => {
     fetchUserEntries.mockResolvedValue(allData)
 
-    render(<App />)
+    renderApp()
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('Username do AniList')).toBeInTheDocument()
+    })
 
     fireEvent.change(screen.getByLabelText('Username do AniList'), {
       target: { value: 'testuser' },
@@ -139,19 +172,21 @@ describe('App', () => {
     fetchUserEntries.mockResolvedValueOnce(allData)
     window.history.replaceState({}, '', '/?user=testuser&provider=kitsu')
     
-    render(<App />)
+    renderApp()
     
     await waitFor(() => {
       expect(fetchUserEntries).toHaveBeenCalledWith('testuser', 'kitsu', {})
     })
     
-    expect(screen.getByText('testuser')).toBeInTheDocument()
+    await waitFor(() => {
+      expect(screen.getByText('testuser')).toBeInTheDocument()
+    })
   })
 
   it('fills username input but does not auto-login when ?user=testuser is in URL without provider', async () => {
     window.history.replaceState({}, '', '/?user=testuser')
     
-    render(<App />)
+    renderApp()
     
     // fetchUserEntries should NOT be called
     expect(fetchUserEntries).not.toHaveBeenCalled()
@@ -162,14 +197,19 @@ describe('App', () => {
   })
 
   it('opens AuthModal when cloud sync button is clicked on login screen and closes it', async () => {
-    render(<App />)
+    renderApp()
+
+    await waitFor(() => {
+      const syncBtn = screen.getByRole('button', { name: /entrar \/ sincronizar|sincronização em nuvem|entrar/i })
+      expect(syncBtn).toBeInTheDocument()
+    })
 
     const syncBtn = screen.getByRole('button', { name: /entrar \/ sincronizar|sincronização em nuvem|entrar/i })
-    expect(syncBtn).toBeInTheDocument()
-
     fireEvent.click(syncBtn)
 
-    expect(screen.getByRole('dialog', { name: /conta animatch/i })).toBeInTheDocument()
+    await waitFor(() => {
+      expect(screen.getByRole('dialog', { name: /conta animatch/i })).toBeInTheDocument()
+    })
     expect(screen.getByLabelText(/email/i)).toBeInTheDocument()
 
     const closeBtn = screen.getByRole('button', { name: /fechar/i })
@@ -189,7 +229,7 @@ describe('App', () => {
       })
     )
 
-    render(<App />)
+    renderApp()
 
     const input = await screen.findByDisplayValue('cloud_anilist_user')
     expect(input).toBeInTheDocument()
@@ -198,7 +238,11 @@ describe('App', () => {
   it('opens AuthModal from SettingsMenu on dashboard and allows closing', async () => {
     fetchUserEntries.mockResolvedValueOnce(allData)
 
-    render(<App />)
+    renderApp()
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('Username do AniList')).toBeInTheDocument()
+    })
 
     fireEvent.change(screen.getByLabelText('Username do AniList'), {
       target: { value: 'testuser' },
@@ -211,10 +255,14 @@ describe('App', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /configurações/i }))
 
-    const loginInSettingsBtn = screen.getAllByRole('button', { name: /entrar/i })[0]
-    fireEvent.click(loginInSettingsBtn)
+    await waitFor(() => {
+      const loginInSettingsBtn = screen.getAllByRole('button', { name: /entrar/i })[0]
+      fireEvent.click(loginInSettingsBtn)
+    })
 
-    expect(screen.getByRole('dialog', { name: /conta animatch/i })).toBeInTheDocument()
+    await waitFor(() => {
+      expect(screen.getByRole('dialog', { name: /conta animatch/i })).toBeInTheDocument()
+    })
 
     const closeBtn = screen.getByRole('button', { name: /fechar/i })
     fireEvent.click(closeBtn)
@@ -224,20 +272,28 @@ describe('App', () => {
     })
   })
 
-  it('ignores invalid ?user= parameter from URL on initial load', () => {
+  it('ignores invalid ?user= parameter from URL on initial load', async () => {
     window.history.replaceState({}, '', '/?user=../bad<script>&provider=anilist')
 
-    render(<App />)
+    renderApp()
 
-    expect(fetchUserEntries).not.toHaveBeenCalled()
-    expect(screen.getByLabelText('Username do AniList')).toBeInTheDocument()
+    await waitFor(() => {
+      expect(fetchUserEntries).not.toHaveBeenCalled()
+    })
+    await waitFor(() => {
+      expect(screen.getByLabelText('Username do AniList')).toBeInTheDocument()
+    })
   })
 
   it('resets window scroll position when navigating to dashboard and back to login', async () => {
     const scrollToSpy = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
     fetchUserEntries.mockResolvedValueOnce(allData)
 
-    render(<App />)
+    renderApp()
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('Username do AniList')).toBeInTheDocument()
+    })
 
     fireEvent.change(screen.getByLabelText('Username do AniList'), {
       target: { value: 'scrolluser' },
@@ -263,7 +319,11 @@ describe('App', () => {
   it('returns to login screen when "Sair da conta" is clicked in settings', async () => {
     fetchUserEntries.mockResolvedValueOnce(allData)
 
-    render(<App />)
+    renderApp()
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('Username do AniList')).toBeInTheDocument()
+    })
 
     fireEvent.change(screen.getByLabelText('Username do AniList'), {
       target: { value: 'testuser' },

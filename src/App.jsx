@@ -1,15 +1,29 @@
-import { useEffect, useState, useContext, useRef } from 'react'
+import { useEffect, useState, useContext, useRef, Suspense, lazy } from 'react'
 import { useTranslation } from 'react-i18next'
 import { fetchUserEntries, isValidUsername } from './api/index.js'
-import LoginScreen from './components/LoginScreen.jsx'
-import Dashboard from './components/Dashboard.jsx'
-import AuthModal from './components/AuthModal.jsx'
-import LegalModal from './components/LegalModal.jsx'
 import useLocalStorage from './hooks/useLocalStorage.js'
 import { useAsyncAction } from './hooks/useAsyncAction.js'
 import { AuthContext, AuthProvider, useAuth } from './auth/AuthContext.jsx'
 import useUserSettings from './hooks/useUserSettings.js'
 import { STORAGE_KEYS } from './lib/storageKeys.js'
+import ErrorBoundary from './components/ErrorBoundary.jsx'
+
+// Lazy-loaded components (code-split)
+const LoginScreen = lazy(() => import('./components/LoginScreen.jsx'))
+const Dashboard = lazy(() => import('./components/Dashboard.jsx'))
+const AuthModal = lazy(() => import('./components/AuthModal.jsx'))
+const LegalModal = lazy(() => import('./components/LegalModal.jsx'))
+
+// Fallback loading component for Suspense
+function LoadingFallback() {
+  return (
+    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', flexDirection: 'column', gap: '1rem', color: '#fff' }}>
+      <div style={{ width: '40px', height: '40px', border: '4px solid rgba(255,255,255,0.2)', borderTopColor: '#6366f1', borderRadius: '50%', animation: 'spin 1s linear infinite' }} />
+      <p>Carregando...</p>
+      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+    </div>
+  )
+}
 
 export function AppContent() {
   const { user, signOut, deleteAccount } = useAuth()
@@ -264,74 +278,82 @@ export function AppContent() {
   }
 
   return (
-    <>
-      <AuthModal
-        isOpen={isAuthModalOpen}
-        onClose={() => setIsAuthModalOpen(false)}
-        onOpenLegalModal={handleOpenLegalModal}
-        onSuccess={handleAuthSuccess}
-      />
+    <ErrorBoundary>
+      <>
+        {isAuthModalOpen && (
+          <Suspense fallback={null}>
+            <AuthModal
+              isOpen={isAuthModalOpen}
+              onClose={() => setIsAuthModalOpen(false)}
+              onOpenLegalModal={handleOpenLegalModal}
+              onSuccess={handleAuthSuccess}
+            />
+          </Suspense>
+        )}
 
-      <LegalModal
-        isOpen={isLegalModalOpen}
-        onClose={() => setIsLegalModalOpen(false)}
-        initialTab={legalModalTab}
-      />
+        {isLegalModalOpen && (
+          <Suspense fallback={null}>
+            <LegalModal
+              isOpen={isLegalModalOpen}
+              onClose={() => setIsLegalModalOpen(false)}
+              initialTab={legalModalTab}
+            />
+          </Suspense>
+        )}
 
-      {screen === 'loading' && (
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', flexDirection: 'column', gap: '1rem', color: '#fff' }}>
-          <div style={{ width: '40px', height: '40px', border: '4px solid rgba(255,255,255,0.2)', borderTopColor: '#6366f1', borderRadius: '50%', animation: 'spin 1s linear infinite' }} />
-          <p>Carregando dados...</p>
-          <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-        </div>
-      )}
+        {screen === 'loading' && <LoadingFallback />}
 
-      {screen === 'login' && (
-        <LoginScreen
-          onSubmit={(user, prov) => handleLogin(user, prov)}
-          isLoading={isLoading}
-          error={error}
-          recentUsers={normalizedRecentUsers}
-          onClearRecentUsers={() => setRecentUsers([])}
-          initialUsername={username || settings?.linked_usernames?.[provider] || ''}
-          user={user}
-          syncStatus={syncStatus}
-          onOpenAuthModal={() => setIsAuthModalOpen(true)}
-          onOpenLegalModal={handleOpenLegalModal}
-          onSignOut={handleSignOut}
-          linkedUsernames={settings?.linked_usernames}
-          onLanguageChange={(newLang) => updateSetting('language', newLang)}
-        />
-      )}
+        {screen === 'login' && (
+          <Suspense fallback={<LoadingFallback />}>
+            <LoginScreen
+              onSubmit={(user, prov) => handleLogin(user, prov)}
+              isLoading={isLoading}
+              error={error}
+              recentUsers={normalizedRecentUsers}
+              onClearRecentUsers={() => setRecentUsers([])}
+              initialUsername={username || settings?.linked_usernames?.[provider] || ''}
+              user={user}
+              syncStatus={syncStatus}
+              onOpenAuthModal={() => setIsAuthModalOpen(true)}
+              onOpenLegalModal={handleOpenLegalModal}
+              onSignOut={handleSignOut}
+              linkedUsernames={settings?.linked_usernames}
+              onLanguageChange={(newLang) => updateSetting('language', newLang)}
+            />
+          </Suspense>
+        )}
 
-      {screen === 'dashboard' && (
-        <Dashboard
-          allEntries={allEntries}
-          username={username}
-          provider={provider}
-          titlePref={settings.title_pref}
-          onTitlePrefChange={(newPref) => updateSetting('title_pref', newPref)}
-          subscriptions={settings.subscriptions}
-          onSubscriptionsChange={(newSubs) => updateSetting('subscriptions', newSubs)}
-          streamingBoost={settings.streaming_boost}
-          onStreamingBoostChange={(newBoost) => updateSetting('streaming_boost', newBoost)}
-          viewMode={settings.view_mode}
-          onViewModeChange={(newMode) => updateSetting('view_mode', newMode)}
-          user={user}
-          syncStatus={syncStatus}
-          onOpenAuthModal={() => setIsAuthModalOpen(true)}
-          onOpenLegalModal={handleOpenLegalModal}
-          onSignOut={handleSignOut}
-          onDeleteAccount={deleteAccount}
-          linkedUsernames={settings.linked_usernames}
-          onLinkedUsernamesChange={(newUsernames) => updateSetting('linked_usernames', newUsernames)}
-          onLogout={handleLogout}
-          onClearLocalData={handleClearLocalData}
-          onRefresh={handleRefresh}
-          isLoading={isLoading}
-        />
-      )}
-    </>
+        {screen === 'dashboard' && (
+          <Suspense fallback={<LoadingFallback />}>
+            <Dashboard
+              allEntries={allEntries}
+              username={username}
+              provider={provider}
+              titlePref={settings.title_pref}
+              onTitlePrefChange={(newPref) => updateSetting('title_pref', newPref)}
+              subscriptions={settings.subscriptions}
+              onSubscriptionsChange={(newSubs) => updateSetting('subscriptions', newSubs)}
+              streamingBoost={settings.streaming_boost}
+              onStreamingBoostChange={(newBoost) => updateSetting('streaming_boost', newBoost)}
+              viewMode={settings.view_mode}
+              onViewModeChange={(newMode) => updateSetting('view_mode', newMode)}
+              user={user}
+              syncStatus={syncStatus}
+              onOpenAuthModal={() => setIsAuthModalOpen(true)}
+              onOpenLegalModal={handleOpenLegalModal}
+              onSignOut={handleSignOut}
+              onDeleteAccount={deleteAccount}
+              linkedUsernames={settings.linked_usernames}
+              onLinkedUsernamesChange={(newUsernames) => updateSetting('linked_usernames', newUsernames)}
+              onLogout={handleLogout}
+              onClearLocalData={handleClearLocalData}
+              onRefresh={handleRefresh}
+              isLoading={isLoading}
+            />
+          </Suspense>
+        )}
+      </>
+    </ErrorBoundary>
   )
 }
 

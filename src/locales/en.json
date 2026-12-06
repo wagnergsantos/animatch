@@ -609,5 +609,11 @@
     "moodEpic": "Epic & Adventure",
     "matchingFeedback": "{{count}} option(s) found on your list for this vibe",
     "clear": "Clear assistant"
+  },
+  "errorBoundary": {
+    "title": "Something went wrong",
+    "message": "An unexpected error occurred. Please try reloading the page.",
+    "details": "Technical details",
+    "reload": "Reload page"
   }
 }

@@ -609,5 +609,11 @@
     "moodEpic": "Épico & Aventura",
     "matchingFeedback": "{{count}} opção(ões) encontrada(s) na sua lista para esta vibe",
     "clear": "Limpar assistente"
+  },
+  "errorBoundary": {
+    "title": "Algo deu errado",
+    "message": "Ocorreu um erro inesperado. Tente recarregar a página.",
+    "details": "Detalhes técnicos",
+    "reload": "Recarregar página"
   }
 }
