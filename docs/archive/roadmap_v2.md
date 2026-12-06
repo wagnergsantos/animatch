@@ -1,3 +1,5 @@
+> 🗄️ **Arquivado em 06/12/2026.** Documento histórico. O backlog pendente e a ordem de execução atual estão em [roadmap_ordem_execucao.md](../roadmap_ordem_execucao.md).
+
 # Pré-Spec — AniMatch: Correções e Melhorias
 
 **Repositório:** wagnergsantos/animatch
@@ -260,7 +262,7 @@ Novas funcionalidades sugeridas para evolução de produto, separadas das melhor
 
 | ID | Funcionalidade | Descrição de Produto & Reaproveitamento | Prioridade / Esforço |
 |----|----------------|-----------------------------------------|----------------------|
-| **C1** | **PWA (App Instalável)** | Transformar a SPA em Progressive Web App instalável (`manifest.webmanifest`, ícones e Service Worker), aproveitando o cache offline-first (`B8`) já existente. | 🔥 Alta / Esforço P |
+| **C1** | **PWA (App Instalável)** ✅ *Concluído* | Transformar a SPA em Progressive Web App instalável (`manifest.webmanifest`, ícones e Service Worker), aproveitando o cache offline-first (`B8`) já existente. | 🔥 Alta / Esforço P |
 | **C2** | **Exportação XML (Formato MAL)** | Download da lista `Planning` (ou recomendações filtradas) no formato XML padrão do MyAnimeList, complementando a exportação CSV atual. | 🔥 Alta / Esforço P |
 | **C3** | **Watch Queue (Fila de Exibição)** | Fila manual curta ("Assistir em seguida") com ordenação arrastável (drag-and-drop), sincronizada no `user_settings` do Supabase. | 🔥 Alta / Esforço M |
 | **C4** | **Feedback Loop (👍/👎)** | Botões rápidos nos cards para calibrar pesos de gêneros por usuário ou descartar recomendações indesejadas. | 🟡 Média / Esforço M |
@@ -271,50 +273,6 @@ Novas funcionalidades sugeridas para evolução de produto, separadas das melhor
 
 ---
 
-## 5. Status Consolidado e Ordem de Execução
+## 5. Status, Ordem de Execução e Próximos Passos
 
-| # | Item | Frente | Prioridade | Status | Motivo |
-|---|------|--------|------------|--------|--------|
-| 1 | A3 + B1 (#4) | Correção + Melhoria | 🔥 Alta | ✅ Concluído | Badges + justificativas e animes âncora no card e modal. |
-| 2 | A2 — erros tipados (#5) | Correção | 🔥 Alta | ✅ Concluído | Erros tipados e retry protegidos contra quebra de copy. |
-| 3 | A9 — Web Quality & SEO (#11) | Correção / UX | 🔥 Alta | ✅ Concluído | Metadados sociais OpenGraph/Twitter, preconnect e a11y em tabs. |
-| 4 | A10 — Core Web Vitals & Bundle (#12) | Correção / Perf | 🔥 Alta | ✅ Concluído | Code-splitting Rollup (`manualChunks`) e LCP com `priority`. |
-| 5 | A5 — hook `useLocalStorage` (#6) | Correção | 🟡 Média | ✅ Concluído | Hook centralizado e limpo em `App.jsx`. |
-| 6 | A1 + A4 (#7) | Correção | 🟡 Média | ✅ Concluído | LRU cache com índice + desacoplamento de constantes e options. |
-| 7 | A6 — cleanup legados (#8) | Correção | 🟡 Média | ✅ Concluído | Remoção de artefatos legados na raiz do repositório. |
-| 8 | B2 — Modo Decisão (#9, #20) | Produto (v2) | 🚀 Features | ✅ Concluído (UI comentada) | Lógica pronta; botão comentado no Dashboard; mapeada reativação configurável. |
-| 9 | B6 — Sync Supabase (#1, #10) | Produto (v2) | 🚀 Features | ✅ Concluído | Login Supabase Auth, settings sync, multi-provider accounts e SettingsPage. |
-| 10 | B7 — Recomendação Multi-Provider (#14) | Produto (v2) | 🚀 Features | ✅ Concluído | Fusão de perfis e deduplicação com multi-presence boost. |
-| 11 | B8 — Offline-First & Supabase Sync (#16) | Produto / Infra | 🚀 Features | ✅ Concluído | IndexedDB (TTL 6h + SWR offline) + persistência multi-dispositivo no Supabase. |
-| 12 | B5 — Exportação Visual ("Wrapped") (#15) | Produto (v2) | 🚀 Features | ✅ Concluído | Exportação visual 1200x630 de perfil de gosto e top animes em PNG/Clipboard. |
-| 13 | B4a — filtrar `NOT_YET_RELEASED` (#22) | Produto (v2) | 🚀 Features | ✅ Concluído | Ocultar animes não lançados das sugestões e filtros de ano (ex: 2027). |
-| 14 | A13 — Higiene, Lint & Bug Kitsu (#24) | Melhoria Técnica | 🔥 Alta | ✅ Concluído | Corrige poluição de gêneros no Kitsu, zera 12 warnings e resolve teste pulado. |
-| 15 | A12 — Evolução do Algoritmo (#23) | Melhoria Técnica | 🟡 Média | ✅ Concluído | Ponderação de gêneros, pesos configuráveis, boost unificado e animes sem nota. |
-| 16 | A11 — Refatoração Dashboard & Keys (#25) | Arquitetura | 🟡 Média | ✅ Concluído | Extrai `useRecommendationPipeline`, centraliza `STORAGE_KEYS` e normalização. |
-| 17 | B3 — comparação entre usuários (#21) | Produto (v2/v3) | 💤 Nice-to-Have | 🛑 Backlog | Reusa `buildTasteProfile()`; aguardando validação de demanda. |
-| 18 | C1–C8 — Novas Features (Roadmap v3) | Produto (v3) | 🚀 Backlog v3 | 💡 Proposto | PWA (`C1`), Export XML (`C2`), Watch Queue (`C3`), Feedback (`C4`), Diff (`C5`), Social Login Discord/Twitch (`C8`). |
-| 19 | A7 — Web Worker Performance (#3) | Correção/Infra | ⏸️ Baixa | 🛑 Arquivado | Ganho nulo (~2ms de CPU vs ~2ms de overhead de serialização). |
-| 20 | A8 — OpenTelemetry (#2) | Infra | ⏸️ Baixa | 🛑 Arquivado | Overengineering para SPA client-side; coberto por A2 e B8. |
-| 21 | B4b — Web Push completo (v2) | Backlog | ⏸️ Baixa | 🛑 Arquivado | Exige infra persistente (cron, VAPID, tabela de subscriptions); preferir `C5`. |
-
-P = pequeno, M = médio, A = alto.
-
----
-
-## 6. Próximos passos
-
-- **Backlog de Funcionalidades (Produto):**
-  - **#21 (B3)**: Comparação de perfil de gosto entre dois usuários (Nice-to-Have).
-  - **Frente C (`C1–C8`)**: Candidatas ao Roadmap v3 (priorizando `C1` PWA, `C2` Exportação XML e `C3` Watch Queue).
-- **Infraestrutura, Domínio & Landing (itens migrados):**
-  - **CF5 — Domínio Próprio (Cloudflare Pages)**: registrar domínio internacional no Cloudflare Registrar, vincular em Custom Domains (SSL/TLS), atualizar `link[rel="canonical"]` / `og:url` em `index.html`, Redirect URLs do Supabase Auth e CSP *(migrado de `archive/roadmap_migracao_cloudflare.md`)*.
-  - **Landing — Formulário abaixo do hero**: reavaliar posicionamento do formulário após coleta de analytics *(migrado de `archive/animatch-revisao-consolidada.md`; também rastreado em `roadmap_monetizacao_adsense.md` AD6)*.
-- **Roadmaps Ativos Complementares:**
-  - [roadmap_performance.md](./roadmap_performance.md) (medições G1/G2, A3 cache IDB e C1 Worker condicionais)
-  - [ROADMAP_SCORING_ENGINE.md](./ROADMAP_SCORING_ENGINE.md) (Sprint B: 3.6 FAQ/badges; Sprint E: 4.3 histórico de busca no IDB)
-  - [roadmap_monetizacao_adsense.md](./roadmap_monetizacao_adsense.md) (AD3–AD6: CMP, `ads.txt`, CSP, snippet)
-  - [spec-anime-map-ponte.md](./spec-anime-map-ponte.md) (identidade/franquias `anime-map.json`, TMDB, Simkl)
-- **Histórico Concluído:**
-  - [seguranca_privacidade.md](./seguranca_privacidade.md) (`S1–S4` e `L1–L5`).
-- O progresso e conclusão das tarefas são gerenciados diretamente via GitHub Issues (`gh issue list`, `gh issue close <id>`).
-- Este documento funciona como pré-especificação técnica dos epics e deve ser mantido atualizado conforme novas ideias surgirem.
+> Seções movidas. A ordem de execução e o backlog pendente deste documento (B2, B3, C2–C8, CF5) estão consolidados em [roadmap_ordem_execucao.md](../roadmap_ordem_execucao.md). O histórico de segurança e privacidade está em [seguranca_privacidade.md](./seguranca_privacidade.md).

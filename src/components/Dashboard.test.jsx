@@ -442,7 +442,7 @@ describe('Dashboard', () => {
     expect(screen.queryByText('Old Anime')).not.toBeInTheDocument()
   })
 
-  // Teste pulado: botão FloatingRandomizerButton temporariamente comentado na UI (ver docs/roadmap_v2.md B2).
+  // Teste pulado: botão FloatingRandomizerButton temporariamente comentado na UI (decisão pendente na Onda 0 de docs/roadmap_ordem_execucao.md).
   it.skip('renders FloatingRandomizerButton and opens and closes DecisionModal', async () => {
     render(<Dashboard allEntries={mockEntries} username="testuser" onLogout={vi.fn()} />)
 

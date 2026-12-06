@@ -112,7 +112,7 @@ Este documento consolida todas as melhorias técnicas, matemáticas e de interfa
 
 ### 2.2 Runner-ups / Top 3 Alternativas no Modal de Decisão
 - **Origem**: [Fonte A] `anime_repository.dart` (`alts = ranked.skip(1).take(3)`).
-- **Status**: ❌ **Descartado / Código Morto** (Deliberação Técnica).
+- **Status**: ❌ **Descartado / Código Morto** (Deliberação Técnica). Remoção de `DecisionModal`/`decision.js`/`FloatingRandomizerButton` aguarda decisão na Onda 0 de [roadmap_ordem_execucao.md](./roadmap_ordem_execucao.md) (conflitava com a proposta de reativação via toggle do antigo B2).
 - **Racional**: O botão de acionamento ("Escolha pra mim" / `FloatingRandomizerButton`) foi desativado no `Dashboard.jsx`. O modal e a lógica de decisão tornaram-se código inerte a ser removido.
 - **Arquivos**: `src/components/DecisionModal.jsx`, `src/logic/decision.js`.
 
@@ -157,8 +157,8 @@ Este documento consolida todas as melhorias técnicas, matemáticas e de interfa
 - **Arquivos**: `src/components/AnimeDetailModal.jsx`.
 
 ### 3.6 Sincronização de Decimais & Badges da Landing Page
-- **Status**: ⏳ **Pendente (Sprint B)**.
-- **Ação Técnica**:
+- **Status**: ✅ **Concluído** (verificado em 06/12/2026: `ACCLAIMED` usa `calculateDampedCommunityScore` em `recommender.js`; FAQ da landing reescrito sem notas com 2 casas).
+- **Ação Técnica (registro)**:
   - Alinhar FAQ da Landing com 1 casa decimal (`toFixed(1)`: `8.5/10`, `7.2/10`, `0.7/10`).
   - Badge *Aclamado*: calcular com nota **amortecida** (evita selo em nichos de 15 votos).
   - Badge *Joia*: manter com nota **crua** (preserva mérito de comunidades de nicho).
@@ -177,7 +177,7 @@ Este documento consolida todas as melhorias técnicas, matemáticas e de interfa
 
 ### 4.3 Histórico de Busca Recente Persistido
 - **Origem**: [Fonte A] `watchlist_repository.dart`.
-- **Status**: ⏳ **Pendente (Sprint E)**.
+- **Status**: ⏳ **Pendente** (Onda 1 em [roadmap_ordem_execucao.md](./roadmap_ordem_execucao.md)).
 - **Ação Técnica**: Persistir os últimos 10 termos únicos de busca no `idbCache.js`.
 
 ---
@@ -201,54 +201,14 @@ Este documento consolida todas as melhorias técnicas, matemáticas e de interfa
 
 ---
 
-## Plano de Execução Atualizado
+## Plano de Execução
 
-```mermaid
-flowchart TD
-    subgraph CONCLUIDO["Concluído & Mergeado"]
-        C1["Single-Flight Cache (apiCache.js)"]
-        C2["Amortecimento Bayesiano (m=1.000, C=7.0)"]
-        C3["Proxy de Status & Laplace Lift (recommender.js)"]
-        C4["Fallback Imagens 3 Camadas (useImageFallback.js)"]
-        C5["Franquias: Remakes vs Sequências (pickFranchiseRoot)"]
-        C6["A11y & Paginação por Grupos (RecommendationGrid)"]
-        C7["Snapshot & Comparação de Regressão (scripts/)"]
-        D2["Obras Similares no Grid (Jaccard Local)"]
-        D4["Diversidade via Reordenação (MMR)"]
-    end
+> Pendências deste documento (2.2 remoção de código morto, 2.3 fator dominante semântico, 4.2/A3 cache de recomendações e 4.3 histórico de busca) foram consolidadas, com ordem e dependências, em [roadmap_ordem_execucao.md](./roadmap_ordem_execucao.md).
 
-    subgraph SPRINT_B["Sprint B: Consistência & Landing"]
-        B1["1 Casa Decimal no FAQ da Landing"]
-        B2["Badge Aclamado com Nota Amortecida"]
-        B3["Badge Joia com Nota Crua"]
-    end
-
-    subgraph DESCARTADO_C["Sprint C: Descartada (Deliberação Técnica)"]
-        C_UI1["Top 3 Alternativas (Código Morto)"]
-        C_UI2["Cores Semânticas (Pseudoprecisão / Escala Comprimida)"]
-        C_UI3["Selo #Rank (Redundante com Grid e Franquias)"]
-        C_UI4["Filtro Nota Mínima (Absoluto Inútil em Feed Relativo)"]
-    end
-
-    CONCLUIDO --> SPRINT_B
-```
-
-### Detalhamento dos Próximos Sprints
-
-#### **Sprint B: Consistência & Badges (Imediato)**
-1. **Landing Page**: Sincronizar FAQ para 1 casa decimal (`toFixed(1)`: `8.5/10`, `7.2/10`, `0.7/10`).
-2. **Badges de Discrepância**:
-   - `ACCLAIMED`: disparar comparando `communityScore` amortecido com o gosto (`communityScore >= 8.5 && communityScore - baseTasteScore >= 1.0`).
-   - `HIDDEN_GEM`: calcular sobre a nota crua para manter justiça a nichos.
-
-#### **Sprint C: Descartada Formalmente**
-- Itens de UI dependentes de faixas fixas, selos redundantes e código morto foram invalidados pela compressão do Match e ordenação natural.
-
-#### **Sprint D: Similaridade & Diversidade (Em Execução)**
-1. **Obras Similares no Grid**: botão de ação rápida nos cards reordenando o feed local por Jaccard com chip dismissible no topo (zero requisições de rede, sem Jikan).
-2. **Fator de Diversidade (MMR)**: reordenação pura anti-monotonia sem alterar o Match exibido.
-*(Genre Mixer suspenso por risco de retorno vazio; Elenco/Seiyuus descartado por poluição de UI).*
-
-#### **Sprint E: Performance & Persistência**
-1. **Histórico de Busca Recente**: persistido no IndexedDB via `idbCache.js`.
-2. **Cache SWR de Recomendações**: hidratação instantânea do ranking em revisitas.
+| Sprint | Conteúdo | Status |
+| :--- | :--- | :--- |
+| **A** | Single-flight, amortecimento Bayesiano, proxy de status/Laplace, fallback de imagens, franquias, a11y/paginação, regressão | ✅ Concluída |
+| **B** | Consistência & badges (FAQ 1 casa decimal, `ACCLAIMED` amortecido) | ✅ Concluída |
+| **C** | Top 3 alternativas, cores semânticas, selo #Rank, filtro de nota mínima | ❌ Descartada |
+| **D** | Obras similares (Jaccard) e diversidade (MMR) | ✅ Concluída (Genre Mixer suspenso; elenco descartado) |
+| **E** | Histórico de busca (4.3) e cache SWR de recomendações (4.2 / A3, condicional ao Gate G1) | ⏳ Pendente |

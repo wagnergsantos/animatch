@@ -1,5 +1,7 @@
 # AniMatch — Especificação Técnica & Plano de Execução (Repaginada v3)
 
+> 🗄️ **Arquivado em 06/12/2026 — ✅ Implementada** (commit `43dfa92` e seguintes). Pendências remanescentes: #38 (legenda de selos/undo). Ver [roadmap_ordem_execucao.md](../../roadmap_ordem_execucao.md).
+
 > Base: mockups v0 (produção atual), v1, v2 e v3 (refinamento interativo).
 > Este documento serve como especificação definitiva e plano de execução para implementação na worktree.
 

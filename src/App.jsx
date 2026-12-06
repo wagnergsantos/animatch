@@ -109,8 +109,7 @@ export function AppContent() {
     })
   }
 
-  // isLoading/error ficam encapsulados no hook — ver convenção em
-  // docs/roadmap_v2.md e arquitetura_inicial/docs/ARQUITETURA-UNIFICADA.md.
+  // isLoading/error ficam encapsulados no hook useAsyncAction (src/hooks/useAsyncAction.js).
   const {
     execute: handleLogin,
     isLoading,

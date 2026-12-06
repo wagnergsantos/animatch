@@ -10,7 +10,7 @@
 
 ## 1. Premissas Legais e de Produto
 
-1. **Natureza Gratuita (pré-AdSense):** Regras de e-commerce (Decreto 7.962/13, CDC Art. 49) não se aplicam. Para futura monetização com anúncios e CMP, ver [roadmap_monetizacao_adsense.md](./roadmap_monetizacao_adsense.md).
+1. **Natureza Gratuita (pré-AdSense):** Regras de e-commerce (Decreto 7.962/13, CDC Art. 49) não se aplicam. Para futura monetização com anúncios e CMP, ver [roadmap_monetizacao_adsense.md](../roadmap_monetizacao_adsense.md).
 2. **Sem Cookies de Rastreamento (estado atual):** Apenas `localStorage` e `IndexedDB` estritamente necessários para sessão e modo offline.
 3. **Metadados e Capas:** Carregamento informativo direto das CDNs oficiais (AniList, Kitsu, MAL) com atribuição explícita e canal DMCA/LGPD.
 

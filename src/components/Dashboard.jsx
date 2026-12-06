@@ -722,7 +722,7 @@ export default function Dashboard({
 
       <InstitutionalFooter onOpenLegalModal={onOpenLegalModal} />
 
-      {/* Botão "Escolha pra mim" temporariamente comentado. Possibilidade de habilitar via configuração mapeada no docs/roadmap_v2.md (B2). */}
+      {/* Botão "Escolha pra mim" temporariamente comentado. Reativar via toggle ou remover: decisão pendente na Onda 0 de docs/roadmap_ordem_execucao.md. */}
       {/* {activeTab === 'recommendations' && recommendations.length > 0 && (
         <FloatingRandomizerButton
           onClick={() => setIsDecisionModalOpen(true)}

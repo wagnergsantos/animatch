@@ -135,6 +135,6 @@ Somente se A0 comprovar `phase1` > 200ms ou long tasks > 50ms em mobile throttle
 ---
 
 ## 5. Referências
-- Roadmap mestre: [roadmap_v2.md](./roadmap_v2.md)
+- Ordem de execução consolidada: [roadmap_ordem_execucao.md](./roadmap_ordem_execucao.md)
 - Motor de recomendação (item 4.2): [ROADMAP_SCORING_ENGINE.md](./ROADMAP_SCORING_ENGINE.md)
 - Spec arquivada A1/A2: [archive/PHASE_A1_A2_SPEC.md](./archive/PHASE_A1_A2_SPEC.md)
