@@ -41,3 +41,7 @@ docs/animatch-revisao-consolidada.md
 
 # Local code index
 .codegraph/
+
+# Playwright E2E
+playwright-report/
+test-results/
