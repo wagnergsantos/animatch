@@ -26,7 +26,7 @@
 
 .taste-badge--filled {
   background-color: var(--color-primary);
-  color: var(--color-ink);
+  color: var(--color-primary-ink);
 }
 
 .taste-badge--outline {

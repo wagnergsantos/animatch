@@ -37,11 +37,12 @@
 
 .icon-btn--active {
   background: var(--color-primary);
-  color: var(--color-ink, #0b0b0b);
+  color: var(--color-primary-ink);
 }
 
 .icon-btn--active:hover {
-  color: var(--color-ink, #0b0b0b);
+  background: var(--color-primary-hover);
+  color: var(--color-primary-ink);
 }
 
 .toggle-label {

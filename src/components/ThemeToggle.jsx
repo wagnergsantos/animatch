@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { STORAGE_KEYS } from '../lib/storageKeys.js'
+import { applyThemeToDocument } from '../lib/theme.js'
 import styles from './ThemeToggle.module.css'
 
 export default function ThemeToggle() {
@@ -15,7 +16,7 @@ export default function ThemeToggle() {
   })
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme)
+    applyThemeToDocument(theme)
     if (typeof window !== 'undefined' && window.localStorage) {
       localStorage.setItem(STORAGE_KEYS.THEME, theme)
     }

@@ -260,6 +260,7 @@
 
 .filter-toggle input:checked + .filter-toggle__track::after {
   transform: translateX(14px);
+  background: var(--color-primary-ink);
 }
 
 .filter-toggle input:focus-visible + .filter-toggle__track {
@@ -354,7 +355,7 @@
     border: none;
     border-radius: var(--radius-md);
     background: var(--color-primary);
-    color: var(--color-ink, #0b0b0b);
+    color: var(--color-primary-ink);
     font-weight: 600;
     font-size: var(--text-sm);
     cursor: pointer;

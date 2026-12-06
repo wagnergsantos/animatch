@@ -120,7 +120,7 @@
 
 .genre-origin-card__score {
   font-size: var(--text-xs);
-  color: var(--accent);
+  color: var(--color-accent-text);
   font-weight: 600;
 }
 
@@ -133,7 +133,7 @@
 
 .genre-origin-modal__filter-btn {
   background: var(--color-primary);
-  color: var(--color-ink);
+  color: var(--color-primary-ink);
   border: none;
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-md);

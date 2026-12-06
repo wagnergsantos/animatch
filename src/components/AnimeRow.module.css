@@ -194,8 +194,8 @@
 .anime-row-streaming-btn {
   font-size: var(--text-xs, 0.75rem);
   padding: 4px 10px;
-  background: var(--color-primary, #3b82f6);
-  color: #ffffff;
+  background: var(--color-primary);
+  color: var(--color-primary-ink);
   border-radius: var(--radius-full, 9999px);
   text-decoration: none;
   font-weight: 500;

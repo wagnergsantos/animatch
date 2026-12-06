@@ -48,9 +48,9 @@
 }
 
 .genre-pill-tab.active {
-  color: #ffffff;
-  background: var(--color-primary, #0ea5e9);
-  border-color: var(--color-primary, #0ea5e9);
+  color: var(--color-primary-ink);
+  background: var(--color-primary);
+  border-color: var(--color-primary);
 }
 
 @media (hover: none), (pointer: coarse) {

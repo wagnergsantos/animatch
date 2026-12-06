@@ -6,6 +6,7 @@ import { deleteCloudAnimeList } from '../cache/cloudListSync.js'
 import { clearAllLocalData, readIdbCache, buildProviderCacheKey } from '../cache/idbCache.js'
 import { deleteOwnAccount } from '../auth/session.js'
 import { STORAGE_KEYS } from '../lib/storageKeys.js'
+import { applyThemeToDocument } from '../lib/theme.js'
 import styles from './SettingsPage.module.css'
 
 const LANG_OPTIONS = [
@@ -205,22 +206,14 @@ export default function SettingsPage({
   const currentLang = i18n.language || 'pt-BR'
 
   useEffect(() => {
-    const applyTheme = (mode) => {
-      let resolvedTheme = mode
-      if (mode === 'system' && typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
-        resolvedTheme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
-      }
-      document.documentElement.setAttribute('data-theme', resolvedTheme)
-    }
-
-    applyTheme(themeMode)
+    applyThemeToDocument(themeMode)
     if (typeof window !== 'undefined' && window.localStorage) {
       localStorage.setItem(STORAGE_KEYS.THEME, themeMode)
     }
 
     if (themeMode === 'system' && typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
       const mq = window.matchMedia('(prefers-color-scheme: light)')
-      const handler = () => applyTheme('system')
+      const handler = () => applyThemeToDocument('system')
       mq.addEventListener('change', handler)
       return () => mq.removeEventListener('change', handler)
     }

@@ -20,7 +20,7 @@
   width: 100%;
   max-width: 440px;
   background: var(--color-surface, #181824);
-  border: 1px solid var(--color-border, #2d2d3f);
+  border: 1px solid var(--color-border-strong);
   border-radius: 16px;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 30px var(--color-primary-glow, rgba(0, 200, 255, 0.1));
   display: flex;
@@ -81,7 +81,7 @@
   background: rgba(0, 0, 0, 0.3);
   padding: 4px;
   border-radius: 10px;
-  border: 1px solid var(--color-border, #2d2d3f);
+  border: 1px solid var(--color-border-strong);
   margin-top: var(--space-2, 0.5rem);
 }
 
@@ -105,8 +105,8 @@
 }
 
 .activeTab {
-  background: var(--color-primary, #0ea5e9);
-  color: #000000;
+  background: var(--color-primary);
+  color: var(--color-primary-ink);
   box-shadow: 0 2px 8px var(--color-primary-glow, rgba(14, 165, 233, 0.3));
 }
 
@@ -134,7 +134,7 @@
   width: 100%;
   padding: var(--space-2, 0.6rem) var(--space-3, 0.75rem);
   background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--color-border, #2d2d3f);
+  border: 1px solid var(--color-border-strong);
   border-radius: 8px;
   color: var(--color-ink, #ffffff);
   font-size: var(--text-sm, 0.9rem);
@@ -159,9 +159,9 @@
   gap: 8px;
   width: 100%;
   padding: var(--space-2, 0.65rem) var(--space-4, 1rem);
-  background: var(--color-primary, #0ea5e9);
-  border: 1px solid var(--color-primary, #0ea5e9);
-  color: #000000;
+  background: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  color: var(--color-primary-ink);
   font-size: var(--text-sm, 0.9rem);
   font-weight: 700;
   border-radius: 8px;
@@ -210,7 +210,7 @@
   width: 100%;
   padding: var(--space-2, 0.65rem) var(--space-4, 1rem);
   background: rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--color-border, #2d2d3f);
+  border: 1px solid var(--color-border-strong);
   color: var(--color-ink, #ffffff);
   font-size: var(--text-sm, 0.875rem);
   font-weight: 600;

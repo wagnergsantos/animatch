@@ -97,7 +97,7 @@
 .status-planning strong { color: var(--color-primary); }
 .status-current strong { color: var(--color-warning); }
 .status-dropped strong { color: var(--color-error); }
-.status-paused strong { color: var(--color-accent); }
+.status-paused strong { color: var(--color-accent-text); }
 
 .year-chart-container {
   overflow-x: auto;
@@ -173,7 +173,7 @@
 
 .year-toggle-btn--active {
   background: var(--color-primary);
-  color: #ffffff;
+  color: var(--color-primary-ink);
 }
 
 .bayesian-controls {

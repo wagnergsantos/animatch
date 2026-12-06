@@ -475,9 +475,9 @@ export default function Dashboard({
                 data-testid="confirm-link-account-btn"
                 onClick={handleConfirmLinkCurrentAccount}
                 style={{
-                  background: 'var(--color-primary, #6366f1)',
+                  background: 'var(--color-primary)',
                   border: 'none',
-                  color: '#fff',
+                  color: 'var(--color-primary-ink)',
                   padding: '0.2rem 0.55rem',
                   borderRadius: 'var(--radius-full)',
                   fontSize: 'var(--text-xs)',

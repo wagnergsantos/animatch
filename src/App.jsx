@@ -6,6 +6,7 @@ import { useAsyncAction } from './hooks/useAsyncAction.js'
 import { AuthContext, AuthProvider, useAuth } from './auth/AuthContext.jsx'
 import useUserSettings from './hooks/useUserSettings.js'
 import { STORAGE_KEYS } from './lib/storageKeys.js'
+import { applyThemeToDocument } from './lib/theme.js'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 
 // Lazy-loaded components (code-split)
@@ -65,7 +66,7 @@ export function AppContent() {
   // Sync theme to DOM
   useEffect(() => {
     if (settings?.theme) {
-      document.documentElement.setAttribute('data-theme', settings.theme)
+      applyThemeToDocument(settings.theme)
       try {
         localStorage.setItem(STORAGE_KEYS.THEME, settings.theme)
       } catch {}

@@ -130,7 +130,7 @@
 }
 
 .anchor-chip__score {
-  color: var(--color-accent, #4ade80);
+  color: var(--color-accent-text);
   font-weight: 600;
 }
 

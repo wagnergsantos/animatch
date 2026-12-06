@@ -7,9 +7,9 @@
   align-items: center;
   gap: var(--space-2, 0.5rem);
   padding: 0.75rem 1.25rem;
-  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%);
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  border: 1px solid var(--color-accent-text);
   border-radius: var(--radius-full, 9999px);
   font-family: var(--font-family);
   font-size: var(--text-sm, 0.875rem);
@@ -26,9 +26,9 @@
 }
 
 .fab:hover:not(:disabled) {
+  background: var(--color-accent-hover);
   transform: translateY(-2px) scale(1.03);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), 0 0 18px var(--color-primary-glow);
-  filter: brightness(1.08);
 }
 
 .fab:active:not(:disabled) {

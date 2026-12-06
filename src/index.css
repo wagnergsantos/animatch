@@ -8,13 +8,25 @@
 
 :root,
 html[data-theme="dark"] {
-  /* Color — OKLCH Dark Mode */
-  --color-bg: oklch(0.08 0.000 0);
-  --color-surface: oklch(0.14 0.005 240);
-  --color-primary: oklch(0.72 0.14 195);
-  --color-accent: oklch(0.72 0.14 75);
-  --color-ink: oklch(0.93 0.005 240);
-  --color-muted: oklch(0.60 0.005 240);
+  color-scheme: dark;
+
+  /* 60% — Superfícies e estrutura */
+  --color-bg: #0e1a2b;
+  --color-surface: #16253b;
+
+  /* 30% — Tipografia e navegação */
+  --color-primary: #4da8da;
+  --color-primary-ink: #0e1a2b;
+  --color-ink: #e9f1f5;
+  --color-muted: #94a9be;
+
+  /* 10% — Acentos */
+  --color-accent: #ffc83d;
+  --color-accent-hover: #ffd56b;
+  --color-accent-ink: #0e1a2b;
+  --color-accent-text: #ffc83d;
+
+  /* Semânticas */
   --color-error: oklch(0.63 0.20 25);
   --color-success: oklch(0.72 0.17 155);
   --color-warning: oklch(0.80 0.15 85);
@@ -56,11 +68,12 @@ html[data-theme="dark"] {
   --badge-discovery-fg: #ffffff;
 
   /* Derived */
-  --color-border: oklch(0.20 0.005 240);
-  --color-primary-hover: oklch(0.77 0.14 195);
-  --color-primary-active: oklch(0.67 0.14 195);
-  --color-primary-glow: oklch(0.72 0.14 195 / 0.15);
-  --color-primary-badge-bg: oklch(0.72 0.14 195 / 0.15);
+  --color-border: #243854;
+  --color-border-strong: #5a7391;
+  --color-primary-hover: #6bb9e3;
+  --color-primary-active: #3d95c6;
+  --color-primary-glow: rgb(77 168 218 / 0.15);
+  --color-primary-badge-bg: rgb(77 168 218 / 0.15);
 
   /* Aliases for components */
   --surface-1: var(--color-bg);
@@ -113,13 +126,25 @@ html[data-theme="dark"] {
 }
 
 html[data-theme="light"] {
-  /* Color — OKLCH Light Mode */
-  --color-bg: oklch(0.96 0.005 240);
-  --color-surface: oklch(1.00 0.000 0);
-  --color-primary: oklch(0.55 0.16 195);
-  --color-accent: oklch(0.55 0.16 75);
-  --color-ink: oklch(0.15 0.010 240);
-  --color-muted: oklch(0.42 0.010 240);
+  color-scheme: light;
+
+  /* 60% — Superfícies e estrutura */
+  --color-bg: #e9f1f5;
+  --color-surface: #ffffff;
+
+  /* 30% — Tipografia e navegação */
+  --color-primary: #1b5276;
+  --color-primary-ink: #ffffff;
+  --color-ink: #0e1a2b;
+  --color-muted: #465c73;
+
+  /* 10% — Acentos */
+  --color-accent: #ffc83d;
+  --color-accent-hover: #f5b820;
+  --color-accent-ink: #0e1a2b;
+  --color-accent-text: #8a5a00;
+
+  /* Semânticas */
   --color-error: oklch(0.55 0.22 25);
   --color-success: oklch(0.55 0.18 155);
   --color-warning: oklch(0.65 0.16 85);
@@ -160,11 +185,12 @@ html[data-theme="light"] {
   --badge-discovery-border: #2dd4bf;
   --badge-discovery-fg: #ffffff;
 
-  --color-border: oklch(0.88 0.005 240);
-  --color-primary-hover: oklch(0.50 0.16 195);
-  --color-primary-active: oklch(0.45 0.16 195);
-  --color-primary-glow: oklch(0.55 0.16 195 / 0.15);
-  --color-primary-badge-bg: oklch(0.55 0.16 195 / 0.12);
+  --color-border: #cfdbe3;
+  --color-border-strong: #6f8499;
+  --color-primary-hover: #154360;
+  --color-primary-active: #10354f;
+  --color-primary-glow: rgb(27 82 118 / 0.15);
+  --color-primary-badge-bg: rgb(27 82 118 / 0.12);
 
   --surface-1: var(--color-bg);
   --surface-2: var(--color-surface);
