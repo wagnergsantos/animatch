@@ -4,6 +4,7 @@ import { useLocalStorage } from '../hooks/useLocalStorage.js'
 import { useEnsembleData } from '../hooks/useEnsembleData.js'
 import { useProgressiveRecommendationPipeline } from '../hooks/useProgressiveRecommendationPipeline.js'
 import { STORAGE_KEYS } from '../lib/storageKeys.js'
+import { fetchUserEntries } from '../api/index.js'
 import { scheduleCloudAnimeListSync } from '../cache/cloudListSync.js'
 import { rankAnimesBySimilarity } from '../logic/similarity.js'
 import { groupRecommendationsByFranchise } from '../logic/recommender.js'
@@ -56,6 +57,7 @@ export default function Dashboard({
   onLogout,
   onClearLocalData,
   onRefresh,
+  onSwitchAccount,
   isLoading,
   subscriptions: propsSubscriptions,
   onSubscriptionsChange: propsOnSubscriptionsChange,
@@ -243,12 +245,41 @@ export default function Dashboard({
       ? `https://myanimelist.net/profile/${currentScopedUsername}`
       : `https://anilist.co/user/${currentScopedUsername}`
 
-  const handleRefresh = () => {
+  const [singleSyncingProviders, setSingleSyncingProviders] = useState([])
+
+  const effectiveLoadingProviders = useMemo(
+    () => Array.from(new Set([...loadingProviders, ...singleSyncingProviders])),
+    [loadingProviders, singleSyncingProviders]
+  )
+
+  const handleRefresh = useCallback(() => {
     if (activeScope === 'ensemble') {
       return refetchEnsemble()
     }
     return onRefresh?.()
-  }
+  }, [activeScope, refetchEnsemble, onRefresh])
+
+  const handleRefreshProvider = useCallback(
+    async (targetProvider) => {
+      if (hasMultiAccounts) {
+        return refetchEnsemble(targetProvider)
+      }
+      if (targetProvider === provider) {
+        return handleRefresh()
+      }
+      const targetUsername = linkedUsernames?.[targetProvider]?.trim()
+      if (!targetUsername) return
+      setSingleSyncingProviders((prev) => Array.from(new Set([...prev, targetProvider])))
+      try {
+        await fetchUserEntries(targetUsername, targetProvider, { forceRefresh: true })
+      } catch {
+        // Falha silenciosa na atualização isolada; timestamp de cache permanece inalterado
+      } finally {
+        setSingleSyncingProviders((prev) => prev.filter((p) => p !== targetProvider))
+      }
+    },
+    [hasMultiAccounts, refetchEnsemble, provider, handleRefresh, linkedUsernames]
+  )
 
   const isGridLoading = Boolean(
     isLoading || (hasMultiAccounts && isEnsembleLoading && currentEntries.length === 0)
@@ -662,14 +693,16 @@ export default function Dashboard({
           />
         ) : (
           <SettingsPage
+            username={username}
             provider={provider}
             titlePref={titlePref}
             onTitlePrefChange={onTitlePrefChange}
             onRefresh={handleRefresh}
-            onRefreshProvider={(p) => (hasMultiAccounts ? refetchEnsemble(p) : handleRefresh())}
+            onRefreshProvider={handleRefreshProvider}
+            onSwitchAccount={onSwitchAccount}
             hasMultiAccounts={hasMultiAccounts}
-            isLoading={Boolean(isLoading || (hasMultiAccounts && isEnsembleLoading))}
-            loadingProviders={loadingProviders}
+            isLoading={Boolean(isLoading || (hasMultiAccounts && isEnsembleLoading) || singleSyncingProviders.length > 0)}
+            loadingProviders={effectiveLoadingProviders}
             onLogout={onLogout}
             onClearLocalData={onClearLocalData}
             subscriptions={subscriptions}

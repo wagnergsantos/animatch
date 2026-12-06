@@ -134,6 +134,16 @@ export function AppContent() {
       setScreen('dashboard')
       addRecentUser(inputUsername, inputProvider)
 
+      if (!user) {
+        const cleanUser = inputUsername.trim()
+        const existingForProvider = (settings?.linked_usernames?.[inputProvider] || '').trim().toLowerCase()
+        if (existingForProvider !== cleanUser.toLowerCase()) {
+          updateSetting('linked_usernames', {
+            [inputProvider]: cleanUser,
+          })
+        }
+      }
+
       if (typeof window !== 'undefined') {
         window.scrollTo(0, 0)
       }
@@ -348,6 +358,7 @@ export function AppContent() {
               onLogout={handleLogout}
               onClearLocalData={handleClearLocalData}
               onRefresh={handleRefresh}
+              onSwitchAccount={(nextUser, nextProvider) => handleLogin(nextUser, nextProvider)}
               isLoading={isLoading}
             />
           </Suspense>

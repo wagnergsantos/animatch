@@ -208,6 +208,77 @@ describe('SettingsPage', () => {
       const malSyncBtn = screen.getByTitle('Sincronizar MyAnimeList')
       expect(malSyncBtn).not.toBeDisabled()
     })
+
+    it('shows local-only notice for guest users and hides it for logged-in users', () => {
+      const onOpenAuthModal = vi.fn()
+      const { rerender } = render(
+        <SettingsPage
+          {...defaultProps}
+          user={null}
+          onOpenAuthModal={onOpenAuthModal}
+        />
+      )
+
+      const notice = screen.getByTestId('local-only-accounts-notice')
+      expect(notice).toBeInTheDocument()
+      expect(notice).toHaveTextContent(/apenas neste navegador/i)
+
+      const ctaBtn = within(notice).getByRole('button', { name: /salvar na nuvem/i })
+      fireEvent.click(ctaBtn)
+      expect(onOpenAuthModal).toHaveBeenCalledTimes(1)
+
+      rerender(
+        <SettingsPage
+          {...defaultProps}
+          user={{ id: 'u1', email: 'user@example.com' }}
+          onOpenAuthModal={onOpenAuthModal}
+        />
+      )
+      expect(screen.queryByTestId('local-only-accounts-notice')).not.toBeInTheDocument()
+    })
+
+    it('disables unlink on the only active guest account and switches session when unlinking active account with another linked', () => {
+      const onLinkedUsernamesChange = vi.fn()
+      const onSwitchAccount = vi.fn()
+
+      const { rerender } = render(
+        <SettingsPage
+          {...defaultProps}
+          user={null}
+          username="guest_mal"
+          provider="mal"
+          linkedUsernames={{ anilist: '', kitsu: '', mal: 'guest_mal' }}
+          onLinkedUsernamesChange={onLinkedUsernamesChange}
+          onSwitchAccount={onSwitchAccount}
+        />
+      )
+
+      const singleUnlinkBtn = screen.getByRole('button', { name: /desvincular/i })
+      expect(singleUnlinkBtn).toBeDisabled()
+
+      rerender(
+        <SettingsPage
+          {...defaultProps}
+          user={null}
+          username="guest_mal"
+          provider="mal"
+          linkedUsernames={{ anilist: 'guest_ani', kitsu: '', mal: 'guest_mal' }}
+          onLinkedUsernamesChange={onLinkedUsernamesChange}
+          onSwitchAccount={onSwitchAccount}
+        />
+      )
+
+      const malUnlinkBtn = screen.getByTitle('Desvincular conta do MyAnimeList')
+      expect(malUnlinkBtn).not.toBeDisabled()
+      fireEvent.click(malUnlinkBtn)
+
+      expect(onLinkedUsernamesChange).toHaveBeenCalledWith({
+        anilist: 'guest_ani',
+        kitsu: '',
+        mal: '',
+      })
+      expect(onSwitchAccount).toHaveBeenCalledWith('guest_ani', 'anilist')
+    })
   })
 
   describe('Streaming & Subscriptions', () => {

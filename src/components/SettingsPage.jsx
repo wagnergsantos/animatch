@@ -136,11 +136,13 @@ export default function SettingsPage({
   onTitlePrefChange,
   onRefresh,
   onRefreshProvider,
+  onSwitchAccount,
   hasMultiAccounts,
   isLoading = false,
   loadingProviders = [],
   onLogout,
   onClearLocalData,
+  username = '',
   provider = 'anilist',
 }) {
   const { t, i18n } = useTranslation()
@@ -273,10 +275,24 @@ export default function SettingsPage({
         deleteCloudAnimeList(user.id, prov, oldUsername)
       }
     }
-    onLinkedUsernamesChange?.({
+    const nextLinked = {
       ...linkedUsernames,
       [prov]: '',
-    })
+    }
+    onLinkedUsernamesChange?.(nextLinked)
+
+    const isUnlinkingActiveSession =
+      prov === provider &&
+      username.trim().length > 0 &&
+      oldUsername &&
+      oldUsername.toLowerCase() === username.trim().toLowerCase()
+
+    if (isUnlinkingActiveSession && onSwitchAccount) {
+      const nextProvider = LINKED_PROVIDERS.find((p) => p.id !== prov && nextLinked[p.id]?.trim())
+      if (nextProvider) {
+        onSwitchAccount(nextLinked[nextProvider.id].trim(), nextProvider.id)
+      }
+    }
   }
 
   const handleClearLocalData = async () => {
@@ -397,6 +413,25 @@ export default function SettingsPage({
           </p>
         </div>
 
+        {!user && (
+          <div className={styles['settings-page__local-notice']} data-testid="local-only-accounts-notice" role="note">
+            <span className={styles['settings-page__local-notice-text']}>
+              {t('settings.localAccountsNotice', {
+                defaultValue: 'Sem login, suas contas vinculadas ficam salvas apenas neste navegador.',
+              })}
+            </span>
+            {onOpenAuthModal && (
+              <button
+                type="button"
+                className={styles['settings-page__local-notice-cta']}
+                onClick={() => onOpenAuthModal()}
+              >
+                {t('settings.saveInCloudCta', { defaultValue: 'Salvar na nuvem' })}
+              </button>
+            )}
+          </div>
+        )}
+
         {availableProviders.length > 0 && (
           <form className={styles['settings-page__add-account-form']} onSubmit={handleAddAccount}>
             <div className={styles['settings-page__add-account-field']}>
@@ -452,6 +487,12 @@ export default function SettingsPage({
             {connectedProviders.map((p) => {
               const isSyncing = loadingProviders.includes(p.id)
               const linkedName = linkedUsernames?.[p.id]?.trim() || ''
+              const isOnlyActiveGuestAccount =
+                !user &&
+                connectedProviders.length === 1 &&
+                p.id === provider &&
+                username.trim().length > 0 &&
+                linkedName.toLowerCase() === username.trim().toLowerCase()
               return (
                 <li key={p.id} className={styles['settings-page__account-row']}>
                   <div className={styles['settings-page__account-info']}>
@@ -495,9 +536,18 @@ export default function SettingsPage({
                     <button
                       type="button"
                       className={`${styles['settings-page__btn-subtle']} ${styles['settings-page__btn-subtle--inline']} ${styles['settings-page__btn-subtle--danger']}`}
-                      disabled={isSyncing}
+                      disabled={isSyncing || isOnlyActiveGuestAccount}
                       onClick={() => handleUnlinkProvider(p.id)}
-                      title={t('settings.unlink_provider_title', { provider: p.label, defaultValue: `Desvincular conta do ${p.label}` })}
+                      title={
+                        isOnlyActiveGuestAccount
+                          ? t('settings.unlinkActiveSingleHint', {
+                              defaultValue: 'Esta é a conta ativa da sessão. Para trocar, use "Trocar de conta" abaixo.',
+                            })
+                          : t('settings.unlink_provider_title', {
+                              provider: p.label,
+                              defaultValue: `Desvincular conta do ${p.label}`,
+                            })
+                      }
                     >
                       ✕ {t('settings.unlink_provider', { defaultValue: 'Desvincular' })}
                     </button>

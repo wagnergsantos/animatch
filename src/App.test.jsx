@@ -345,6 +345,46 @@ describe('App', () => {
       expect(window.location.search).not.toContain('user=')
     }
   })
+
+  it('auto-links guest MAL account in settings and activates multi-provider ensemble when linking AniList', async () => {
+    fetchUserEntries.mockResolvedValue(allData)
+
+    renderApp()
+
+    await screen.findByLabelText('Username do AniList', { timeout: 10000 })
+
+    // Select MyAnimeList provider and login as guest
+    fireEvent.click(screen.getByRole('tab', { name: 'MyAnimeList' }))
+    fireEvent.change(screen.getByLabelText(/username do myanimelist/i), {
+      target: { value: 'guest_mal' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: /gerar recomendações/i }))
+
+    await waitFor(() => {
+      expect(screen.getByText('guest_mal')).toBeInTheDocument()
+    }, { timeout: 10000 })
+
+    // Open Settings -> MAL account is already listed in linked accounts + local notice shown
+    fireEvent.click(screen.getByRole('button', { name: /configurações/i }))
+    expect(screen.getByText('@guest_mal')).toBeInTheDocument()
+    expect(screen.getByTestId('local-only-accounts-notice')).toBeInTheDocument()
+
+    // Link AniList account
+    fireEvent.change(screen.getByLabelText(/usuário/i), {
+      target: { value: 'guest_ani' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: /^conectar$/i }))
+
+    expect(screen.getByText('@guest_ani')).toBeInTheDocument()
+
+    // Return to Recommendations -> multi-provider scope (Consolidado (2)) is active
+    fireEvent.click(screen.getByRole('button', { name: /recomendações/i }))
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /consolidado \(2\)/i })).toBeInTheDocument()
+    })
+    expect(fetchUserEntries).toHaveBeenCalledWith('guest_ani', 'anilist', {})
+  })
 })
 
 
