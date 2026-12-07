@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useMemo } from 'react'
+import React, { useEffect, useRef, useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { translateGenre } from '../lib/genreTranslations.js'
 import styles from './FilterBar.module.css'
@@ -125,6 +125,15 @@ export default function FilterBar({
   const closeFilters = useRef(() => setIsFiltersOpen(false)).current
 
   useDismiss(isFiltersOpen, closeFilters, filtersRefs)
+
+  // Legend popover state
+  const [isLegendOpen, setIsLegendOpen] = useState(false)
+  const legendBtnRef = useRef(null)
+  const legendPanelRef = useRef(null)
+  const [legendRefs] = useState(() => [legendBtnRef, legendPanelRef])
+  const closeLegend = useRef(() => setIsLegendOpen(false)).current
+
+  useDismiss(isLegendOpen, closeLegend, legendRefs)
 
   const genresToRender = useMemo(() => {
     if (!availableGenres || availableGenres.length === 0) {
@@ -357,7 +366,7 @@ export default function FilterBar({
               </span>
             </button>
 
-            {isFiltersOpen && (
+              {isFiltersOpen && (
               <>
                 <div className={styles['filter-backdrop']} aria-hidden="true" />
                 <div ref={filtersPanelRef} role="dialog" aria-label={t('filter.filtersTitle')} className={styles['filter-popover']}>
@@ -476,8 +485,66 @@ export default function FilterBar({
               </>
             )}
           </div>
-        )}
-      </div>
+          )}
+
+          {/* Legend popover - always available, outside hasSecondaryFilters */}
+          <div className={styles['filter-legend-anchor']}>
+            <button
+              id="filter-legend-btn"
+              ref={legendBtnRef}
+              type="button"
+              className={styles['filter-legend-btn']}
+              aria-haspopup="dialog"
+              aria-expanded={isLegendOpen}
+              onClick={() => setIsLegendOpen((v) => !v)}
+              aria-label={t('filter.legendTitle')}
+              title={t('filter.legendTitle')}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 16v-4M12 8h.01" />
+              </svg>
+            </button>
+
+            {isLegendOpen && (
+              <>
+                <div className={styles['filter-backdrop']} aria-hidden="true" />
+                <div ref={legendPanelRef} role="dialog" aria-label={t('filter.legendTitle')} className={styles['filter-legend-popover']}>
+                  <div className={styles['filter-legend-header']}>
+                    <h2 className={styles['filter-legend-title']}>{t('filter.legendTitle')}</h2>
+                  </div>
+
+                  <div className={styles['filter-legend-section']}>
+                    <h3 className={styles['filter-legend-subtitle']}>{t('filter.legendBadges')}</h3>
+                    <dl className={styles['filter-legend-list']}>
+                      {BADGES.filter((b) => b.id !== 'ALL').map((badge) => (
+                        <React.Fragment key={badge.id}>
+                          <dt className={styles['filter-legend-term']}>
+                            <span className={`${styles['filter-legend-dot']} ${styles[`filter-legend-dot--${badge.id.toLowerCase()}`]}`} aria-hidden="true" />
+                            {t(badge.key)}
+                          </dt>
+                          <dd className={styles['filter-legend-desc']}>
+                            {t(`filter.legendBadge_${badge.id}_desc`)}
+                          </dd>
+                        </React.Fragment>
+                      ))}
+                    </dl>
+                  </div>
+
+                  <div className={styles['filter-legend-section']}>
+                    <h3 className={styles['filter-legend-subtitle']}>{t('filter.legendMatch')}</h3>
+                    <p className={styles['filter-legend-desc']}>{t('filter.legendMatch_desc')}</p>
+                  </div>
+
+                  <div className={styles['filter-legend-section']}>
+                    <h3 className={styles['filter-legend-subtitle']}>{t('filter.legendDiversity')}</h3>
+                    <p className={styles['filter-legend-desc']}>{t('filter.legendDiversity_desc')}</p>
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
 
       {isFiltered && (
         <div className={styles['filter-chips']}>

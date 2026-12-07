@@ -103,6 +103,7 @@ export default function Dashboard({
 
   const [isStreamingOnly, setIsStreamingOnly] = useState(false)
   const [isDiversityEnabled, setIsDiversityEnabled] = useState(false)
+    const [didReorder, setDidReorder] = useState(false)
   const [similarTargetAnime, setSimilarTargetAnime] = useState(null)
   const [selectedAnimeDetail, setSelectedAnimeDetail] = useState(null)
   const [selectedTriggerRef, setSelectedTriggerRef] = useState(null)
@@ -643,6 +644,16 @@ export default function Dashboard({
                   <span>{t('labels.lowConfidenceBanner', 'Poucas notas: usando seu histórico de status. Avalie mais animes para recomendações mais precisas.')}</span>
                 </div>
               )}
+                            {didReorder && isDiversityEnabled && (
+                              <div
+                                data-testid="diversity-banner"
+                                className={styles['dashboard__diversity-banner']}
+                                role="status"
+                              >
+                                <span className={styles['dashboard__diversity-icon']} aria-hidden="true">🔀</span>
+                                <span>{t('filter.diversityBanner')}</span>
+                              </div>
+                            )}
               <RecommendationGrid
                 recommendations={effectiveRecommendations}
                 isLoading={isGridLoading}
@@ -653,6 +664,7 @@ export default function Dashboard({
                 isSimilarActive={Boolean(similarTargetAnime)}
                 similarTargetAnime={similarTargetAnime}
                 enableDiversity={isDiversityEnabled}
+                                onDidReorder={setDidReorder}
                 onCardClick={(anime, triggerRef) => {
                   setSelectedTriggerRef(triggerRef || null)
                   setSelectedAnimeDetail(anime)

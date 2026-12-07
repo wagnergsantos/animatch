@@ -42,7 +42,7 @@ Divergências encontradas ao cruzar os docs com o código em `master` (`af7f66f`
 | #36 | Remover hook depreciado `useRecommendationPipeline` | GH | P | ✅ Concluído (Onda 0, 07/12/2026): Removido — `useProgressiveRecommendationPipeline` substitui |
 | B2/2.2 | Decisão: reativar "Escolha pra mim" via toggle **ou** remover `DecisionModal`/`decision.js`/`FloatingRandomizerButton` | V2 + SE | P | ✅ Concluído (Onda 0, 07/12/2026): Removido — `AssistantBox` substitui |
 | A0 | Medições de baseline (Gates G1/G2) | PF | P (só medição) | Perf |
-| #38 | Legenda de selos/onboarding, nota de "Variedade" reordenada, snackbar de *undo* | GH (resto RV3) | P–M | UX |
+| #38 | Legenda de selos/onboarding, nota de "Variedade" reordenada, snackbar de *undo* | GH (resto RV3) | P–M | ✅ Concluído (Onda 0, 07/12/2026): Legenda popover no FilterBar, banner inline de diversidade no Dashboard; *undo* fica para C4 na Onda 4 |
 | 4.3 | Histórico de busca recente no IndexedDB | SE (Sprint E) | P | UX |
 | CF5 | Domínio próprio (Cloudflare Registrar) + canonical/og:url/sitemap/robots/CSP/Supabase redirects | V2 §6 | P | Infra |
 | C2 | Exportação XML (formato MAL) dentro do app | V2 | P | Produto |
@@ -82,15 +82,15 @@ flowchart TD
     W0b["#36 remover hook depreciado"]
     W0c["Decisão B2 × SE 2.2"]
     W0d["✅ #37 / SE 3.6 fechado"]
-    W0e["PF A0 medições → G1/G2"]
+    W0e["✅ #38 legenda/banner diversidade"]
+    W0f["PF A0 medições → G1/G2"]
   end
   subgraph O1["Onda 1 — Quick wins + domínio (≈1 semana)"]
     W1a["CF5 domínio próprio"]
-    W1b["#38 legenda de selos/onboarding"]
-    W1c["SE 4.3 histórico de busca"]
-    W1d["C2 export XML MAL"]
-    W1e["C8 login Discord/Twitch"]
-    W1f["TH F1+F3 fundação tema + CI WCAG"]
+    W1b["SE 4.3 histórico de busca"]
+    W1c["C2 export XML MAL"]
+    W1d["C8 login Discord/Twitch"]
+    W1e["TH F1+F3 fundação tema + CI WCAG"]
   end
   subgraph O2["Onda 2 — Fundação de identidade (≈1–2 semanas)"]
     W2a["MAP Patch 1: ETL + Action"]
@@ -117,13 +117,13 @@ flowchart TD
     W5f["TH F2+F5 cores fixas + novas paletas"]
   end
   W0c -. "menos CSS fixo" .-> W5f
-  W0e --> W5a & W5b
-  W1f --> W4e --> W5f
-  W1a --> W1e & W3a
-  W1d -. "mal_id resolvido" .-> W2b
+  W0f --> W5a & W5b
+  W1e --> W4e --> W5f
+  W1a --> W1d & W3a
+  W1c -. "mal_id resolvido" .-> W2b
   W2b --> W4a & W4d & W5c & W5d
   W3a --> W3b --> W3c --> W5e
-  W1b --> W4b
+  W0e --> W4b
 ```
 
 ### Onda 0 — Saneamento (pré-requisito de tudo)
@@ -133,19 +133,18 @@ flowchart TD
 | 0.1 | ~~Atualizar status nos docs~~ ✅ (feito em 06/12/2026, ver §6) · ~~fechar #37 após conferir i18n/testes~~ ✅ (07/12/2026) · ~~atualizar comentários do código que citavam `docs/roadmap_v2.md`~~ ✅ | GH, código | Evita replanejar o que já existe |
 | 0.2 | **Decidir B2 × SE 2.2**: ✅ **Concluído (07/12/2026)** — Removidos `DecisionModal`, `FloatingRandomizerButton`, `decision.js`, testes e estado no `Dashboard.jsx`; `AssistantBox` da RV3 substitui | V2, SE | Os dois docs diziam coisas opostas; o `AssistantBox` tornou o modal redundante. Decisão: remover. |
 | 0.3 | **#36 remover `useRecommendationPipeline` e testes**: ✅ **Concluído (07/12/2026)** — Removidos `useRecommendationPipeline.js` e `useRecommendationPipeline.test.js`; `Dashboard.jsx` já usava `useProgressiveRecommendationPipeline` | GH | Dívida pequena; reduz superfície antes de mexer no pipeline (A3/MAP) |
-| 0.4 | A0: preencher baseline (cenários A/B, throttle 4x) e decidir G1/G2 | PF | Só medição; desbloqueia ou descarta A3 e Worker de vez |
+| 0.4 | **#38 legenda de selos + banner de diversidade**: ✅ **Concluído (07/12/2026)** — Popover no `FilterBar` (?) com 4 selos, Match e Variedade; banner inline discreto no `Dashboard` quando MMR reordena (`didReorder`); i18n pt-BR/en/ja. *Undo snackbar* fica para C4 na Onda 4 | GH (RV3) | UX quick win; melhora compreensão do Match/selos antes de domínio/AdSense |
+| 0.5 | A0: preencher baseline (cenários A/B, throttle 4x) e decidir G1/G2 | PF | Só medição; desbloqueia ou descarta A3 e Worker de vez |
 
 ### Onda 1 — Quick wins e domínio próprio
 
 | # | Item | Origem | Dependência / racional |
 |---|---|---|---|
 | 1.1 | **CF5 domínio próprio** | V2 §6 | Pré-requisito de AdSense (aprovação por domínio), dos redirects OAuth (C8), do canonical/sitemap (SEO) e do escopo do PWA. Fazer cedo evita retrabalho |
-| 1.2 | #38 legenda de selos + nota de "Variedade" | GH (RV3) | Melhora compreensão do Match/selos; texto também agrega conteúdo para o crawler do AdSense. O *snackbar de undo* fica para C4 |
-| 1.3 | SE 4.3 histórico de busca no IDB | SE | Pequeno, isolado; incluir na limpeza `clearAllLocalData()` (LGPD) |
-| 1.4 | C2 export XML MAL no app | V2 | Portar a lógica de `scripts/kitsu_to_mal_xml.py` para JS junto do `ExportSnapshotButton`. Fallback por título pode ser trocado pelo `anime-map` na Onda 2 |
-| 1.5 | C8 login Discord/Twitch | V2 | Nativo no Supabase; fazer **depois** de 1.1 para registrar redirects já no domínio final |
-| 1.6 | TH F1 + F3: fundação de temas + teste de contraste | TH | Esforço P; elimina estado duplicado (`STORAGE_KEYS.THEME` em 3 lugares), remove flash no tema claro e blinda WCAG 2.2 AA no CI. Não bloqueia domínio/MAP/AdSense |
-
+| 1.2 | SE 4.3 histórico de busca no IDB | SE | Pequeno, isolado; incluir na limpeza `clearAllLocalData()` (LGPD) |
+| 1.3 | C2 export XML MAL no app | V2 | Portar a lógica de `scripts/kitsu_to_mal_xml.py` para JS junto do `ExportSnapshotButton`. Fallback por título pode ser trocado pelo `anime-map` na Onda 2 |
+| 1.4 | C8 login Discord/Twitch | V2 | Nativo no Supabase; fazer **depois** de 1.1 para registrar redirects já no domínio final |
+| 1.5 | TH F1 + F3: fundação de temas + teste de contraste | TH | Esforço P; elimina estado duplicado (`STORAGE_KEYS.THEME` em 3 lugares), remove flash no tema claro e blinda WCAG 2.2 AA no CI. Não bloqueia domínio/MAP/AdSense |
 ### Onda 2 — Fundação de identidade e franquias
 
 | # | Item | Origem | Racional |
@@ -172,7 +171,7 @@ flowchart TD
 | 4.3 | C3 Watch Queue | V2 | Mesmo mecanismo de persistência de C4; drag-and-drop acessível por teclado |
 | 4.4 | C6 recomendações pós-conclusão | V2 | Reaproveita `similarity.js` + detecção de novos `COMPLETED` no sync |
 | 4.5 | SE 2.3 fator dominante semântico | SE | Pequeno; pode acompanhar qualquer ajuste no Drawer |
-| 4.6 | TH F4 + 5.1: seletor de temas na UI + `abyss-dark` (OLED) | TH | Depende só de 1.6 (não depende da Fase 2 nem de MAP); entrega personalização visual com baixo custo |
+| 4.6 | TH F4 + 5.1: seletor de temas na UI + `abyss-dark` (OLED) | TH | Depende só de 1.5 (não depende da Fase 2 nem de MAP); entrega personalização visual com baixo custo |
 
 ### Onda 5 — Condicionais (só com gatilho atendido)
 
@@ -199,7 +198,7 @@ flowchart TD
 | **roadmap_monetizacao_adsense** | AD3, AD4, AD5, AD6 | 3, 5 |
 | **spec-anime-map-ponte** | Patches 1–5 | 2, 5 |
 | **roadmap-theme-selector** | Fases 1–5 (F1+F3 fundação/CI, F4+5.1 seletor/Abissal, F2+F5 condicional) | 1, 4, 5 |
-| **repaginada v3** | Concluída; resto em #38 | 0, 1, 4 |
+| **repaginada v3** | Concluída; resto do #38 (*undo*) em C4 | 4 |
 | **seguranca_privacidade** | Concluído; revisar CSP/política nas Ondas 3 e 5 | — |
 
 ## 5. Próximos passos práticos

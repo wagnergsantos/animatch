@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useState, useDeferredValue } from 'react'
+import { Fragment, useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import AnimeCard from './AnimeCard.jsx'
 import AnimeRow from './AnimeRow.jsx'
@@ -48,7 +48,8 @@ export default function RecommendationGrid({
   onCardClick = null,
   isSimilarActive = false,
   similarTargetAnime = null,
-  enableDiversity = false
+  enableDiversity = false,
+  onDidReorder = null
 }) {
   const { t } = useTranslation()
 
@@ -100,7 +101,8 @@ export default function RecommendationGrid({
 
   const shouldGroupFranchises = isGroupFranchisesEnabled && sortBy === 'predicted' && !isFiltered && !isSimilarActive
 
-  const baseRecommendations = useMemo(() => {
+  // Pre-diversity sorted/grouped list (for didReorder comparison)
+  const preDiversityRecommendations = useMemo(() => {
     if (!safeRecommendations || safeRecommendations.length === 0) return []
 
     if (isSimilarActive) {
@@ -146,11 +148,34 @@ export default function RecommendationGrid({
       return (b.communityScore || 0) - (a.communityScore || 0)
     })
 
-    const grouped = shouldGroupFranchises ? groupRecommendationsByFranchise(sorted, true) : sorted
-    return (enableDiversity && sortBy === 'predicted' && !isFiltered)
-      ? applyMMRDiversity(grouped, { lambda: 0.85, windowSize: 3 })
-      : grouped
-  }, [safeRecommendations, sortBy, shouldGroupFranchises, isSimilarActive, isFiltered, enableDiversity])
+    return shouldGroupFranchises ? groupRecommendationsByFranchise(sorted, true) : sorted
+  }, [safeRecommendations, sortBy, shouldGroupFranchises, isSimilarActive])
+
+  const { items: baseRecommendations, didReorder: computedDidReorder } = useMemo(() => {
+    if (!preDiversityRecommendations || preDiversityRecommendations.length === 0) {
+      return { items: [], didReorder: false }
+    }
+
+    if (!enableDiversity || sortBy !== 'predicted' || isFiltered) {
+      return { items: preDiversityRecommendations, didReorder: false }
+    }
+
+    const diversified = applyMMRDiversity(preDiversityRecommendations, { lambda: 0.85, windowSize: 3 })
+
+    // Compare order by ID to detect reordering
+    const preIds = preDiversityRecommendations.map((r) => r.id)
+    const postIds = diversified.map((r) => r.id)
+    const reordered = preIds.length === postIds.length && preIds.some((id, i) => id !== postIds[i])
+
+    return { items: diversified, didReorder: reordered }
+  }, [preDiversityRecommendations, enableDiversity, sortBy, isFiltered])
+
+  // Notify parent when reorder state changes
+  useEffect(() => {
+    if (onDidReorder) {
+      onDidReorder(computedDidReorder)
+    }
+  }, [computedDidReorder, onDidReorder])
 
   const isForYouCurated = feedMode === 'foryou' && sortBy === 'predicted' && viewMode === 'grid' && !isFiltered && !isSimilarActive
 

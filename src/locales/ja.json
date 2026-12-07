@@ -232,7 +232,18 @@
     "moreActions": "その他の操作",
     "done": "適用",
     "removeFilter": "フィルター {{label}} を解除",
-    "genrePillsAriaLabel": "ジャンル別完全フィルター"
+  "genrePillsAriaLabel": "ジャンル別完全フィルター",
+  "legendTitle": "用語解説",
+  "legendBadges": "ハイライトバッジ",
+  "legendMatch": "マッチ率 (%)",
+  "legendDiversity": "多様化",
+  "legendBadge_ACCLAIMED_desc": "批評家・コミュニティで高評価（8.5以上）の話題作。好みのジャンル外でも表示されます。",
+  "legendBadge_STRONG_CONSENSUS_desc": "あなたの好み（8.0以上）と総合評価（8.0以上）が一致する強い合意のある作品。",
+  "legendBadge_PERSONAL_BET_desc": "全体評価が割れていても、あなたには高い親和性が予測される穴場的な作品。",
+  "legendBadge_DISCOVERY_desc": "普段あまり見ないジャンルでおすすめの作品。視野を広げるきっかけになります。",
+  "legendMatch_desc": "ジャンル・テーマ・スタジオ・あなたの完了済み評価から算出される、個別の親和性推定値（0–100%）。",
+  "legendDiversity_desc": "オンにすると、スコアが近い作品のジャンル・フランチャイズを交互に並べ替えて偏りを防ぎます。",
+  "diversityBanner": "フィードを多様化しました — ジャンルとフランチャイズを交互に配置しています。"
   },
   "genres": {
     "Action": "アクション",

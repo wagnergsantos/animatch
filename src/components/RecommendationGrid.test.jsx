@@ -497,6 +497,54 @@ describe('RecommendationGrid', () => {
       expect(screen.queryByText('Attack on Titan Season 2')).not.toBeInTheDocument()
     })
   })
+
+  describe('diversity reorder callback (#38)', () => {
+    const repetitiveRecs = [
+      { id: 1, title: 'Action 1', predictedScore: 9.5, communityScore: 8.5, genres: ['Action', 'Adventure'] },
+      { id: 2, title: 'Action 2', predictedScore: 9.45, communityScore: 8.4, genres: ['Action', 'Adventure'] },
+      { id: 3, title: 'Action 3', predictedScore: 9.4, communityScore: 8.3, genres: ['Action', 'Adventure'] },
+      { id: 4, title: 'Slice of Life 1', predictedScore: 9.35, communityScore: 8.6, genres: ['Slice of Life', 'Comedy'] },
+    ]
+
+    it('notifies onDidReorder(false) when diversity is disabled', () => {
+      const onDidReorder = vi.fn()
+      render(
+        <RecommendationGrid
+          isLoading={false}
+          recommendations={repetitiveRecs}
+          sortBy="predicted"
+          enableDiversity={false}
+          onDidReorder={onDidReorder}
+        />
+      )
+      expect(onDidReorder).toHaveBeenCalledWith(false)
+    })
+
+    it('notifies onDidReorder(true) when diversity reorders recommendations and resets on empty list', () => {
+      const onDidReorder = vi.fn()
+      const { rerender } = render(
+        <RecommendationGrid
+          isLoading={false}
+          recommendations={repetitiveRecs}
+          sortBy="predicted"
+          enableDiversity={true}
+          onDidReorder={onDidReorder}
+        />
+      )
+      expect(onDidReorder).toHaveBeenCalledWith(true)
+
+      rerender(
+        <RecommendationGrid
+          isLoading={false}
+          recommendations={[]}
+          sortBy="predicted"
+          enableDiversity={true}
+          onDidReorder={onDidReorder}
+        />
+      )
+      expect(onDidReorder).toHaveBeenLastCalledWith(false)
+    })
+  })
 })
 
 

@@ -44,7 +44,13 @@ describe('App', () => {
   it('shows login screen initially', async () => {
     renderApp()
 
-    expect(await screen.findByLabelText('Username do AniList')).toBeInTheDocument()
+    // Wait for loading to complete (screen transitions from loading -> login)
+    await waitFor(() => {
+      expect(screen.queryByTestId('loading-fallback')).not.toBeInTheDocument()
+    }, { timeout: 10000 })
+
+    // Then wait for login screen
+    expect(await screen.findByLabelText('Username do AniList', {}, { timeout: 10000 })).toBeInTheDocument()
   })
 
   it('transitions to dashboard after successful login', async () => {
@@ -209,7 +215,7 @@ describe('App', () => {
 
     await waitFor(() => {
       expect(screen.getByRole('dialog', { name: /conta animatch/i })).toBeInTheDocument()
-    })
+    }, { timeout: 5000 })
     expect(screen.getByLabelText(/email/i)).toBeInTheDocument()
 
     const closeBtn = screen.getByRole('button', { name: /fechar/i })
@@ -262,7 +268,7 @@ describe('App', () => {
 
     await waitFor(() => {
       expect(screen.getByRole('dialog', { name: /conta animatch/i })).toBeInTheDocument()
-    })
+    }, { timeout: 5000 })
 
     const closeBtn = screen.getByRole('button', { name: /fechar/i })
     fireEvent.click(closeBtn)

@@ -232,7 +232,18 @@
     "moreActions": "Mais ações",
     "done": "Aplicar",
     "removeFilter": "Remover filtro {{label}}",
-    "genrePillsAriaLabel": "Filtro completo por gênero"
+  "genrePillsAriaLabel": "Filtro completo por gênero",
+  "legendTitle": "Legenda de termos",
+  "legendBadges": "Selos de destaque",
+  "legendMatch": "Match (%)",
+  "legendDiversity": "Variedade",
+  "legendBadge_ACCLAIMED_desc": "Animes amplamente aclamados pela crítica e comunidade (nota ≥ 8.5), mesmo fora dos seus gêneros preferidos.",
+  "legendBadge_STRONG_CONSENSUS_desc": "Consenso forte entre seu gosto pessoal (nota ≥ 8.0) e a avaliação geral da comunidade (nota ≥ 8.0).",
+  "legendBadge_PERSONAL_BET_desc": "Alta afinidade prevista para você, mesmo com recepção mista ou nota geral mais baixa.",
+  "legendBadge_DISCOVERY_desc": "Sugestões em gêneros que você pouco explora, para ampliar seu repertório.",
+  "legendMatch_desc": "Estimativa personalizada de afinidade (0–100%) baseada nos gêneros, temas, estúdios e nas notas que você deu aos animes concluídos.",
+  "legendDiversity_desc": "Quando ativado, reordena recomendações com notas próximas para alternar gêneros/franquias e evitar repetições.",
+  "diversityBanner": "Feed balanceado para maior variedade — gêneros e franquias foram alternados."
   },
   "genres": {
     "Action": "Ação",

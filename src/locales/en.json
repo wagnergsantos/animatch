@@ -232,7 +232,18 @@
     "moreActions": "More actions",
     "done": "Apply",
     "removeFilter": "Remove filter {{label}}",
-    "genrePillsAriaLabel": "Complete filter by genre"
+  "genrePillsAriaLabel": "Complete filter by genre",
+  "legendTitle": "Term Legend",
+  "legendBadges": "Highlight Badges",
+  "legendMatch": "Match (%)",
+  "legendDiversity": "Variety",
+  "legendBadge_ACCLAIMED_desc": "Widely acclaimed by critics and community (score ≥ 8.5), even outside your preferred genres.",
+  "legendBadge_STRONG_CONSENSUS_desc": "Strong consensus between your personal taste (score ≥ 8.0) and overall community rating (score ≥ 8.0).",
+  "legendBadge_PERSONAL_BET_desc": "High predicted affinity for you, even with mixed reception or lower overall score.",
+  "legendBadge_DISCOVERY_desc": "Suggestions in genres you rarely explore, to broaden your repertoire.",
+  "legendMatch_desc": "Personalized affinity estimate (0–100%) based on genres, themes, studios, and your scores for completed anime.",
+  "legendDiversity_desc": "When enabled, reorders close-scoring recommendations to alternate genres/franchises and avoid repetition.",
+  "diversityBanner": "Feed balanced for variety — genres and franchises have been alternated."
   },
   "genres": {
     "Action": "Action",

@@ -398,6 +398,33 @@ describe('FilterBar', () => {
     )
     expect(screen.getByTestId('toggle-assistant-btn')).toHaveAttribute('aria-expanded', 'true')
   })
+
+  describe('term legend popover (#38)', () => {
+    it('renders legend button even without secondary filters and toggles popover with badges, Match and Variety', () => {
+      render(<FilterBar />)
+
+      const legendBtn = screen.getByRole('button', { name: /Legenda de termos/i })
+      expect(legendBtn).toBeInTheDocument()
+      expect(legendBtn).toHaveAttribute('aria-expanded', 'false')
+      expect(screen.queryByRole('dialog', { name: /Legenda de termos/i })).not.toBeInTheDocument()
+
+      fireEvent.click(legendBtn)
+      expect(legendBtn).toHaveAttribute('aria-expanded', 'true')
+
+      const dialog = screen.getByRole('dialog', { name: /Legenda de termos/i })
+      expect(dialog).toBeInTheDocument()
+      expect(dialog).toHaveTextContent(/Aclamado pela crítica/i)
+      expect(dialog).toHaveTextContent(/Recomendação Forte/i)
+      expect(dialog).toHaveTextContent(/Aposta Pessoal/i)
+      expect(dialog).toHaveTextContent(/Fora da Zona/i)
+      expect(dialog).toHaveTextContent(/Match \(%\)/i)
+      expect(dialog).toHaveTextContent(/Variedade/i)
+
+      fireEvent.keyDown(document, { key: 'Escape' })
+      expect(screen.queryByRole('dialog', { name: /Legenda de termos/i })).not.toBeInTheDocument()
+      expect(legendBtn).toHaveAttribute('aria-expanded', 'false')
+    })
+  })
 })
 
 

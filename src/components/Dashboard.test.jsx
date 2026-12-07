@@ -1094,6 +1094,39 @@ describe('Dashboard', () => {
         expect(screen.getByText('Long Action')).toBeInTheDocument()
       })
     })
+
+    it('displays inline diversity banner when diversify feed reorders recommendations (#38)', async () => {
+      const entries = [
+        { status: 'COMPLETED', score: 9, media: { id: 1, title: { romaji: 'Seed Action' }, genres: ['Action', 'Adventure'] } },
+        { status: 'COMPLETED', score: 8, media: { id: 2, title: { romaji: 'Seed Comedy' }, genres: ['Comedy', 'Slice of Life'] } },
+        { status: 'PLANNING', media: { id: 10, title: { romaji: 'Action Alpha' }, format: 'TV', genres: ['Action', 'Adventure'], averageScore: 86 } },
+        { status: 'PLANNING', media: { id: 11, title: { romaji: 'Action Beta' }, format: 'TV', genres: ['Action', 'Adventure'], averageScore: 85 } },
+        { status: 'PLANNING', media: { id: 12, title: { romaji: 'Action Gamma' }, format: 'TV', genres: ['Action', 'Adventure'], averageScore: 84 } },
+        { status: 'PLANNING', media: { id: 13, title: { romaji: 'Comedy Cozy' }, format: 'TV', genres: ['Comedy', 'Slice of Life'], averageScore: 83 } },
+      ]
+
+      render(
+        <Dashboard
+          allEntries={entries}
+          username="testuser"
+          onLogout={vi.fn()}
+        />
+      )
+
+      await waitFor(() => {
+        expect(screen.queryByTestId('skeleton')).not.toBeInTheDocument()
+      })
+
+      expect(screen.queryByTestId('diversity-banner')).not.toBeInTheDocument()
+
+      fireEvent.click(screen.getByRole('button', { name: /Filtros/i }))
+      fireEvent.click(screen.getByLabelText(/Diversificar feed/i))
+
+      await waitFor(() => {
+        expect(screen.getByTestId('diversity-banner')).toBeInTheDocument()
+      })
+      expect(screen.getByTestId('diversity-banner')).toHaveAttribute('role', 'status')
+    })
   })
 })
 
