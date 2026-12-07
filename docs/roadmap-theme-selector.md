@@ -71,8 +71,13 @@ Permitir que o usuário escolha entre múltiplos temas visuais (ex.: Náutica Es
 
 1. Migrar cores fixas dos `*.module.css` para tokens de `index.css` (spec `docs/archive/spec-melhoria-sistema-cores.md`, seção 5.7), priorizando por volume: `AnimeDetailDrawer`, `AnimeCard`, `LoginScreen`, `DecisionModal`, `AnimeRow`, `SettingsPage`.
 2. Criar tokens semânticos onde faltar (ex.: `--color-overlay`, `--color-scrim`, `--color-chart-*`, `--color-shadow`) em vez de reaproveitar tokens com papel diferente.
-3. **Fora do escopo de tokenização:** cores de marca de terceiros (logos de provedores/streamings) e os tokens de badge (`--badge-*`, `--match-tier-*`), que podem permanecer fixos entre temas se validados contra todos os fundos.
-4. Remover overrides `[data-theme="light"]` que se tornarem redundantes.
+3. **Consolidação cromática nos cards** (reduzir competição de famílias de cor sobre a paleta ativa):
+   - **Match tiers:** derivar uma única vez no `:root` a partir dos tokens semânticos do tema via `var()` + `color-mix(in srgb, ...)` (`--match-tier-top` → `--color-success`, `--match-tier-high` → `--color-primary`, `--match-tier-mid` → `--color-warning`), herdando automaticamente em qualquer tema novo sem repetir nos blocos `[data-palette]` (já blindados pelo teste de `error/success/warning` na Fase 3).
+   - **Provider pills (no card):** migrar de cores fixas de marca para `--color-primary-badge-bg` (ou `color-mix`) + texto `--color-primary` (hover `--color-primary` / `--color-primary-ink`).
+   - **Subscription ("Na sua assinatura"):** substituir `--subscription-badge*` por `--color-primary-badge-bg` + texto `--color-primary` (preservando a proporção 60-30-10 sem inflacionar `--color-accent`).
+   - **Franchise badge:** substituir `--indigo*` por tratamento neutro (`--color-surface` + `--color-border` + `--color-muted`/`--color-ink`), removendo `--indigo*` e `--subscription-badge*` de `index.css`.
+4. **Fora do escopo de tokenização:** logos de marca de terceiros (provedores/streamings) e, provisoriamente, os 4 badges de categoria (`--badge-acclaimed`, `--badge-personal-bet`, `--badge-consensus`, `--badge-discovery`) — decidir na revisão visual se ficam como exceção semântica documentada ou se também são reduzidos à paleta do tema.
+5. Remover overrides `[data-theme="light"]` que se tornarem redundantes.
 
 **Pronto quando:** a regex `#[0-9a-fA-F]{3,8}\b|rgba?\(\s*\d|oklch\(` nos `*.module.css` retorna apenas exceções documentadas.
 
