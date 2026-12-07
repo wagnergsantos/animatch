@@ -27,7 +27,7 @@ Divergências encontradas ao cruzar os docs com o código em `master` (`af7f66f`
 |---|---|---|---|
 | **V2 C1** PWA | 💡 Proposto | ✅ `public/manifest.json`, `public/sw.js`, registro em `src/main.jsx` | ✅ Marcado na V2 (arquivada) |
 | **RV3** Repaginada v3 (8 fases) | Sem status | ✅ `AnimeDetailDrawer`, `RowCarousel`, `GenrePillsBar`, `AssistantBox`, `feedMode` (commit `43dfa92` e seguintes) | ✅ Spec arquivada como implementada; restos viraram #37/#38 |
-| **GH #37** Ordenação Título A–Z | Aberta | ✅ `FilterBar.jsx:40` (`sort.title`) e `RecommendationGrid.jsx:139` | Validar i18n/testes e fechar |
+| **GH #37** Ordenação Título A–Z | Aberta | ✅ `FilterBar.jsx:40` (`sort.title`) e `RecommendationGrid.jsx:139` | ✅ **Concluído (07/12/2026)** — i18n sincronizado (3 idiomas), testes adicionados em `FilterBar.test.jsx` e `RecommendationGrid.test.jsx` |
 | **SE 3.6** Sprint B (badges/FAQ) | ⏳ Pendente | ✅ `ACCLAIMED` já usa nota amortecida (`calculateDampedCommunityScore`, `recommender.js:818`); FAQ reescrito sem notas de 2 casas | ✅ Marcado como concluído no SE |
 | **V2 C2** Export XML MAL | 💡 Proposto | 🟡 Existe só como CLI Python (`scripts/kitsu_to_mal_xml.py`), não no app | Manter pendente (portar para o app) |
 | **V2 B2** × **SE 2.2** | B2: propor *toggle* para reativar "Escolha pra mim" · SE 2.2: remover como código morto | `DecisionModal` removido; `FloatingRandomizerButton` removido; `decision.js` removido | ✅ **Decidido & Concluído (Onda 0, 07/12/2026)**: Remover — `AssistantBox` substitui |
@@ -81,7 +81,7 @@ flowchart TD
     W0a["Sync docs × código"]
     W0b["#36 remover hook depreciado"]
     W0c["Decisão B2 × SE 2.2"]
-    W0d["Fechar #37 / SE 3.6"]
+    W0d["✅ #37 / SE 3.6 fechado"]
     W0e["PF A0 medições → G1/G2"]
   end
   subgraph O1["Onda 1 — Quick wins + domínio (≈1 semana)"]
@@ -130,7 +130,7 @@ flowchart TD
 
 | # | Item | Origem | Por que agora |
 |---|---|---|---|
-| 0.1 | ~~Atualizar status nos docs~~ ✅ (feito em 06/12/2026, ver §6) · fechar #37 após conferir i18n/testes · ~~atualizar comentários do código que citavam `docs/roadmap_v2.md`~~ ✅ | GH, código | Evita replanejar o que já existe |
+| 0.1 | ~~Atualizar status nos docs~~ ✅ (feito em 06/12/2026, ver §6) · ~~fechar #37 após conferir i18n/testes~~ ✅ (07/12/2026) · ~~atualizar comentários do código que citavam `docs/roadmap_v2.md`~~ ✅ | GH, código | Evita replanejar o que já existe |
 | 0.2 | **Decidir B2 × SE 2.2**: ✅ **Concluído (07/12/2026)** — Removidos `DecisionModal`, `FloatingRandomizerButton`, `decision.js`, testes e estado no `Dashboard.jsx`; `AssistantBox` da RV3 substitui | V2, SE | Os dois docs diziam coisas opostas; o `AssistantBox` tornou o modal redundante. Decisão: remover. |
 | 0.3 | **#36 remover `useRecommendationPipeline` e testes**: ✅ **Concluído (07/12/2026)** — Removidos `useRecommendationPipeline.js` e `useRecommendationPipeline.test.js`; `Dashboard.jsx` já usava `useProgressiveRecommendationPipeline` | GH | Dívida pequena; reduz superfície antes de mexer no pipeline (A3/MAP) |
 | 0.4 | A0: preencher baseline (cenários A/B, throttle 4x) e decidir G1/G2 | PF | Só medição; desbloqueia ou descarta A3 e Worker de vez |
@@ -199,7 +199,7 @@ flowchart TD
 | **roadmap_monetizacao_adsense** | AD3, AD4, AD5, AD6 | 3, 5 |
 | **spec-anime-map-ponte** | Patches 1–5 | 2, 5 |
 | **roadmap-theme-selector** | Fases 1–5 (F1+F3 fundação/CI, F4+5.1 seletor/Abissal, F2+F5 condicional) | 1, 4, 5 |
-| **repaginada v3** | Concluída; restos em #37 (fechar) e #38 | 0, 1, 4 |
+| **repaginada v3** | Concluída; resto em #38 | 0, 1, 4 |
 | **seguranca_privacidade** | Concluído; revisar CSP/política nas Ondas 3 e 5 | — |
 
 ## 5. Próximos passos práticos

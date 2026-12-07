@@ -82,6 +82,33 @@ describe('RecommendationGrid', () => {
     })
   })
 
+  describe('title sorting', () => {
+    it('sorts by title (A-Z) alphabetically', () => {
+      const mockRecs = [
+        { id: 1, title: 'Zeta', predictedScore: 8.5, communityScore: 8.0 },
+        { id: 2, title: 'Alpha', predictedScore: 8.5, communityScore: 8.0 },
+        { id: 3, title: 'Beta', predictedScore: 8.5, communityScore: 8.0 },
+      ]
+      render(<RecommendationGrid isLoading={false} recommendations={mockRecs} sortBy="title" />)
+      const titles = screen.getAllByRole('heading', { level: 3 }).map((el) => el.textContent)
+      expect(titles).toEqual(['Alpha', 'Beta', 'Zeta'])
+    })
+
+    it('sorts case-insensitively (localeCompare default behavior)', () => {
+      const mockRecs = [
+        { id: 1, title: 'anime', predictedScore: 8.5, communityScore: 8.0 },
+        { id: 2, title: 'Anime', predictedScore: 8.5, communityScore: 8.0 },
+        { id: 3, title: 'Beta', predictedScore: 8.5, communityScore: 8.0 },
+      ]
+      render(<RecommendationGrid isLoading={false} recommendations={mockRecs} sortBy="title" />)
+      const titles = screen.getAllByRole('heading', { level: 3 }).map((el) => el.textContent)
+      // localeCompare in most locales sorts case-insensitively
+      expect(titles[0]).toMatch(/^(anime|Anime)$/)
+      expect(titles[1]).toMatch(/^(anime|Anime)$/)
+      expect(titles[2]).toBe('Beta')
+    })
+  })
+
   it('renders AnimeRow components when viewMode is list', () => {
     const mockRecs = [
       { id: 1, title: 'List Anime 1', predictedScore: 8.5, communityScore: 8.0, coverImage: '' },

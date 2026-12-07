@@ -104,6 +104,22 @@ describe('FilterBar', () => {
     expect(onSortChange).toHaveBeenCalledWith('year_desc')
   })
 
+  it('renders title (A-Z) sort option in sort selector', () => {
+    const onSortChange = vi.fn()
+    render(
+      <FilterBar
+        sortBy="predicted"
+        onSortChange={onSortChange}
+      />
+    )
+
+    expect(screen.getByText('Título (A-Z)')).toBeInTheDocument()
+
+    const sortSelect = screen.getByDisplayValue('Score previsto')
+    fireEvent.change(sortSelect, { target: { value: 'title' } })
+    expect(onSortChange).toHaveBeenCalledWith('title')
+  })
+
   it('calls onSeasonOnlyChange when season toggle is clicked', () => {
     const handleSeasonChange = vi.fn()
     render(
