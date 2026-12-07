@@ -39,7 +39,7 @@ Divergências encontradas ao cruzar os docs com o código em `master` (`af7f66f`
 
 | ID | Item | Origem | Esforço | Tipo |
 |---|---|---|---|---|
-| #36 | Remover hook depreciado `useRecommendationPipeline` | GH | P | Dívida técnica |
+| #36 | Remover hook depreciado `useRecommendationPipeline` | GH | P | ✅ Concluído (Onda 0, 07/12/2026): Removido — `useProgressiveRecommendationPipeline` substitui |
 | B2/2.2 | Decisão: reativar "Escolha pra mim" via toggle **ou** remover `DecisionModal`/`decision.js`/`FloatingRandomizerButton` | V2 + SE | P | ✅ Concluído (Onda 0, 07/12/2026): Removido — `AssistantBox` substitui |
 | A0 | Medições de baseline (Gates G1/G2) | PF | P (só medição) | Perf |
 | #38 | Legenda de selos/onboarding, nota de "Variedade" reordenada, snackbar de *undo* | GH (resto RV3) | P–M | UX |
@@ -132,7 +132,7 @@ flowchart TD
 |---|---|---|---|
 | 0.1 | ~~Atualizar status nos docs~~ ✅ (feito em 06/12/2026, ver §6) · fechar #37 após conferir i18n/testes · ~~atualizar comentários do código que citavam `docs/roadmap_v2.md`~~ ✅ | GH, código | Evita replanejar o que já existe |
 | 0.2 | **Decidir B2 × SE 2.2**: ✅ **Concluído (07/12/2026)** — Removidos `DecisionModal`, `FloatingRandomizerButton`, `decision.js`, testes e estado no `Dashboard.jsx`; `AssistantBox` da RV3 substitui | V2, SE | Os dois docs diziam coisas opostas; o `AssistantBox` tornou o modal redundante. Decisão: remover. |
-| 0.3 | #36 remover `useRecommendationPipeline` e testes | GH | Dívida pequena; reduz superfície antes de mexer no pipeline (A3/MAP) |
+| 0.3 | **#36 remover `useRecommendationPipeline` e testes**: ✅ **Concluído (07/12/2026)** — Removidos `useRecommendationPipeline.js` e `useRecommendationPipeline.test.js`; `Dashboard.jsx` já usava `useProgressiveRecommendationPipeline` | GH | Dívida pequena; reduz superfície antes de mexer no pipeline (A3/MAP) |
 | 0.4 | A0: preencher baseline (cenários A/B, throttle 4x) e decidir G1/G2 | PF | Só medição; desbloqueia ou descarta A3 e Worker de vez |
 
 ### Onda 1 — Quick wins e domínio próprio

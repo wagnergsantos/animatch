@@ -36,7 +36,7 @@
 SPA React 19 + Vite 5, JavaScript/JSX puro, **sem React Router**: `src/App.jsx` controla o fluxo pelo estado `screen` (`login`, `loading`, `dashboard`, `settings`, `statistics`) e por modais.
 
 - `src/api/providers/`: adapters que normalizam AniList (GraphQL), Kitsu (REST) e MAL ao mesmo formato de anime. MAL **sempre** passa por proxy (CORS): `supabase/functions/mal-proxy/index.ts` (dev/Supabase) e `functions/api/mal-proxy.ts` (Cloudflare Pages). Alterações no proxy devem ser mantidas nas duas implementações.
-- `src/logic/`: domínio puro (recommender, ensemble, similarity, diversity, decision, analytics, statistics, streaming, wrappedGenerator), com testes `*.test.js` ao lado do código; orquestrado na UI por `src/hooks/useRecommendationPipeline`.
+- `src/logic/`: domínio puro (recommender, ensemble, similarity, diversity, analytics, statistics, streaming, wrappedGenerator), com testes `*.test.js` ao lado do código; orquestrado na UI por `src/hooks/useProgressiveRecommendationPipeline`.
 - Cache em 3 níveis: memória (`cache/apiCache.js`) → IndexedDB (`cache/idbCache.js`) → Supabase (`cache/cloudListSync.js`, tabelas `user_anime_lists`/`user_settings` com RLS). Migrações SQL ficam em `supabase/`.
 - `src/auth/AuthContext`: sessão via Supabase Auth.
 

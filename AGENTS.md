@@ -23,7 +23,7 @@ src/
 ├── auth/            # AuthContext, gerenciamento de sessão e integração com Supabase Auth
 ├── cache/           # Estratégia de cache em 3 níveis (Memória, IndexedDB e Supabase)
 ├── components/      # Componentes UI organizados com CSS Modules correspondentes (*.module.css)
-├── hooks/           # Hooks reutilizáveis (useRecommendationPipeline, useAsyncAction, useModalFocusTrap)
+├── hooks/           # Hooks reutilizáveis (useProgressiveRecommendationPipeline, useAsyncAction, useModalFocusTrap)
 ├── lib/             # Utilitários (sanitização, detecção de idioma, medição de performance)
 ├── locales/         # Dicionários de internacionalização i18next (pt-BR, en, ja)
 └── logic/           # Core de domínio (recommender, ensemble, analytics, statistics)
