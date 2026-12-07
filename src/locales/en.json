@@ -130,22 +130,6 @@
     "reset_password_sent": "We sent a password reset link to your email.",
     "reset_email_required": "Enter your email above to receive the password reset link."
   },
-  "decision": {
-    "title": "Choose for me",
-    "fab_aria": "Choose for me (Decision Mode)",
-    "mode_best": "🎯 Best Match",
-    "mode_best_desc": "The #1 anime with highest compatibility from your profile.",
-    "mode_surprise": "🎲 Surprise Me",
-    "mode_surprise_desc": "Out of your comfort zone: under-explored genres with high ratings.",
-    "mode_quick": "⚡ Start Today",
-    "mode_quick_desc": "Short anime (≤ 24 eps) available on your streaming services.",
-    "pick_another": "🎲 Pick another",
-    "watch_now": "Watch on {{service}}",
-    "no_streaming": "No direct streaming link",
-    "no_results": "No anime found for this strategy.",
-    "close": "Close",
-    "compatibility": "Compatibility: {{percent}}%"
-  },
   "providers": {
     "anilist": "AniList",
     "kitsu": "Kitsu",

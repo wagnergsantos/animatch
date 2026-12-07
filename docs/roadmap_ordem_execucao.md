@@ -30,7 +30,7 @@ Divergências encontradas ao cruzar os docs com o código em `master` (`af7f66f`
 | **GH #37** Ordenação Título A–Z | Aberta | ✅ `FilterBar.jsx:40` (`sort.title`) e `RecommendationGrid.jsx:139` | Validar i18n/testes e fechar |
 | **SE 3.6** Sprint B (badges/FAQ) | ⏳ Pendente | ✅ `ACCLAIMED` já usa nota amortecida (`calculateDampedCommunityScore`, `recommender.js:818`); FAQ reescrito sem notas de 2 casas | ✅ Marcado como concluído no SE |
 | **V2 C2** Export XML MAL | 💡 Proposto | 🟡 Existe só como CLI Python (`scripts/kitsu_to_mal_xml.py`), não no app | Manter pendente (portar para o app) |
-| **V2 B2** × **SE 2.2** | B2: propor *toggle* para reativar "Escolha pra mim" · SE 2.2: remover como código morto | `DecisionModal` ainda importado em `Dashboard.jsx`; `FloatingRandomizerButton` comentado; `it.skip` em `Dashboard.test.jsx:446` | **Conflito — decidir** (ver Onda 0; referenciado no SE 2.2) |
+| **V2 B2** × **SE 2.2** | B2: propor *toggle* para reativar "Escolha pra mim" · SE 2.2: remover como código morto | `DecisionModal` removido; `FloatingRandomizerButton` removido; `decision.js` removido | ✅ **Decidido & Concluído (Onda 0, 07/12/2026)**: Remover — `AssistantBox` substitui |
 | **MAP** Fase 3 (TMDB) × **AD** (AdSense) | — | — | Licença TMDB é **não comercial**: conflita com monetização. Decidir antes de qualquer uma das duas |
 
 ---
@@ -40,7 +40,7 @@ Divergências encontradas ao cruzar os docs com o código em `master` (`af7f66f`
 | ID | Item | Origem | Esforço | Tipo |
 |---|---|---|---|---|
 | #36 | Remover hook depreciado `useRecommendationPipeline` | GH | P | Dívida técnica |
-| B2/2.2 | Decisão: reativar "Escolha pra mim" via toggle **ou** remover `DecisionModal`/`decision.js`/`FloatingRandomizerButton` | V2 + SE | P | Dívida/Produto |
+| B2/2.2 | Decisão: reativar "Escolha pra mim" via toggle **ou** remover `DecisionModal`/`decision.js`/`FloatingRandomizerButton` | V2 + SE | P | ✅ Concluído (Onda 0, 07/12/2026): Removido — `AssistantBox` substitui |
 | A0 | Medições de baseline (Gates G1/G2) | PF | P (só medição) | Perf |
 | #38 | Legenda de selos/onboarding, nota de "Variedade" reordenada, snackbar de *undo* | GH (resto RV3) | P–M | UX |
 | 4.3 | Histórico de busca recente no IndexedDB | SE (Sprint E) | P | UX |
@@ -131,7 +131,7 @@ flowchart TD
 | # | Item | Origem | Por que agora |
 |---|---|---|---|
 | 0.1 | ~~Atualizar status nos docs~~ ✅ (feito em 06/12/2026, ver §6) · fechar #37 após conferir i18n/testes · ~~atualizar comentários do código que citavam `docs/roadmap_v2.md`~~ ✅ | GH, código | Evita replanejar o que já existe |
-| 0.2 | **Decidir B2 × SE 2.2**: recomendação = **remover** `DecisionModal`, `FloatingRandomizerButton`, `decision.js` e o `it.skip`; o `AssistantBox` da RV3 já cobre "o que assistir hoje" | V2, SE | Os dois docs dizem coisas opostas; o `AssistantBox` tornou o modal redundante |
+| 0.2 | **Decidir B2 × SE 2.2**: ✅ **Concluído (07/12/2026)** — Removidos `DecisionModal`, `FloatingRandomizerButton`, `decision.js`, testes e estado no `Dashboard.jsx`; `AssistantBox` da RV3 substitui | V2, SE | Os dois docs diziam coisas opostas; o `AssistantBox` tornou o modal redundante. Decisão: remover. |
 | 0.3 | #36 remover `useRecommendationPipeline` e testes | GH | Dívida pequena; reduz superfície antes de mexer no pipeline (A3/MAP) |
 | 0.4 | A0: preencher baseline (cenários A/B, throttle 4x) e decidir G1/G2 | PF | Só medição; desbloqueia ou descarta A3 e Worker de vez |
 
@@ -193,8 +193,8 @@ flowchart TD
 
 | Roadmap | Pendente real | Onda(s) |
 |---|---|---|
-| **roadmap_v2** | B2 (decisão), C2, C3, C4, C5, C6, C7, C8, CF5, B3 | 0, 1, 4, 5 |
-| **ROADMAP_SCORING_ENGINE** | 2.2 (decisão), 2.3, 4.3 (3.6 só conferência) | 0, 1, 4 |
+| **roadmap_v2** | ~~B2 (decisão)~~ ✅, C2, C3, C4, C5, C6, C7, C8, CF5, B3 | 0, 1, 4, 5 |
+| **ROADMAP_SCORING_ENGINE** | ~~2.2 (decisão)~~ ✅, 2.3, 4.3 (3.6 só conferência) | 0, 1, 4 |
 | **roadmap_performance** | A0 (medição), A3 e Worker condicionais | 0, 5 |
 | **roadmap_monetizacao_adsense** | AD3, AD4, AD5, AD6 | 3, 5 |
 | **spec-anime-map-ponte** | Patches 1–5 | 2, 5 |
@@ -206,7 +206,7 @@ flowchart TD
 
 1. Executar a Onda 0 e atualizar os status neste documento e nos roadmaps ativos de origem.
 2. Criar issues no GitHub para os itens das Ondas 1–4 que ainda não têm issue (`gh issue create`), referenciando este documento.
-3. Registrar as duas decisões bloqueantes (B2 × SE 2.2 e AdSense × TMDB) em seus roadmaps de origem.
+3. Registrar decisão bloqueante (AdSense × TMDB) em seu roadmap de origem.
 
 ---
 

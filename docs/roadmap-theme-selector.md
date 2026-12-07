@@ -26,7 +26,7 @@ Permitir que o usuário escolha entre múltiplos temas visuais (ex.: Náutica Es
 - `src/components/SettingsPage.jsx:628-663`: controle segmentado Claro/Escuro/Sistema.
 - `src/components/ThemeToggle.jsx`: usado em `LoginScreen.jsx:163`, alterna claro/escuro.
 - `index.html`: sem script antes do React → *flash* do tema escuro para quem usa o claro.
-- ~600 cores fixas (`#hex`, `rgba()`, `oklch()`) em `src/components/*.module.css` (maiores: `AnimeDetailDrawer` 109, `AnimeCard` 92, `LoginScreen` 50, `DecisionModal` 45, `AnimeRow` 43, `SettingsPage` 42).
+- ~600 cores fixas (`#hex`, `rgba()`, `oklch()`) em `src/components/*.module.css` (maiores: `AnimeDetailDrawer` 109, `AnimeCard` 92, `LoginScreen` 50, `AnimeRow` 43, `SettingsPage` 42).
 
 ## 4. Fases
 
@@ -69,7 +69,7 @@ Permitir que o usuário escolha entre múltiplos temas visuais (ex.: Náutica Es
 
 ### Fase 2 — Tokenização das cores fixas (pré-requisito para paletas não azuladas)
 
-1. Migrar cores fixas dos `*.module.css` para tokens de `index.css` (spec `docs/archive/spec-melhoria-sistema-cores.md`, seção 5.7), priorizando por volume: `AnimeDetailDrawer`, `AnimeCard`, `LoginScreen`, `DecisionModal`, `AnimeRow`, `SettingsPage`.
+1. Migrar cores fixas dos `*.module.css` para tokens de `index.css` (spec `docs/archive/spec-melhoria-sistema-cores.md`, seção 5.7), priorizando por volume: `AnimeDetailDrawer`, `AnimeCard`, `LoginScreen`, `AnimeRow`, `SettingsPage`.
 2. Criar tokens semânticos onde faltar (ex.: `--color-overlay`, `--color-scrim`, `--color-chart-*`, `--color-shadow`) em vez de reaproveitar tokens com papel diferente.
 3. **Consolidação cromática nos cards** (reduzir competição de famílias de cor sobre a paleta ativa):
    - **Match tiers:** derivar uma única vez no `:root` a partir dos tokens semânticos do tema via `var()` + `color-mix(in srgb, ...)` (`--match-tier-top` → `--color-success`, `--match-tier-high` → `--color-primary`, `--match-tier-mid` → `--color-warning`), herdando automaticamente em qualquer tema novo sem repetir nos blocos `[data-palette]` (já blindados pelo teste de `error/success/warning` na Fase 3).

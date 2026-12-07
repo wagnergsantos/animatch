@@ -9,7 +9,7 @@ Guia de contexto, arquitetura e convenções técnicas para agentes de IA operan
 O **Animatch** é uma Single Page Application (SPA) para recomendação e análise de animes a partir do histórico de usuários em provedores externos (AniList, Kitsu e MyAnimeList).
 
 - **Stack**: React 19 (`react`, `react-dom`), Vite 5, CSS Modules (`*.module.css`), plain JavaScript/JSX.
-- **Navegação & Telas**: SPA sem React Router. O controle de fluxo reside em `src/App.jsx` através do estado `screen` (`login`, `loading`, `dashboard`, `settings`, `statistics`) e gerenciamento de modais (`AnimeDetailModal`, `DecisionModal`, `WrappedModal`, `AuthModal`, etc.).
+- **Navegação & Telas**: SPA sem React Router. O controle de fluxo reside em `src/App.jsx` através do estado `screen` (`login`, `loading`, `dashboard`, `settings`, `statistics`) e gerenciamento de modais (`AnimeDetailModal`, `WrappedModal`, `AuthModal`, etc.).
 - **Backend & BaaS**: Supabase (PostgreSQL com RLS, Autenticação e Edge Functions) + Cloudflare Pages Functions.
 
 ---
@@ -26,7 +26,7 @@ src/
 ├── hooks/           # Hooks reutilizáveis (useRecommendationPipeline, useAsyncAction, useModalFocusTrap)
 ├── lib/             # Utilitários (sanitização, detecção de idioma, medição de performance)
 ├── locales/         # Dicionários de internacionalização i18next (pt-BR, en, ja)
-└── logic/           # Core de domínio (recommender, ensemble, analytics, decision, statistics)
+└── logic/           # Core de domínio (recommender, ensemble, analytics, statistics)
 ```
 
 ---

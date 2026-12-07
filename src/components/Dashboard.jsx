@@ -15,8 +15,6 @@ import ResultsActions from './ResultsActions.jsx'
 import StatisticsPage from './StatisticsPage.jsx'
 import GenreRecommendationModal from './GenreRecommendationModal.jsx'
 import SettingsPage from './SettingsPage.jsx'
-// import FloatingRandomizerButton from './FloatingRandomizerButton.jsx'
-import DecisionModal from './DecisionModal.jsx'
 import AnimeDetailDrawer from './AnimeDetailDrawer.jsx'
 import GenrePillsBar from './GenrePillsBar.jsx'
 import AssistantBox from './AssistantBox.jsx'
@@ -106,7 +104,6 @@ export default function Dashboard({
   const [isStreamingOnly, setIsStreamingOnly] = useState(false)
   const [isDiversityEnabled, setIsDiversityEnabled] = useState(false)
   const [similarTargetAnime, setSimilarTargetAnime] = useState(null)
-  const [isDecisionModalOpen, setIsDecisionModalOpen] = useState(false)
   const [selectedAnimeDetail, setSelectedAnimeDetail] = useState(null)
   const [selectedTriggerRef, setSelectedTriggerRef] = useState(null)
   const [modalGenre, setModalGenre] = useState(null)
@@ -721,23 +718,6 @@ export default function Dashboard({
       </main>
 
       <InstitutionalFooter onOpenLegalModal={onOpenLegalModal} />
-
-      {/* Botão "Escolha pra mim" temporariamente comentado. Reativar via toggle ou remover: decisão pendente na Onda 0 de docs/roadmap_ordem_execucao.md. */}
-      {/* {activeTab === 'recommendations' && recommendations.length > 0 && (
-        <FloatingRandomizerButton
-          onClick={() => setIsDecisionModalOpen(true)}
-          count={recommendations.length}
-        />
-      )} */}
-
-      <DecisionModal
-        isOpen={isDecisionModalOpen}
-        onClose={() => setIsDecisionModalOpen(false)}
-        recommendations={recommendations}
-        subscriptions={subscriptions}
-        titlePref={titlePref}
-        onSelectAnime={(anime) => setSelectedAnimeDetail(anime)}
-      />
 
       {selectedAnimeDetail && (
         <AnimeDetailDrawer

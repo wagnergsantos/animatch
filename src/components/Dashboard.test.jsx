@@ -442,28 +442,6 @@ describe('Dashboard', () => {
     expect(screen.queryByText('Old Anime')).not.toBeInTheDocument()
   })
 
-  // Teste pulado: botão FloatingRandomizerButton temporariamente comentado na UI (decisão pendente na Onda 0 de docs/roadmap_ordem_execucao.md).
-  it.skip('renders FloatingRandomizerButton and opens and closes DecisionModal', async () => {
-    render(<Dashboard allEntries={mockEntries} username="testuser" onLogout={vi.fn()} />)
-
-    await waitFor(() => {
-      expect(screen.queryByTestId('skeleton')).not.toBeInTheDocument()
-    })
-
-    const fab = screen.getByRole('button', { name: /Modo Decisão|Decision Mode/i })
-    expect(fab).toBeInTheDocument()
-
-    fireEvent.click(fab)
-
-    const modalTitle = screen.getByRole('heading', { name: /Escolha pra mim/i })
-    expect(modalTitle).toBeInTheDocument()
-
-    const closeBtn = screen.getByRole('button', { name: /Fechar/i })
-    fireEvent.click(closeBtn)
-
-    expect(screen.queryByRole('heading', { name: /Escolha pra mim/i })).not.toBeInTheDocument()
-  })
-
   it('filters recommendations by streaming subscriptions when isStreamingOnly toggle is enabled', async () => {
     const entriesWithStreaming = [
       { status: 'COMPLETED', score: 9, media: { id: 1, title: { romaji: 'A' }, genres: ['Action'] } },

@@ -112,9 +112,9 @@ Este documento consolida todas as melhorias técnicas, matemáticas e de interfa
 
 ### 2.2 Runner-ups / Top 3 Alternativas no Modal de Decisão
 - **Origem**: [Fonte A] `anime_repository.dart` (`alts = ranked.skip(1).take(3)`).
-- **Status**: ❌ **Descartado / Código Morto** (Deliberação Técnica). Remoção de `DecisionModal`/`decision.js`/`FloatingRandomizerButton` aguarda decisão na Onda 0 de [roadmap_ordem_execucao.md](./roadmap_ordem_execucao.md) (conflitava com a proposta de reativação via toggle do antigo B2).
-- **Racional**: O botão de acionamento ("Escolha pra mim" / `FloatingRandomizerButton`) foi desativado no `Dashboard.jsx`. O modal e a lógica de decisão tornaram-se código inerte a ser removido.
-- **Arquivos**: `src/components/DecisionModal.jsx`, `src/logic/decision.js`.
+- **Status**: ✅ **Removido** (Onda 0, 07/12/2026). Código morto eliminado: `DecisionModal`/`decision.js`/`FloatingRandomizerButton` removidos. Decisão registrada em [roadmap_ordem_execucao.md](./roadmap_ordem_execucao.md#onda-0---saneamento-pré-requisito-de-tudo) (B2 × SE 2.2: remover — `AssistantBox` substitui).
+- **Racional**: O botão de acionamento ("Escolha pra mim" / `FloatingRandomizerButton`) foi desativado no `Dashboard.jsx`. O modal e a lógica de decisão tornaram-se código inerte. O `AssistantBox` na `FilterBar` (botão 🎯 "O que assistir hoje?") já cobre o caso de uso com filtros de tempo + vibe e contagem de matches.
+- **Arquivos removidos**: `src/components/DecisionModal.jsx`, `src/components/DecisionModal.module.css`, `src/components/DecisionModal.test.jsx`, `src/components/FloatingRandomizerButton.jsx`, `src/components/FloatingRandomizerButton.module.css`, `src/components/FloatingRandomizerButton.test.jsx`, `src/logic/decision.js`, `src/logic/decision.test.js`.
 
 ### 2.3 Explicabilidade Dinâmica por Fator Dominante
 - **Origem**: [Fonte A] `scoring_engine.dart` (`dominantFactor`).
@@ -203,7 +203,7 @@ Este documento consolida todas as melhorias técnicas, matemáticas e de interfa
 
 ## Plano de Execução
 
-> Pendências deste documento (2.2 remoção de código morto, 2.3 fator dominante semântico, 4.2/A3 cache de recomendações e 4.3 histórico de busca) foram consolidadas, com ordem e dependências, em [roadmap_ordem_execucao.md](./roadmap_ordem_execucao.md).
+> Pendências deste documento (~~2.2 remoção de código morto~~ ✅ Concluída 07/12/2026, 2.3 fator dominante semântico, 4.2/A3 cache de recomendações e 4.3 histórico de busca) foram consolidadas, com ordem e dependências, em [roadmap_ordem_execucao.md](./roadmap_ordem_execucao.md).
 
 | Sprint | Conteúdo | Status |
 | :--- | :--- | :--- |

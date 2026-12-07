@@ -68,7 +68,6 @@ export default defineConfig({
             './src/logic/ensemble.js',
             './src/logic/similarity.js',
             './src/logic/diversity.js',
-            './src/logic/decision.js',
             './src/logic/analytics.js',
             './src/logic/statistics.js',
             './src/logic/streaming.js',
