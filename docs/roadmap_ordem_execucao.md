@@ -11,6 +11,7 @@
 | **PF** | [roadmap_performance.md](./roadmap_performance.md) |
 | **AD** | [roadmap_monetizacao_adsense.md](./roadmap_monetizacao_adsense.md) |
 | **MAP** | [spec-anime-map-ponte.md](./spec-anime-map-ponte.md) |
+| **TH** | [roadmap-theme-selector.md](./roadmap-theme-selector.md) |
 | **RV3** | [archive/repaginada/spec-repaginada-v3.md](./archive/repaginada/spec-repaginada-v3.md) (arquivado — implementado) |
 | **GH** | GitHub Issues abertas |
 
@@ -46,6 +47,7 @@ Divergências encontradas ao cruzar os docs com o código em `master` (`af7f66f`
 | CF5 | Domínio próprio (Cloudflare Registrar) + canonical/og:url/sitemap/robots/CSP/Supabase redirects | V2 §6 | P | Infra |
 | C2 | Exportação XML (formato MAL) dentro do app | V2 | P | Produto |
 | C8 | Social login Discord/Twitch (Supabase Auth) | V2 | P | Produto |
+| TH F1+F3 | Fundação de temas (fonte única `settings.theme`, migração legados, anti-flash, teste WCAG no CI) | TH | P | Dívida/Qualidade |
 | MAP P1+P2 | `anime-map.json` (ETL Fribb + AniList, Action) + identidade/franquias no cliente | MAP | M–A | Dados/Fundação |
 | AD3 | CMP + Google Consent Mode v2 + link de revogação | AD | M | Monetização/Legal |
 | AD4 | `ads.txt`, CSP do Google Ads, snippet de verificação | AD | P | Monetização |
@@ -58,6 +60,8 @@ Divergências encontradas ao cruzar os docs com o código em `master` (`af7f66f`
 | A3 | Cache de recomendações pontuadas no IDB | PF | M | Perf (condicional G1) |
 | C1-PF | Web Worker para scoring | PF | M | Perf (condicional G2) |
 | 2.3 | Fator dominante semântico (`taste/community/anchor/discovery`) | SE | P | Explicabilidade |
+| TH F4+5.1 | Seletor de temas na UI (Configurações) + `abyss-dark` (OLED) | TH | P–M | Produto/UX |
+| TH F2+F5 | Tokenização de ~600 cores fixas + novas paletas não azuladas (Sakura, Cyberpunk, Matcha) | TH | M–A | UX (condicional demanda) |
 | MAP P3+P4 | TMDB (sinopse pt-BR, backdrop, streaming por região) | MAP | M | Enriquecimento (condicional licença) |
 | MAP P5 | Simkl (somente leitura) | MAP | M–A | Provider (condicional demanda) |
 | #21 / B3 | Comparação de perfil entre dois usuários | V2 + GH | M | Produto (condicional demanda) |
@@ -86,6 +90,7 @@ flowchart TD
     W1c["SE 4.3 histórico de busca"]
     W1d["C2 export XML MAL"]
     W1e["C8 login Discord/Twitch"]
+    W1f["TH F1+F3 fundação tema + CI WCAG"]
   end
   subgraph O2["Onda 2 — Fundação de identidade (≈1–2 semanas)"]
     W2a["MAP Patch 1: ETL + Action"]
@@ -101,6 +106,7 @@ flowchart TD
     W4b["C4 feedback 👍/👎 + undo"]
     W4c["C3 Watch Queue"]
     W4d["C6 pós-conclusão"]
+    W4e["TH F4+5.1 seletor UI + abyss-dark"]
   end
   subgraph O5["Onda 5 — Condicionais"]
     W5a["PF A3 (se G1)"]
@@ -108,8 +114,11 @@ flowchart TD
     W5c["MAP TMDB (se licença ok)"]
     W5d["MAP Simkl / B3 / C7 (se demanda)"]
     W5e["AD6 (pós-analytics)"]
+    W5f["TH F2+F5 cores fixas + novas paletas"]
   end
+  W0c -. "menos CSS fixo" .-> W5f
   W0e --> W5a & W5b
+  W1f --> W4e --> W5f
   W1a --> W1e & W3a
   W1d -. "mal_id resolvido" .-> W2b
   W2b --> W4a & W4d & W5c & W5d
@@ -135,6 +144,7 @@ flowchart TD
 | 1.3 | SE 4.3 histórico de busca no IDB | SE | Pequeno, isolado; incluir na limpeza `clearAllLocalData()` (LGPD) |
 | 1.4 | C2 export XML MAL no app | V2 | Portar a lógica de `scripts/kitsu_to_mal_xml.py` para JS junto do `ExportSnapshotButton`. Fallback por título pode ser trocado pelo `anime-map` na Onda 2 |
 | 1.5 | C8 login Discord/Twitch | V2 | Nativo no Supabase; fazer **depois** de 1.1 para registrar redirects já no domínio final |
+| 1.6 | TH F1 + F3: fundação de temas + teste de contraste | TH | Esforço P; elimina estado duplicado (`STORAGE_KEYS.THEME` em 3 lugares), remove flash no tema claro e blinda WCAG 2.2 AA no CI. Não bloqueia domínio/MAP/AdSense |
 
 ### Onda 2 — Fundação de identidade e franquias
 
@@ -162,6 +172,7 @@ flowchart TD
 | 4.3 | C3 Watch Queue | V2 | Mesmo mecanismo de persistência de C4; drag-and-drop acessível por teclado |
 | 4.4 | C6 recomendações pós-conclusão | V2 | Reaproveita `similarity.js` + detecção de novos `COMPLETED` no sync |
 | 4.5 | SE 2.3 fator dominante semântico | SE | Pequeno; pode acompanhar qualquer ajuste no Drawer |
+| 4.6 | TH F4 + 5.1: seletor de temas na UI + `abyss-dark` (OLED) | TH | Depende só de 1.6 (não depende da Fase 2 nem de MAP); entrega personalização visual com baixo custo |
 
 ### Onda 5 — Condicionais (só com gatilho atendido)
 
@@ -174,6 +185,7 @@ flowchart TD
 | #21 B3 comparação de perfis | V2, GH | Demanda validada; fica mais simples após MAP P2 |
 | C7 calendário "Airing Now" | V2 | Nice-to-have; reaproveita `feedMode: 'season'` |
 | AD6 formulário abaixo do hero | AD | Dados de analytics consolidados |
+| TH F2+F5 tokenização (~600 cores fixas) + novas paletas | TH | Demanda por temas não azulados (Sakura/Cyberpunk/Matcha); fazer após Onda 0.2 (evita tokenizar `DecisionModal` se removido) |
 
 ---
 
@@ -186,6 +198,7 @@ flowchart TD
 | **roadmap_performance** | A0 (medição), A3 e Worker condicionais | 0, 5 |
 | **roadmap_monetizacao_adsense** | AD3, AD4, AD5, AD6 | 3, 5 |
 | **spec-anime-map-ponte** | Patches 1–5 | 2, 5 |
+| **roadmap-theme-selector** | Fases 1–5 (F1+F3 fundação/CI, F4+5.1 seletor/Abissal, F2+F5 condicional) | 1, 4, 5 |
 | **repaginada v3** | Concluída; restos em #37 (fechar) e #38 | 0, 1, 4 |
 | **seguranca_privacidade** | Concluído; revisar CSP/política nas Ondas 3 e 5 | — |
 
@@ -206,6 +219,8 @@ flowchart TD
 | `roadmap_performance.md` | 🟢 Ativo | Gates G1/G2 e specs de A3/Worker |
 | `roadmap_monetizacao_adsense.md` | 🟢 Ativo | AD3–AD6 |
 | `spec-anime-map-ponte.md` | 🟢 Ativo (spec) | Patches 1–5 |
+| `roadmap-theme-selector.md` | 🟢 Ativo | Seletor de temas (Fases 1–5) |
+| `archive/spec-melhoria-sistema-cores.md` | 🗄️ Arquivado | Paleta náutica 60-30-10 implementada (`8406b23`) |
 | `archive/roadmap_v2.md` | 🗄️ Arquivado | Pendências (B2, B3, C2–C8, CF5) migradas para cá; §5/§6 substituídas por link |
 | `archive/repaginada/` | 🗄️ Arquivado | Repaginada v3 implementada |
 | `archive/seguranca_privacidade.md` | 🗄️ Arquivado | S1–S4 e L1–L5 100% concluídos |
