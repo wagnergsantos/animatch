@@ -65,7 +65,7 @@ Para minimizar requisições a APIs externas e contornar rate limits:
 ## 6. Gestão de Tarefas e Backlog
 
 - **GitHub Issues**: Fonte da verdade para backlog, tarefas ativas e bugs.
-- **GitHub CLI (`gh`)**: Agentes devem utilizar o `gh` para consultar e gerenciar o backlog:
+- **GitHub CLI (`gh`)**: Agentes devem utilizar o `gh` para consultar e gerenciar o backlog (garantir antes a conta pessoal ativa com `gh auth switch -u wagnergsantos`):
   - Listar tarefas ativas: `gh issue list`
   - Consultar especificações de uma tarefa: `gh issue view <id>`
   - Criar novos bugs ou features identificadas: `gh issue create`
