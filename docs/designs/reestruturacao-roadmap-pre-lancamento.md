@@ -1,104 +1,207 @@
 # Reestruturação do Roadmap de Execução e Governança Documental (Pré-Lançamento Animatch)
 
 * **Author:** wagnergsantos
-* **Date:** 2026-12-07
+* **Date:** 2026-12-07 (revisado em 2026-12-08)
+* **Status:** RFC — aguardando aplicação em [roadmap_ordem_execucao.md](../roadmap_ordem_execucao.md)
+
+> [!IMPORTANT]
+> Até a aplicação desta RFC, [roadmap_ordem_execucao.md](../roadmap_ordem_execucao.md) continua sendo o documento mestre. Ao aplicar, o mestre passa a refletir as trilhas abaixo e esta RFC vira registro histórico da decisão (ver §6).
 
 ## Overview
 
-Reestruturar [roadmap_ordem_execucao.md](../roadmap_ordem_execucao.md) e a organização dos documentos pendentes em `docs/` para um plano factível de **pré-lançamento em 30 dias**. O Animatch já está estável para uso, mas ainda não foi lançado oficialmente. O plano revisado prioriza três pilares — **segurança pré-lançamento**, **melhorias de layout/UX** e **funcionalidades de engajamento** — desacoplando dependências financeiras/externas (domínio próprio internacional, OAuth de terceiros, AdSense) para não travar entregas de código, e eliminando o acúmulo de itens ativos perdidos sem especificação em `docs/archive/`.
+Reestruturar [roadmap_ordem_execucao.md](../roadmap_ordem_execucao.md) e a organização dos documentos pendentes em `docs/` para um plano factível de **pré-lançamento em 30 dias**. O Animatch já está estável para uso, mas ainda não foi lançado oficialmente. O plano prioriza três pilares — **segurança pré-lançamento**, **melhorias de layout/UX** e **funcionalidades de engajamento** — com **domínio próprio internacional comprado antes do lançamento**, **analytics desde o primeiro dia** e eliminação de itens ativos perdidos sem especificação em `docs/archive/`.
+
+### Calendário proposto
+
+| Fase | Datas | Entrega |
+|---|---|---|
+| Sprint 0 | 08/12 – 12/12/2026 | Segurança pré-lançamento + PF A0 + saneamento documental |
+| Sprint 1 | 13/12 – 21/12/2026 | Primeira impressão, UX, a11y e analytics |
+| Sprint 2 | 22/12/2026 – 02/01/2027 | Seletor de temas + onboarding/demo |
+| Sprint 3 | 03/01 – 07/01/2027 | Go-live e smoke test |
+| **Prazo da compra do domínio (CF5)** | **até 21/12/2026** | Domínio ativo antes da Sprint 3 |
+
+> [!WARNING]
+> A Sprint 2 cruza Natal e Ano-Novo. Se a disponibilidade cair, cortar primeiro o polimento de onboarding/demo (2A-2) e manter o seletor de temas (2A-1), que tem spec pronta.
 
 ## Analysis
 
-### 1. Gaps Reais de Segurança Pré-Lançamento (achados no código)
+### 1. Gaps de Segurança e Confiabilidade Pré-Lançamento (verificados no código em `1b953d7`)
 
-O documento atual declara [seguranca_privacidade.md](../archive/seguranca_privacidade.md) como "100% concluído". A inspeção do código revelou seis lacunas concretas que precisam ser corrigidas antes de abrir o app ao público:
+O documento atual declara [seguranca_privacidade.md](../archive/seguranca_privacidade.md) como "100% concluído". A inspeção do código encontrou estas lacunas:
 
-1. **Proxy MAL de produção aberto (`functions/api/mal-proxy.ts`)**: Diferente da Edge Function do Supabase (`supabase/functions/mal-proxy/index.ts`), o proxy do Cloudflare Pages responde com `Access-Control-Allow-Origin: *` (linhas 173 e 185), não valida `Origin`/`Referer`, não exige credencial, não define `AbortSignal.timeout` no `fetch()` (linha 138), expõe `"MAL_CLIENT_ID não configurado na Cloudflare."` no erro 500 (linha 214) e faz rate limiting apenas em um `Map` em memória por isolate (linha 13). Isso permite abuso externo da cota do `MAL_CLIENT_ID`.
-2. **CSP duplicada com drift e wildcard perigoso (`index.html` × `public/_headers`)**: Ambas as CSPs incluem `img-src ... https:` no final da diretiva, anulando a allowlist explícita de domínios de imagem. Além disso, `index.html:8` mantém `localhost` e `127.0.0.1` (HTTP e WebSocket) na meta tag de produção, sem teste automatizado de paridade entre os dois arquivos.
-3. **Falha silenciosa na exclusão de conta LGPD (`src/auth/AuthContext.jsx:89-96`)**: `deleteAccount()` limpa dados locais, faz logout e zera o estado de usuário mesmo quando `apiDeleteOwnAccount()` retorna `error`. Em falha de rede ou RPC, o usuário é desconectado acreditando que a conta foi removida da nuvem.
-4. **Service Worker com risco de tela branca em deploy (`public/sw.js:26-58`)**: Usa `CACHE_NAME = 'animatch-v1'` fixo com estratégia cache-first para rotas same-origin (`index.html` e futuro `/data/anime-map.json`). Após um novo deploy, usuários recorrentes podem carregar um `index.html` antigo apontando para chunks com hash removidos.
-5. **Origem padrão obsoleta no Supabase (`supabase/functions/_shared/cors.ts:9`)**: `DEFAULT_ALLOWED_ORIGIN` ainda aponta para `https://wagnergsantos.github.io`.
-6. **Sanitizador de sinopse (`src/lib/synopsisSanitizer.js:46-51`)**: Decodifica `&lt;`/`&gt;` antes de remover tags com regex. Seguro contra XSS enquanto renderizado como texto React (sem `dangerouslySetInnerHTML`), mas corrompe sinopses legítimas com `<3` ou comparações matemáticas.
+1. **Proxy MAL de produção aberto (`functions/api/mal-proxy.ts`)**: Diferente da Edge Function do Supabase (`supabase/functions/mal-proxy/index.ts`), responde com `Access-Control-Allow-Origin: *` (linhas 173 e 185), não valida `Origin`/`Referer`/`Sec-Fetch-Site`, não define `AbortSignal.timeout` no `fetch()` (linha 138), expõe `"MAL_CLIENT_ID não configurado na Cloudflare."` no erro 500 (linha 214) e limita taxa apenas com um `Map` em memória por isolate (linha 13). Permite abuso externo da cota do `MAL_CLIENT_ID`.
+2. **Proxy de tradução abusável (`functions/api/translate.ts`)**: Consome cota de **Cloudflare Workers AI** (custo direto). Problemas:
+   * `isAllowedOrigin()` (linhas 46–59) aceita **qualquer** `*.pages.dev` (qualquer pessoa publica um site nesse domínio) e mantém `localhost`/`127.0.0.1` em produção.
+   * `if (!originStr) return true` (linha 47): requisições sem `Origin`, `Referer` e `Sec-Fetch-Site` (ex.: `curl`, scripts) passam.
+   * Rate limit também em `Map` em memória por isolate (linha 22).
+   * Origem de fallback fixa em `https://animatch-app.pages.dev` (linha 63) — quebra no domínio próprio.
+3. **CSP duplicada com wildcard (`index.html:7-8` × `public/_headers:2`)**: Ambas terminam `img-src` com `https:`, o que anula a allowlist de imagens. `index.html` mantém `localhost`/`127.0.0.1` (HTTP e WebSocket) na meta tag de produção. Duas CSPs ativas são aplicadas em conjunto (interseção), então qualquer divergência bloqueia recursos de forma silenciosa.
+4. **Exclusão de conta ignora falha da nuvem (LGPD)**:
+   * `src/auth/AuthContext.jsx:89-96`: `deleteAccount()` limpa dados locais, faz logout e zera o usuário mesmo quando `apiDeleteOwnAccount()` retorna `error`.
+   * `src/components/SettingsPage.jsx:300-315`: `handleConfirmDeleteAccount()` chama `onLogout()` sem checar o retorno; o ramo `else` repete o mesmo defeito.
+   * Resultado: em falha de rede/RPC, o usuário é desconectado acreditando que a conta foi apagada.
+5. **Service Worker serve versões antigas (`public/sw.js`)**:
+   * `CACHE_NAME = 'animatch-v1'` fixo (linha 1). A limpeza de caches antigos no `activate` já existe (linhas 16–24), mas **nunca dispara** porque o nome nunca muda.
+   * Estratégia cache-first para **todo** GET same-origin (linhas 36–58): inclui `index.html` (risco de tela branca após deploy, pois o HTML antigo aponta para chunks removidos) e as respostas de `GET /api/mal-proxy` (o usuário vê primeiro a lista MAL desatualizada).
+6. **Origem padrão obsoleta no Supabase (`supabase/functions/_shared/cors.ts:9`)**: `DEFAULT_ALLOWED_ORIGIN = 'https://wagnergsantos.github.io'` (legado GitHub Pages).
+7. **URLs de produção fixas no código**: `animatch-app.pages.dev` aparece em `index.html:12,16` (`canonical`, `og:url`), `functions/api/translate.ts:51,63`, `vite.config.js:38,42` (proxy de dev), `public/sitemap.xml`, `public/robots.txt` e páginas estáticas de `public/`. Não existe variável de ambiente central para a URL do site.
+
+Verificado e **sem problema**: `supabase/functions/.env` está no `.gitignore` e não é versionado; não há `dangerouslySetInnerHTML` em `src/`.
+
+**Fora de segurança (bug de texto, prioridade baixa):** `src/lib/synopsisSanitizer.js:46-51` decodifica `&lt;`/`&gt;` antes de remover tags com regex, apagando trechos legítimos como `<3`. Não gera XSS (React renderiza como texto). Registrado como `[IDEIA]` no backlog, fora das sprints.
 
 ### 2. Erros de Dependência e Lacunas no Roadmap Atual
 
-* **Onda 1 subespecificada**: Apenas `1.5 (TH F1+F3)` possui especificação pronta ([roadmap-theme-selector.md](../roadmap-theme-selector.md)). `1.1 (CF5)` perdeu sua seção original (§6) ao arquivar [roadmap_v2.md](../archive/roadmap_v2.md). `1.2 (SE 4.3)`, `1.3 (C2)` e `1.4 (C8)` têm descrições de 1–2 linhas sem critérios de aceite.
-* **C2 (Export XML MAL) fora de ordem**: O importador XML do MAL exige `<series_animedb_id>` válido. Implementar C2 na Onda 1 antes do `anime-map` (Onda 2) produz XML inválido/incompleto para usuários de Kitsu/AniList ou exige um fallback descartável.
-* **CF5 travando código**: Colocar a compra do domínio internacional como item `1.1` acopla entregas de código a uma restrição financeira externa.
-* **Onda 0 incompleta**: Itens `0.1–0.4` estão concluídos, mas `0.5 (PF A0)` (medições baseline de performance para decidir Gates G1/G2) permanece aberto.
-* **TMDB ainda listado como condicional**: Contraria a decisão fechada de manter a porta aberta para AdSense (licença TMDB é não comercial).
-* **Gap de lançamento em redes sociais (`index.html:19,25`)**: `og:image` e `twitter:image` apontam para `/favicon.svg` (URL relativa e formato SVG, ignorados por Discord, X/Twitter, WhatsApp e Reddit). Links compartilhados no lançamento saem sem cartão visual.
+* **Onda 1 subespecificada**: Apenas `1.5 (TH F1+F3)` tem spec pronta ([roadmap-theme-selector.md](../roadmap-theme-selector.md)). `1.1 (CF5)` perdeu a seção original (§6) ao arquivar [roadmap_v2.md](../archive/roadmap_v2.md). `1.2 (SE 4.3)`, `1.3 (C2)` e `1.4 (C8)` têm 1–2 linhas sem critério de aceite.
+* **C2 (Export XML MAL) fora de ordem**: O importador do MAL exige `<series_animedb_id>` válido. Sem o `anime-map` (MAP P2), listas Kitsu/AniList sem `idMal` geram XML incompleto ou exigem fallback descartável.
+* **Onda 0 incompleta**: `0.1–0.4` concluídos; `0.5 (PF A0)` segue aberto.
+* **TMDB ainda listado como condicional**: Contraria a decisão de preservar AdSense (licença TMDB é não comercial).
+* **Sem cartão social**: `index.html:19,25` usa `og:image`/`twitter:image` = `/favicon.svg` (relativo e SVG, ignorado por Discord, X, WhatsApp e Reddit) e `twitter:card="summary"`.
+* **Sem medição**: O foco é engajamento, mas o app não tem analytics nem métrica de sucesso definida. `AD6` depende de analytics que não existem.
 
-### 3. Proposta de Reordenação — 3 Trilhas Desacopladas (30 Dias)
+### 3. Por que comprar o domínio antes do lançamento
 
-#### Trilha A — Código Pré-Lançamento (zero bloqueio financeiro)
-* **Sprint 0 — Fechamento e Segurança Pré-Lançamento (Dias 1–5)**
-  * **S5 (Hardening)**: Corrigir `functions/api/mal-proxy.ts` (allowlist CORS, checagem `Origin`/`Sec-Fetch-Site`, timeout 10s, erro 500 genérico, mantendo rate-limit em memória como defesa básica enquanto estiver em `pages.dev`), remover `https:` wildcard e `localhost` da CSP de produção + teste vitest de paridade (`index.html` × `public/_headers`), corrigir tratamento de erro em `deleteAccount()`, trocar `public/sw.js` para `network-first` em navegação (`index.html`) e `/data/*` com limpeza de caches antigos no `activate` (mantendo `cache-first` apenas em `/assets/*` com hash), atualizar `cors.ts`.
-  * **PF A0 (Onda 0.5)**: Rodar medição baseline (~1h) em [roadmap_performance.md](../roadmap_performance.md) e encerrar formalmente a decisão binária de G1/G2.
-  * **Saneamento documental**: Aplicar a nova governança (`docs/backlog_ideias.md` + GitHub Issues `label: idea`) e marcar MAP P3–P4 (TMDB) como `❌ Descartado`.
-* **Sprint 1 — Primeira Impressão, UX e Acessibilidade (Dias 6–14)**
-  * **TH F1 + F3**: Fonte única `settings.theme`, migração de valores legados, `public/theme-init.js` (elimina flash no tema claro) e teste WCAG 2.2 AA no CI.
-  * **Card Social de Lançamento**: Criar `public/og-image.png` (`1200x630`), `twitter:card="summary_large_image"` e URLs absolutas via `VITE_SITE_URL`.
-  * **Quick Wins de UX**: `SE 4.3` (histórico de busca recente, especificando input, gatilho de gravação e limpeza LGPD) e `SE 2.3` (fator dominante semântico na explicabilidade do Drawer).
-  * **Auditoria visual/a11y**: Lighthouse + axe nas telas principais (desktop e mobile).
-* **Sprint 2 — Entrega de Engajamento para Lançamento (Dias 15–26)**
-  * **Opção 2A (selecionada)**: `TH F4 + 5.1` (`ThemePicker` em Configurações e `LoginScreen` + tema `abyss-dark` OLED, spec já pronta) + polimento de onboarding/demo para visitante testar sem conta.
-* **Sprint 3 — Go-Live e Smoke Test (Dias 27–30)**
-  * Rodar `npm run lint`, `npm run test`, `npm run check:i18n`, `npm run build`, smoke test em produção e revisão de `robots.txt`, `sitemap.xml` e páginas legais.
+Navegadores isolam `localStorage`, IndexedDB e Service Worker por origem. Migrar de `animatch-app.pages.dev` para o domínio próprio **depois** do lançamento faria:
+* visitantes sem conta perderem tema, cache de listas e histórico de busca;
+* usuários logados precisarem entrar de novo (a nuvem restaura listas e configurações);
+* PWAs instalados continuarem apontando para a origem antiga.
 
-#### Trilha B — Infra e Dependências Externas (Paralela e Não-Bloqueante)
-* **B1 — CF5 (Domínio internacional sem `.br`)**: Checklist restaurado — compra Cloudflare Registrar → custom domain + redirect 301 de `animatch-app.pages.dev` → ativar **Cloudflare WAF Rate Limiting Rule** (tier gratuito) na rota `/api/mal-proxy*` → atualizar `VITE_SITE_URL` (`canonical`, `og:url`, `og:image`, `sitemap.xml`, `robots.txt`) → atualizar `ALLOWED_ORIGINS` (Cloudflare e Supabase) → atualizar `Site URL`/`Redirect URLs` no Supabase Auth → validar PWA.
-* **B2 — C8 (Login Discord/Twitch)**: Executar apenas após `CF5` (evita reconfigurar callbacks OAuth).
-* **B3 — AD3 → AD4 → AD5 (AdSense)**: Executar apenas após `CF5` + tráfego inicial.
+Além disso, a regra de **Rate Limiting do WAF** da Cloudflare só existe em zona com domínio próprio (não em `*.pages.dev`). Comprar antes garante que o lançamento já tenha proteção na borda para `/api/mal-proxy` e `/api/translate`. Por isso `CF5` entra no caminho crítico, com prazo até 21/12/2026.
 
-#### Trilha C — Pós-Lançamento (Orientada a Demanda Real)
-* `MAP P1+P2` (primeiro item pós-lançamento) → `C2` (Export XML MAL, já com `idMal` resolvido) → `C4` (👍/👎 + undo) → `C3` (Watch Queue) → `C5`/`C6` → condicionais (`PF A3`/Worker se G1/G2, `MAP P5 Simkl`, `B3/#21`, `TH F2+F5`, `AD6`).
+### 4. Plano Reordenado em 3 Trilhas
 
-### 4. Contradições Inventivas e Ideal Final Result
+#### Trilha A — Código Pré-Lançamento
 
-* **Velocidade de lançamento (30 dias) × Profundidade de engenharia (`MAP P1+P2`)**: Separar o valor visível no Dia 1 (segurança S5, zero flash, OG card, `abyss-dark`) da infraestrutura invisível de dados (`MAP`). O `MAP Patch 1` pode rodar como GitHub Action silenciosa coletando dados de cobertura/conflito antes de acoplar o `Patch 2` no cliente. *Trade-off:* multi-conta no soft-launch continua usando a deduplicação atual até `MAP P2`.
-* **Incerteza financeira do domínio (`CF5`) × Dependências de URL (`C8`, `AD`, SEO)**: Parametrizar URLs canônicas/OG/CORS via `VITE_SITE_URL` e `ALLOWED_ORIGINS` ("lançamento agnóstico de domínio"). Se o domínio não for comprado a tempo, o app lança em `animatch-app.pages.dev` e migra com 1 alteração de env + redirect 301 sem retrabalho de código. *Trade-off:* AdSense e `C8` seguem aguardando o domínio próprio.
-* **Rastreabilidade documental × Custo de manutenção (dev solo)**: Mover ideias de 1 linha (`C2–C8`, `B3`) para GitHub Issues com label `idea` (e manter resumo leve em `docs/backlog_ideias.md`) e converter invariantes críticos em testes de CI (paridade CSP, contraste WCAG). *Trade-off:* exige disciplina no uso de labels/templates.
-* **Ideal Final Result**: Em 30 dias, o Animatch vai ao ar publicamente sem brechas críticas de segurança, com boa primeira impressão (sem flash de tema, cartão OG válido, SW sem tela branca em deploy), pronto para receber o domínio próprio sem retrabalho e com documentação enxuta onde nenhum item ativo reside em `docs/archive/`.
+**Sprint 0 — Segurança e Fechamento (08/12 – 12/12)**
 
-### 5. Modelo de Governança Documental
+| # | Item | Critério de aceite |
+|---|---|---|
+| 0.1 | **S5-a `mal-proxy.ts`**: allowlist de origens via env `ALLOWED_ORIGINS` (`context.env`), rejeitar requisição sem `Origin`/`Referer` quando `Sec-Fetch-Site` também estiver ausente, `AbortSignal.timeout(10_000)`, erro 500 genérico, `Vary: Origin` | Teste vitest cobre origem permitida, origem negada, requisição sem cabeçalhos e timeout |
+| 0.2 | **S5-b `translate.ts`**: mesma allowlist via env (remover `endsWith('.pages.dev')`, `localhost` e `127.0.0.1` em produção; liberar só em dev), rejeitar requisição sem cabeçalhos de origem, fallback de origem lido do env | Mesmos casos de teste do 0.1 |
+| 0.3 | **S5-c CSP única**: remover a meta CSP de `index.html` e manter `public/_headers` como fonte única; remover `https:` de `img-src` após auditar origens reais de imagem (AniList, Kitsu, MAL/Jikan, logos de streaming) | Nenhuma imagem quebrada em `login`, `dashboard`, `settings`, `statistics` e no Drawer; console sem violação de CSP |
+| 0.4 | **S5-d Exclusão de conta**: `deleteAccount()` só limpa dados/desloga se `res.error` for nulo; `SettingsPage` (ambos os ramos) mostra erro traduzido e mantém a sessão em caso de falha | Teste cobre sucesso e falha do RPC; chave i18n nova em pt-BR/en/ja |
+| 0.5 | **S5-e Service Worker**: `CACHE_NAME` versionado no build (ex.: hash/versão injetada pelo Vite); navegação (`index.html`) em **network-first** com fallback ao cache; `/assets/*` (com hash) em cache-first; `/api/*` **fora** do SW | Após novo deploy, recarregar carrega HTML novo; resposta de `/api/mal-proxy` nunca vem do cache do SW |
+| 0.6 | **S5-f `cors.ts`**: trocar `DEFAULT_ALLOWED_ORIGIN` pela origem de produção (via env) | Origem desconhecida recebe a origem de produção, não `github.io` |
+| 0.7 | **S5-g URL do site centralizada**: `VITE_SITE_URL` para o front (Vite substitui `%VITE_SITE_URL%` em `index.html`) e env equivalente nas Functions/Supabase; script de build gera `sitemap.xml` e `robots.txt` a partir dela; atualizar links fixos das páginas estáticas de `public/` | Busca por `animatch-app.pages.dev` no código-fonte retorna só o fallback de dev em `vite.config.js` e `synopsisTranslator.js` |
+| 0.8 | **PF A0**: medição baseline (~1h) em [roadmap_performance.md](../roadmap_performance.md); decidir G1/G2 | G1 e G2 marcados como aprovado ou descartado |
+| 0.9 | **Saneamento documental**: aplicar §6 (governança), marcar MAP P3–P4 como `❌ Descartado`, criar `docs/backlog_ideias.md` e issues `label: idea` | Nenhum item pendente com descrição só em `docs/archive/` |
 
-1. **`docs/archive/` é imutável**: Contém apenas histórico de itens 100% concluídos ou descartados. Nenhum item pendente pode ter sua única descrição em `archive/`.
-2. **Separação por maturidade**:
-   * `[SPEC PRONTA]`: Documento ativo com arquitetura, arquivos afetados e critérios de aceite (`roadmap-theme-selector.md`, `spec-anime-map-ponte.md`, `roadmap_performance.md`, `roadmap_monetizacao_adsense.md`).
-   * `[IDEIA]`: Itens sem especificação (`C2–C8`, `B3`, `SE 4.3` até detalhar). Mantidos como GitHub Issues (`label: idea`) com 4 campos (*Problema, Dependências, Esforço, Gatilho*) e resumidos em `docs/backlog_ideias.md`, referenciados no documento mestre apenas como ponteiro.
-3. **Regra de promoção**: Nenhuma `[IDEIA]` entra na Sprint ativa sem critérios de aceite definidos.
+**Sprint 1 — Primeira Impressão, UX, A11y e Analytics (13/12 – 21/12)**
+
+| # | Item | Critério de aceite |
+|---|---|---|
+| 1.1 | **TH F1 + F3** ([spec](../roadmap-theme-selector.md)): fonte única `settings.theme`, migração de legados, `public/theme-init.js`, teste WCAG 2.2 AA no CI | Critérios "Pronto quando" das Fases 1 e 3 da spec |
+| 1.2 | **Cartão social**: `public/og-image.png` (1200×630), `twitter:card="summary_large_image"`, `og:image`/`twitter:image` absolutos via `%VITE_SITE_URL%` | Prévia correta no validador de cartões do X/LinkedIn e no Discord |
+| 1.3 | **Cloudflare Web Analytics** (detalhes em §5) | Painel mostra visitas do ambiente de produção; CSP sem violação; política de privacidade atualizada |
+| 1.4 | **SE 2.3 — fator dominante semântico** (promovido a spec aqui): `scoreRecommendations()` passa a expor `dominantFactor ∈ {taste, community, anchor, discovery}`; o Drawer mostra 1 linha traduzida explicando o fator | Teste unitário para os 4 fatores; i18n nos 3 idiomas |
+| 1.5 | **SE 4.3 — histórico de busca** (promovido a spec aqui): busca por título do Dashboard; grava o termo ao confirmar busca (Enter ou seleção de resultado), não a cada tecla; máximo 10 termos únicos, mais recente primeiro; sugestões ao focar o campo, com botão de remover item e "limpar histórico"; armazenado em IndexedDB e incluído em `clearAllLocalData()` | Testes de gravação, deduplicação, limite e limpeza LGPD; navegação por teclado no menu de sugestões |
+| 1.6 | **Auditoria visual/a11y**: Lighthouse + axe nas telas principais (desktop e mobile) | Zero violação crítica de axe; Lighthouse a11y ≥ 95 |
+
+**Sprint 2 — Engajamento para o Lançamento (22/12/2026 – 02/01/2027)**
+
+| # | Item | Critério de aceite |
+|---|---|---|
+| 2A-1 | **TH F4 + 5.1** ([spec](../roadmap-theme-selector.md)): `ThemePicker` em Configurações e na `LoginScreen` + tema `abyss-dark` | Critério "Pronto quando" da Fase 4 da spec |
+| 2A-2 | **Onboarding/demo para visitante** — `[IDEIA]` até ter spec. Pré-requisito: escrever spec curta (problema, fluxo, telas afetadas, critério de aceite) **antes de 22/12**; sem spec até lá, o item sai da Sprint 2 | Spec aprovada; critério definido nela |
+
+**Sprint 3 — Go-Live (03/01 – 07/01/2027)**
+* `npm run lint`, `npm run test`, `npm run check:i18n`, `npm run build`.
+* Smoke test no domínio próprio: login, carregamento de listas (AniList, Kitsu, MAL), tradução de sinopse, troca de tema, exclusão de conta em conta de teste.
+* Confirmar regras de Rate Limiting ativas (teste com rajada de requisições → HTTP 429).
+* Revisar `robots.txt`, `sitemap.xml`, `sobre.html`, `termos.html` e `privacidade.html`.
+
+#### Trilha B — Infra e Dependências Externas (em paralelo à Trilha A)
+
+**B1 — CF5 Domínio próprio (caminho crítico, até 21/12/2026)**
+1. Comprar domínio internacional sem `.br` no Cloudflare Registrar.
+2. Adicionar custom domain no projeto Cloudflare Pages.
+3. Redirecionar `animatch-app.pages.dev` → domínio próprio (a verificar na documentação da Cloudflare: o `_redirects` do Pages não faz redirect por domínio; o caminho documentado é **Bulk Redirects**).
+4. Criar **regras de Rate Limiting no WAF** (plano gratuito) para `/api/mal-proxy*` e `/api/translate*` (ex.: 30 req/min por IP → HTTP 429).
+5. Definir `VITE_SITE_URL` e `ALLOWED_ORIGINS` (Pages e Supabase) com o domínio novo.
+6. Atualizar `Site URL` e `Redirect URLs` no Supabase Auth.
+7. Ativar Cloudflare Web Analytics para o domínio (ver §5).
+8. Validar instalação do PWA e escopo do `manifest.json` no domínio novo.
+
+**B2 — C8 Login Discord/Twitch**: após B1 (callbacks OAuth já no domínio final). Exige incluir CDNs de avatar (ex.: Discord, Twitch) no `img-src` da CSP e atualizar a política de privacidade.
+
+**B3 — AD3 → AD4 → AD5 (AdSense)**: após B1 + tráfego inicial medido pelo analytics.
+
+#### Trilha C — Pós-Lançamento (orientada por dados)
+`MAP P1+P2` (primeiro item pós-lançamento) → `C2` (Export XML MAL, com `idMal` resolvido) → `C4` (👍/👎 + undo) → `C3` (Watch Queue) → `C5`/`C6` → condicionais (`PF A3`/Worker se G1/G2, `MAP P5 Simkl`, `B3/#21`, `TH F2+F5`, `AD6`, monitoramento de erros em produção se o volume de reports justificar).
+
+### 5. Analytics — Cloudflare Web Analytics (Sprint 1, item 1.3)
+
+**Por que esta opção:** gratuita, sem cookies e sem coleta de dados pessoais identificáveis, então não exige banner de consentimento (CMP) — diferente do AdSense (AD3).
+
+**Implementação:**
+* Ativar no painel da Cloudflare (Web Analytics) para o projeto Pages / domínio.
+* A ativação automática injeta `https://static.cloudflareinsights.com/beacon.min.js` e envia dados para `https://cloudflareinsights.com/cdn-cgi/rum`. A CSP atual (`script-src 'self'`) **bloqueia** esse script. Ajustar `public/_headers`:
+  * `script-src 'self' https://static.cloudflareinsights.com`
+  * `connect-src ... https://cloudflareinsights.com`
+* Atualizar `public/privacidade.html` (e versões traduzidas, se houver) informando o uso de analytics sem cookies.
+
+**O que mede e o que não mede:**
+* Mede: visitas, páginas vistas, origem do tráfego (referrer), país, dispositivo e Core Web Vitals (LCP, INP, CLS) de usuários reais.
+* **Não mede eventos personalizados.** Como o app troca de tela pelo estado `screen` (sem mudar a URL), o painel não diferencia `login`, `dashboard`, `settings` e `statistics`. Se for preciso medir funil (ex.: quantos visitantes chegam ao dashboard), avaliar pós-lançamento atualizar a URL com `history.pushState` por tela ou adotar uma ferramenta com eventos.
+
+**Métricas de sucesso do lançamento (primeiros 30 dias após go-live):**
+* Visitas únicas por semana e principais referrers (onde divulgar mais).
+* Taxa de retorno (visitantes que voltam na semana seguinte), aproximada pelo painel.
+* Core Web Vitals no percentil 75 dentro de "bom" (LCP ≤ 2,5 s, INP ≤ 200 ms, CLS ≤ 0,1).
+* Contas criadas no Supabase Auth (contagem direta no painel do Supabase).
+
+### 6. Modelo de Governança Documental
+
+1. **`docs/archive/` é imutável**: só histórico de itens 100% concluídos ou descartados. Nenhum item pendente pode ter sua única descrição em `archive/`.
+2. **Fonte de verdade por tipo:**
+   * **Plano e ordem**: [roadmap_ordem_execucao.md](../roadmap_ordem_execucao.md) (após aplicar esta RFC).
+   * **`[SPEC PRONTA]`**: documento ativo com arquitetura, arquivos afetados e critério de aceite (`roadmap-theme-selector.md`, `spec-anime-map-ponte.md`, `roadmap_performance.md`, `roadmap_monetizacao_adsense.md`). Itens promovidos dentro desta RFC (1.4, 1.5) contam como spec pronta pelo critério de aceite descrito na tabela.
+   * **`[IDEIA]`**: GitHub Issue com `label: idea` e 4 campos (*Problema, Dependências, Esforço, Gatilho*). **A issue é a fonte primária.**
+   * **`docs/backlog_ideias.md`**: espelho de leitura rápida, **gerado** a partir de `gh issue list --label idea` (script em `scripts/`), nunca editado à mão. Evita que issue e arquivo divirjam.
+3. **Regra de promoção**: nenhuma `[IDEIA]` entra em sprint sem critério de aceite escrito.
 
 ## Goals vs. Non-Goals
 
 * **In-Scope Goals:**
-  * Corrigir os 6 gaps reais de segurança e confiabilidade pré-lançamento (`S5`).
-  * Encerrar formalmente a Onda 0 executando `PF A0`.
-  * Reestruturar [roadmap_ordem_execucao.md](../roadmap_ordem_execucao.md) em 3 trilhas (Pré-Lançamento 30 dias, Infra Paralela, Pós-Lançamento).
-  * Descartar oficialmente `MAP P3–P4 (TMDB)` em todos os docs ativos.
-  * Restaurar o checklist técnico de `CF5` e estabelecer governança que separa `[SPEC PRONTA]` de `[IDEIA]` fora de `docs/archive/`.
-  * Entregar melhorias de primeira impressão/UX (zero flash + WCAG CI, OG card PNG `1200x630`, quick wins de UX) dentro de 30 dias.
+  * Corrigir os 7 gaps de segurança/confiabilidade da §1 (`S5-a` a `S5-g`).
+  * Comprar e configurar o domínio próprio antes do go-live, com Rate Limiting no WAF.
+  * Ativar Cloudflare Web Analytics na Sprint 1 e definir métricas de sucesso.
+  * Encerrar a Onda 0 executando `PF A0`.
+  * Reestruturar [roadmap_ordem_execucao.md](../roadmap_ordem_execucao.md) nas 3 trilhas.
+  * Descartar `MAP P3–P4 (TMDB)` em todos os docs ativos.
+  * Entregar primeira impressão/UX: zero flash + WCAG no CI, cartão social, `SE 2.3`, `SE 4.3`, seletor de temas.
 * **Out-of-Scope Non-Goals:**
-  * Implementar tokenização das ~600 cores fixas e paletas não azuladas (`TH F2+F5`) antes do lançamento.
-  * Implementar `C2` (Export XML MAL) antes do `anime-map` (`MAP P2`).
-  * Construir features de retenção de médio prazo sem spec (`C3`, `C4`, `C5`, `C6`, `C7`, `B3`, `MAP P5 Simkl`) antes de validar uso real pós-lançamento.
-  * Configurar AdSense (`AD3–AD5`) ou OAuth Discord/Twitch (`C8`) antes da aquisição do domínio próprio.
+  * Tokenização das ~600 cores fixas e paletas não azuladas (`TH F2+F5`).
+  * `C2` antes do `MAP P2`.
+  * Features de retenção sem spec (`C3`–`C7`, `B3`, `MAP P5`) antes de dados reais de uso.
+  * AdSense (`AD3–AD5`) e OAuth Discord/Twitch (`C8`) antes do lançamento.
+  * Analytics com eventos personalizados ou funil por tela.
+  * Monitoramento de erros em produção (Sentry/OpenTelemetry) antes do lançamento.
+  * Correção do sanitizador de sinopse (`<3`) — fica no backlog de ideias.
 
 ## Alternatives Weighed
 
-* **Executar a Onda 1 original (`CF5`, `SE 4.3`, `C2`, `C8`, `TH F1+F3`) como está**: Rejeitado pelos Goldfishes e pelo autor — 4 de 5 itens carecem de spec executável, `CF5` bloqueia código por restrição financeira, `C2` gera retrabalho certo antes de `MAP P2` e o pacote ignora lacunas reais de segurança pré-lançamento.
-* **Manter TMDB (`MAP P3–P4`) como condicional**: Rejeitado pelo autor — conflita com o objetivo de monetizar via AdSense no futuro; manter vivo gera ruído de planejamento.
-* **Reescrever todos os roadmaps individuais antes de codar**: Rejeitado por risco de paralisia por planejamento — apenas o documento mestre, a marcação de descarte do TMDB e a casa das `[IDEIA]`s precisam ser saneados agora.
-* **Priorizar `MAP P1+P2` na Sprint 2 (Opção 2B) em vez de `TH F4+5.1` (Opção 2A)**: Rejeitado pelo autor para a janela de pré-lançamento — `MAP P1+P2` consome ~2 semanas e entrega infraestrutura menos visível no Dia 1; fica como primeiro item pós-lançamento (Trilha C), desbloqueando `C2`.
-* **Desativar totalmente o cache de navegação no `public/sw.js`**: Descartado em favor de `network-first` para HTML/JSON + `cache-first` apenas em `/assets/*` com hash — corrige o risco de tela branca em ~20 linhas preservando o PWA instalável e fallback offline.
+* **Executar a Onda 1 original como está**: Rejeitado — 4 de 5 itens sem spec, `CF5` acoplado a código, `C2` com retrabalho certo e gaps de segurança ignorados.
+* **Manter TMDB (`MAP P3–P4`) como condicional**: Rejeitado pelo autor — conflita com monetização futura via AdSense.
+* **Reescrever todos os roadmaps antes de codar**: Rejeitado por risco de paralisia — só o mestre, o descarte do TMDB e a casa das ideias são saneados agora.
+* **`MAP P1+P2` na Sprint 2 (Opção 2B)**: Rejeitado pelo autor — ~2 semanas de infraestrutura pouco visível no lançamento; vira primeiro item pós-lançamento.
+* **Lançar em `pages.dev` e migrar o domínio depois**: Rejeitado pelo autor — a troca de origem apaga dados locais de visitantes, exige novo login e deixa PWAs na origem antiga; além disso, o lançamento sairia sem Rate Limiting no WAF.
+* **Manter duas CSPs com teste de paridade**: Rejeitado em favor de CSP única em `public/_headers` — elimina a duplicação em vez de vigiá-la; o servidor de dev do Vite não precisa da meta tag.
+* **Desativar o cache de navegação no Service Worker**: Rejeitado em favor de network-first na navegação + `CACHE_NAME` versionado — corrige a tela branca e mantém PWA e fallback offline.
+* **Analytics com cookies (ex.: Google Analytics)**: Rejeitado para o lançamento — exigiria CMP/consentimento antes do AdSense; Cloudflare Web Analytics cobre as métricas iniciais sem cookies.
+* **Editar `docs/backlog_ideias.md` à mão junto com as issues**: Rejeitado — duas fontes editáveis divergem; o arquivo passa a ser gerado das issues.
 
 ## Key Decisions & Staging for Next Steps
 
-Todas as decisões de ideação fechadas:
-* **Foco dos próximos 30 dias**: Lançamento + engajamento + segurança pré-lançamento (`S5`).
-* **Monetização × TMDB**: Monetização futura preservada → `MAP P3–P4 (TMDB)` descartado definitivamente.
-* **Sprint 2 (Dias 15–26)**: **Opção 2A** (`TH F4+5.1` seletor de temas + `abyss-dark` OLED + polimento de onboarding/demo). `MAP P1+P2` entra como primeiro item da Trilha C (pós-lançamento).
-* **Lançamento agnóstico de domínio**: Se `CF5` não estiver comprado até o Dia 20, lançar em `animatch-app.pages.dev` parametrizado via `VITE_SITE_URL` e aplicar redirect 301 quando o domínio internacional entrar.
-* **Governança das `[IDEIA]`s (`C2–C8`, `B3`)**: **GitHub Issues** (`label: idea`) como fonte primária + **`docs/backlog_ideias.md`** leve no repositório para consulta rápida offline (nenhum item ativo permanece em `docs/archive/`).
-* **Rate-limit do `mal-proxy` em produção**: Restrição de CORS/`Origin`/`Sec-Fetch-Site` + timeout + erro genérico já na Sprint 0 (em `pages.dev`); ativação da **Cloudflare WAF Rate Limiting Rule** (tier gratuito) na rota `/api/mal-proxy*` acoplada ao checklist de `CF5` (WAF rules exigem zona com domínio próprio na Cloudflare).
-* **Estratégia do `public/sw.js`**: **`network-first`** para navegação (`index.html`) e JSON dinâmico (`/data/*`), mantendo `cache-first` apenas em `/assets/*` com hash do Vite + limpeza de caches antigos no `activate` (elimina tela branca em deploy sem perder PWA instalável).
+* **Foco dos 30 dias**: lançamento + engajamento + segurança pré-lançamento (`S5`).
+* **Monetização × TMDB**: monetização futura preservada → `MAP P3–P4` descartado.
+* **Domínio**: comprado **antes** do lançamento (prazo 21/12/2026); `CF5` sai da trilha "opcional" e entra no caminho crítico do go-live.
+* **Rate limiting**: CORS/origem/timeout no código na Sprint 0 + regras de Rate Limiting no WAF para `/api/mal-proxy*` e `/api/translate*` ao ativar o domínio.
+* **Analytics**: Cloudflare Web Analytics na Sprint 1, com CSP e política de privacidade ajustadas.
+* **Sprint 2**: Opção 2A (seletor de temas + `abyss-dark`); onboarding/demo depende de spec até 22/12.
+* **Service Worker**: `CACHE_NAME` versionado, network-first na navegação, `/api/*` fora do SW.
+* **CSP**: fonte única em `public/_headers`.
+* **Governança**: GitHub Issues (`label: idea`) como fonte primária; `docs/backlog_ideias.md` gerado por script.
+
+**Próximo passo:** aplicar esta RFC em [roadmap_ordem_execucao.md](../roadmap_ordem_execucao.md) e abrir as issues da Sprint 0 (`gh issue create`), ou detalhar com `/egm:egm-draft docs/designs/reestruturacao-roadmap-pre-lancamento.md`.
