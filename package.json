@@ -15,6 +15,7 @@
     "build:analyze": "vite build --config vite.config.analyze.js",
     "lint": "oxlint",
     "check:i18n": "node scripts/check-i18n.mjs",
+    "generate:og": "node scripts/generate-og-image.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
