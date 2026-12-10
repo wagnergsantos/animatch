@@ -32,7 +32,7 @@ export const legalContent = {
     },
     privacy: {
       title: 'Política de Privacidade',
-      lastUpdated: 'Última atualização: 29 de novembro de 2026',
+      lastUpdated: 'Última atualização: 10 de dezembro de 2026',
       intro: 'Esta Política de Privacidade explica como o AniMatch coleta, consulta, utiliza, armazena e protege informações durante a utilização do serviço. O AniMatch busca limitar o tratamento de informações ao necessário para oferecer suas funcionalidades de análise de preferências e recomendação personalizada.',
       sections: [
         {
@@ -55,7 +55,7 @@ export const legalContent = {
         {
           title: '3. Armazenamento local no navegador',
           paragraphs: [
-            'As informações consultadas são normalizadas e armazenadas localmente no navegador do usuário utilizando IndexedDB (listas de animes e metadados) e localStorage (configurações, preferências de tema/idioma e últimos usuários pesquisados).',
+            'As informações consultadas são normalizadas e armazenadas localmente no navegador do usuário utilizando IndexedDB (listas de animes e metadados) e localStorage (configurações, preferências de tema/idioma, últimos usuários pesquisados e histórico de buscas recentes).',
             'O cache das listas possui prazo de validade de até seis horas, podendo ser atualizado por nova sincronização ou removido pelos controles de limpeza do aplicativo.',
           ],
         },
@@ -90,6 +90,7 @@ export const legalContent = {
           title: '8. Cookies e Armazenamento Local',
           paragraphs: [
             'O AniMatch utiliza unicamente armazenamento local estritamente necessário ao funcionamento (localStorage e IndexedDB para cache de listas, preferências e histórico recente).',
+            'Para medir visitas agregadas e métricas técnicas de desempenho (Core Web Vitals), o site utiliza o Cloudflare Web Analytics, que opera sem cookies e sem rastreamento individual entre sites.',
             'O aplicativo não utiliza cookies de rastreamento de terceiros nem redes de publicidade direcionada.',
           ],
         },
@@ -201,7 +202,7 @@ export const legalContent = {
     },
     privacy: {
       title: 'Privacy Policy',
-      lastUpdated: 'Last updated: November 29, 2026',
+      lastUpdated: 'Last updated: December 10, 2026',
       intro: 'This Privacy Policy explains how AniMatch collects, accesses, uses, stores, and protects information. AniMatch minimizes data collection strictly to what is required for personalized recommendation features.',
       sections: [
         {
@@ -259,6 +260,7 @@ export const legalContent = {
           title: '8. Cookies & Local Storage',
           paragraphs: [
             'AniMatch uses browser storage (localStorage and IndexedDB) strictly required for application functionality (list caching, preferences, recent history).',
+            'To measure aggregated visits and technical performance metrics (Core Web Vitals), the site uses Cloudflare Web Analytics, which operates without cookies and without cross-site individual tracking.',
             'The application does not use third-party tracking cookies or targeted advertising networks.',
           ],
         },
@@ -369,7 +371,7 @@ export const legalContent = {
     },
     privacy: {
       title: 'プライバシーポリシー',
-      lastUpdated: '最終更新日：2026年11月29日',
+      lastUpdated: '最終更新日：2026年12月10日',
       intro: '本プライバシーポリシーは、AniMatchにおける情報の収集、利用、保管、および保護方針を説明するものです。必要な最小限のデータのみを処理します。',
       sections: [
         {
@@ -427,6 +429,7 @@ export const legalContent = {
           title: '8. Cookieおよびローカルストレージ',
           paragraphs: [
             'AniMatchはサービスの基本機能（リストのキャッシュ、設定、最近の履歴）に必要なローカルストレージのみを使用します。',
+            'アクセス数やパフォーマンス指標（Core Web Vitals）の集計には、Cookieを使用せず個人を追跡しないCloudflare Web Analyticsを利用しています。',
             'サードパーティによる追跡用Cookieやターゲティング広告ネットワークは使用していません。',
           ],
         },

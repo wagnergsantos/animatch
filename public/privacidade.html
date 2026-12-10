@@ -84,16 +84,16 @@
         <span data-lang="ja">← AniMatchへ戻る</span>
       </a>
       <nav class="lang-switch" aria-label="Idioma / Language">
-        <button type="button" data-switch="pt" class="active">PT-BR</button>
-        <button type="button" data-switch="en">EN</button>
-        <button type="button" data-switch="ja">日本語</button>
+        <button type="button" data-switch="pt" class="active" aria-pressed="true">PT-BR</button>
+        <button type="button" data-switch="en" aria-pressed="false">EN</button>
+        <button type="button" data-switch="ja" aria-pressed="false">日本語</button>
       </nav>
     </div>
 
     <!-- PT-BR -->
     <main data-lang="pt">
       <h1>Política de Privacidade</h1>
-      <p class="last-updated">Última atualização: 29 de novembro de 2026</p>
+      <p class="last-updated">Última atualização: 10 de dezembro de 2026</p>
 
       <p>Esta Política de Privacidade explica como o AniMatch coleta, consulta, utiliza, armazena e protege informações durante a utilização do serviço. O AniMatch busca limitar o tratamento de informações ao necessário para oferecer suas funcionalidades de análise de preferências e recomendação personalizada.</p>
 
@@ -109,7 +109,7 @@
       <p>Tradução sob demanda de sinopses: ao solicitar tradução, apenas o título e o texto da sinopse em inglês são transmitidos ao serviço Cloudflare Workers AI. Não enviamos seus dados de conta, listas ou perfil.</p>
 
       <h2>3. Armazenamento local no navegador</h2>
-      <p>As informações consultadas são normalizadas e armazenadas localmente no navegador do usuário utilizando IndexedDB (listas de animes e metadados) e localStorage (configurações, preferências de tema/idioma e últimos usuários pesquisados).</p>
+      <p>As informações consultadas são normalizadas e armazenadas localmente no navegador do usuário utilizando IndexedDB (listas de animes e metadados) e localStorage (configurações, preferências de tema/idioma, últimos usuários pesquisados e histórico de buscas recentes).</p>
       <p>O cache das listas possui prazo de validade de até seis horas, podendo ser atualizado por nova sincronização ou removido pelos controles de limpeza do aplicativo.</p>
 
       <h2>4. Sincronização em nuvem e contas vinculadas</h2>
@@ -129,6 +129,7 @@
 
       <h2>8. Cookies e Armazenamento Local</h2>
       <p>O AniMatch utiliza unicamente armazenamento local estritamente necessário ao funcionamento (localStorage e IndexedDB para cache de listas, preferências e histórico recente).</p>
+      <p>Para medir visitas agregadas e métricas técnicas de desempenho (Core Web Vitals), o site utiliza o Cloudflare Web Analytics, que opera sem cookies e sem rastreamento individual entre sites.</p>
       <p>O aplicativo não utiliza cookies de rastreamento de terceiros nem redes de publicidade direcionada.</p>
 
       <h2>9. Direitos dos titulares (LGPD)</h2>
@@ -145,7 +146,7 @@
     <!-- EN -->
     <main data-lang="en">
       <h1>Privacy Policy</h1>
-      <p class="last-updated">Last updated: November 29, 2026</p>
+      <p class="last-updated">Last updated: December 10, 2026</p>
 
       <p>This Privacy Policy explains how AniMatch collects, accesses, uses, stores, and protects information. AniMatch minimizes data collection strictly to what is required for personalized recommendation features.</p>
 
@@ -181,6 +182,7 @@
 
       <h2>8. Cookies &amp; Local Storage</h2>
       <p>AniMatch uses browser storage (localStorage and IndexedDB) strictly required for application functionality (list caching, preferences, recent history).</p>
+      <p>To measure aggregated visits and technical performance metrics (Core Web Vitals), the site uses Cloudflare Web Analytics, which operates without cookies and without cross-site individual tracking.</p>
       <p>The application does not use third-party tracking cookies or targeted advertising networks.</p>
 
       <h2>9. User Rights (GDPR / LGPD)</h2>
@@ -197,7 +199,7 @@
     <!-- JA -->
     <main data-lang="ja">
       <h1>プライバシーポリシー</h1>
-      <p class="last-updated">最終更新日：2026年11月29日</p>
+      <p class="last-updated">最終更新日：2026年12月10日</p>
 
       <p>本プライバシーポリシーは、AniMatchにおける情報の収集、利用、保管、および保護方針を説明するものです。必要な最小限のデータのみを処理します。</p>
 
@@ -233,6 +235,7 @@
 
       <h2>8. Cookieおよびローカルストレージ</h2>
       <p>AniMatchはサービスの基本機能（リストのキャッシュ、設定、最近の履歴）に必要なローカルストレージのみを使用します。</p>
+      <p>アクセス数やパフォーマンス指標（Core Web Vitals）の集計には、Cookieを使用せず個人を追跡しないCloudflare Web Analyticsを利用しています。</p>
       <p>サードパーティによる追跡用Cookieやターゲティング広告ネットワークは使用していません。</p>
 
       <h2>9. 利用者の権利 (GDPR / LGPD)</h2>
@@ -247,23 +250,6 @@
     </main>
   </div>
 
-  <script>
-    (function() {
-      var saved = localStorage.getItem('animatch_language') || (navigator.language.startsWith('ja') ? 'ja' : navigator.language.startsWith('en') ? 'en' : 'pt');
-      var lang = saved.startsWith('en') ? 'en' : saved.startsWith('ja') ? 'ja' : 'pt';
-      function setLang(l) {
-        document.body.className = 'lang-' + l;
-        document.documentElement.lang = l === 'pt' ? 'pt-BR' : l;
-        document.querySelectorAll('.lang-switch button').forEach(function(b) {
-          b.classList.toggle('active', b.dataset.switch === l);
-        });
-        localStorage.setItem('animatch_language', l === 'pt' ? 'pt-BR' : l);
-      }
-      setLang(lang);
-      document.querySelectorAll('.lang-switch button').forEach(function(b) {
-        b.addEventListener('click', function() { setLang(b.dataset.switch); });
-      });
-    })();
-  </script>
+  <script src="/legal-lang.js" defer></script>
 </body>
 </html>

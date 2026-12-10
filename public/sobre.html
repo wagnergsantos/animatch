@@ -82,9 +82,9 @@
         <span data-lang="ja">← AniMatchへ戻る</span>
       </a>
       <nav class="lang-switch" aria-label="Idioma / Language">
-        <button type="button" data-switch="pt" class="active">PT-BR</button>
-        <button type="button" data-switch="en">EN</button>
-        <button type="button" data-switch="ja">日本語</button>
+        <button type="button" data-switch="pt" class="active" aria-pressed="true">PT-BR</button>
+        <button type="button" data-switch="en" aria-pressed="false">EN</button>
+        <button type="button" data-switch="ja" aria-pressed="false">日本語</button>
       </nav>
     </div>
 
@@ -164,23 +164,6 @@
     </main>
   </div>
 
-  <script>
-    (function() {
-      var saved = localStorage.getItem('animatch_language') || (navigator.language.startsWith('ja') ? 'ja' : navigator.language.startsWith('en') ? 'en' : 'pt');
-      var lang = saved.startsWith('en') ? 'en' : saved.startsWith('ja') ? 'ja' : 'pt';
-      function setLang(l) {
-        document.body.className = 'lang-' + l;
-        document.documentElement.lang = l === 'pt' ? 'pt-BR' : l;
-        document.querySelectorAll('.lang-switch button').forEach(function(b) {
-          b.classList.toggle('active', b.dataset.switch === l);
-        });
-        localStorage.setItem('animatch_language', l === 'pt' ? 'pt-BR' : l);
-      }
-      setLang(lang);
-      document.querySelectorAll('.lang-switch button').forEach(function(b) {
-        b.addEventListener('click', function() { setLang(b.dataset.switch); });
-      });
-    })();
-  </script>
+  <script src="/legal-lang.js" defer></script>
 </body>
 </html>
