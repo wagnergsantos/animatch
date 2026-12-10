@@ -1,5 +1,5 @@
 /**
- * Gera public/og-image.png (1200x630) a partir de um template HTML/CSS fiel
+ * Gera public/og-image.jpg (1200x630, < 300 KB) a partir de um template HTML/CSS fiel
  * à identidade visual do AniMatch.
  * Usa Playwright se instalado, ou fallback automático para Chrome/Edge headless.
  *
@@ -16,7 +16,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
-const OUTPUT_PATH = path.join(PUBLIC_DIR, 'og-image.png');
+const OUTPUT_PATH = path.join(PUBLIC_DIR, 'og-image.jpg');
+const JPEG_QUALITY = 88;
+const MAX_OG_SIZE_BYTES = 300 * 1024;
 
 const MIME_BY_EXT = {
   '.svg': 'image/svg+xml',
@@ -424,7 +426,12 @@ async function renderWithPlaywright(html) {
     return false;
   }
 
-  const browser = await playwright.chromium.launch();
+  let browser;
+  try {
+    browser = await playwright.chromium.launch();
+  } catch {
+    return false;
+  }
   try {
     const page = await browser.newPage({
       viewport: { width: 1200, height: 630 },
@@ -433,7 +440,8 @@ async function renderWithPlaywright(html) {
     await page.setContent(html, { waitUntil: 'load' });
     await page.screenshot({
       path: OUTPUT_PATH,
-      type: 'png',
+      type: 'jpeg',
+      quality: JPEG_QUALITY,
       clip: { x: 0, y: 0, width: 1200, height: 630 },
     });
   } finally {
@@ -549,7 +557,8 @@ async function renderWithSystemBrowser(html) {
       await new Promise((r) => setTimeout(r, 150));
 
       const { data } = await sendCdp(ws, 4, 'Page.captureScreenshot', {
-        format: 'png',
+        format: 'jpeg',
+        quality: JPEG_QUALITY,
         clip: { x: 0, y: 0, width: 1200, height: 630, scale: 1 },
       });
 
@@ -569,11 +578,33 @@ async function renderWithSystemBrowser(html) {
   }
 }
 
-function readPngDimensions(filePath) {
+function readJpegDimensions(filePath) {
   const buf = fs.readFileSync(filePath);
+  if (buf[0] !== 0xff || buf[1] !== 0xd8) {
+    throw new Error('Arquivo gerado não é um JPEG válido.');
+  }
+  let offset = 2;
+  let width = 0;
+  let height = 0;
+  while (offset < buf.length) {
+    if (buf[offset] !== 0xff) {
+      offset += 1;
+      continue;
+    }
+    const marker = buf[offset + 1];
+    // SOF0, SOF1, SOF2
+    if (marker === 0xc0 || marker === 0xc1 || marker === 0xc2) {
+      height = buf.readUInt16BE(offset + 5);
+      width = buf.readUInt16BE(offset + 7);
+      break;
+    }
+    const segLen = buf.readUInt16BE(offset + 2);
+    offset += 2 + segLen;
+  }
   return {
-    width: buf.readUInt32BE(16),
-    height: buf.readUInt32BE(20),
+    width,
+    height,
+    bytes: buf.length,
     sizeKb: (buf.length / 1024).toFixed(1),
   };
 }
@@ -585,7 +616,13 @@ async function main() {
     await renderWithSystemBrowser(html);
   }
 
-  const { width, height, sizeKb } = readPngDimensions(OUTPUT_PATH);
+  const { width, height, bytes, sizeKb } = readJpegDimensions(OUTPUT_PATH);
+  if (width !== 1200 || height !== 630) {
+    throw new Error(`Dimensões inesperadas em og-image.jpg: ${width}x${height}`);
+  }
+  if (bytes >= MAX_OG_SIZE_BYTES) {
+    throw new Error(`og-image.jpg excede 300 KB (${sizeKb} KB).`);
+  }
   console.log(
     `Gerado ${path.relative(ROOT_DIR, OUTPUT_PATH)} (${width}x${height}, ${sizeKb} KB)`,
   );
