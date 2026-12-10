@@ -1,4 +1,3 @@
-import { supabaseClient } from '../../supabase.js'
 import { UserNotFoundError, RetryableError, NonRetryableError, RateLimitError } from '../errors.js'
 import { readCache, writeCache, clearCache, DEFAULT_CACHE_TTL, fetchWithSingleFlight } from '../../cache/apiCache.js'
 import { CACHE_PREFIXES } from '../../lib/storageKeys.js'
@@ -28,28 +27,32 @@ function handleProxyResponse(data) {
 }
 
 async function invokeProxy(username, status) {
-  // 1. Tentar Cloudflare Pages Function (/api/mal-proxy) nativa
+  let res
   try {
-    const res = await fetch('/api/mal-proxy', {
+    res = await fetch('/api/mal-proxy', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username, status }),
     })
-    const data = await res.json().catch(() => null)
-    if (data) {
-      return handleProxyResponse(data)
-    }
-  } catch {
-    // Continua para o fallback do Supabase (ex: Vitest/jsdom sem mock de fetch ou dev)
+  } catch (err) {
+    throw new RetryableError(err?.message ?? 'Erro ao conectar com o MyAnimeList.')
   }
 
-  // 2. Fallback para Supabase Functions
-  const { data, error } = await supabaseClient.functions.invoke('mal-proxy', {
-    body: { username, status },
-  })
+  const data = await res.json().catch(() => null)
 
-  if (error) throw new RetryableError(error.message ?? 'Erro ao conectar com o MyAnimeList.')
-  return handleProxyResponse(data)
+  if (res.status === 504 || res.status >= 500) {
+    throw new RetryableError(data?.error || `MyAnimeList proxy HTTP ${res.status}`)
+  }
+
+  if (data) {
+    return handleProxyResponse(data)
+  }
+
+  if (!res.ok) {
+    throw new NonRetryableError(`MyAnimeList proxy HTTP ${res.status}`)
+  }
+
+  throw new NonRetryableError('Resposta vazia do proxy MAL')
 }
 
 export async function malFetchAll(username, options = {}) {

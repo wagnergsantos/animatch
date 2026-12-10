@@ -1,12 +1,22 @@
-export const ALLOWED_ORIGINS = [
-  'https://wagnergsantos.github.io',
-  'https://animatch-app.pages.dev',
-  'https://animatch-77k.pages.dev',
-  'http://localhost:5173',
-  'http://127.0.0.1:5173',
-]
+const DEFAULT_SITE_URL = 'https://animatch-app.pages.dev'
 
-export const DEFAULT_ALLOWED_ORIGIN = 'https://wagnergsantos.github.io'
+const DEFAULT_ALLOWED_ORIGINS = [DEFAULT_SITE_URL]
+
+function readAllowedOrigins(): string[] {
+  const envOrigins = Deno.env.get('ALLOWED_ORIGINS')
+  if (envOrigins) {
+    return envOrigins.split(',').map((s) => s.trim()).filter(Boolean)
+  }
+  return DEFAULT_ALLOWED_ORIGINS
+}
+
+function readSiteUrl(): string {
+  return Deno.env.get('SITE_URL') || DEFAULT_SITE_URL
+}
+
+export const ALLOWED_ORIGINS = readAllowedOrigins()
+
+export const DEFAULT_ALLOWED_ORIGIN = readSiteUrl()
 
 export function getCorsHeaders(req?: Request): Record<string, string> {
   const origin = req?.headers.get('origin')?.trim() ?? ''

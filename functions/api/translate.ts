@@ -2,11 +2,18 @@
 // Traduz sinopses de animes para pt-BR (ou outro idioma solicitado)
 // utilizando Cloudflare Workers AI com Edge Cache, Rate Limiting e proteções anti-abuso.
 
-interface Env {
+import { getCorsHeaders, validateRequestOrigin, type CorsEnv } from '../_lib/cors.ts'
+
+interface Env extends CorsEnv {
   AI?: any
   TRANSLATE_KV?: any
   CF_ACCOUNT_ID?: string
   CF_API_TOKEN?: string
+}
+
+const CORS_OPTIONS = {
+  methods: 'POST, OPTIONS',
+  headers: 'Content-Type, X-Requested-With',
 }
 
 interface TranslationRequestBody {
@@ -43,31 +50,6 @@ export function checkIpRateLimit(ip: string, now = Date.now()): { allowed: boole
   return { allowed: true, retryAfterSec: 0 }
 }
 
-function isAllowedOrigin(originStr: string): boolean {
-  if (!originStr) return true
-  try {
-    const u = new URL(originStr)
-    return (
-      u.hostname === 'animatch-app.pages.dev' ||
-      u.hostname.endsWith('.pages.dev') ||
-      u.hostname === 'localhost' ||
-      u.hostname === '127.0.0.1'
-    )
-  } catch {
-    return false
-  }
-}
-
-function getCorsHeaders(request: Request): Record<string, string> {
-  const origin = request.headers.get('Origin') || ''
-  const allowOrigin = (origin && isAllowedOrigin(origin)) ? origin : 'https://animatch-app.pages.dev'
-  return {
-    'Access-Control-Allow-Origin': allowOrigin,
-    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, X-Requested-With',
-  }
-}
-
 async function sha256(message: string): Promise<string> {
   const msgBuffer = new TextEncoder().encode(message)
   const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer)
@@ -75,33 +57,24 @@ async function sha256(message: string): Promise<string> {
   return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('')
 }
 
-export const onRequestOptions: PagesFunction = async (context) => {
+export const onRequestOptions: PagesFunction<Env> = async (context) => {
   return new Response(null, {
     status: 204,
-    headers: getCorsHeaders(context.request),
+    headers: getCorsHeaders(context.request, context.env, CORS_OPTIONS),
   })
 }
 
 export const onRequestPost: PagesFunction<Env> = async (context) => {
   const { request, env } = context
-  const corsHeaders = getCorsHeaders(request)
+  const corsHeaders = getCorsHeaders(request, env, CORS_OPTIONS)
   const clientIp = request.headers.get('CF-Connecting-IP') || 'unknown'
-  const origin = request.headers.get('Origin') || ''
-  const referer = request.headers.get('Referer') || ''
-  const secFetchSite = request.headers.get('Sec-Fetch-Site')
   const requestedWith = request.headers.get('X-Requested-With')
 
   // 1. Proteção contra uso arbitrário / chamadas externas
-  if ((origin && !isAllowedOrigin(origin)) || (referer && !isAllowedOrigin(referer))) {
+  const originCheck = validateRequestOrigin(request, env)
+  if (!originCheck.allowed) {
     return new Response(
-      JSON.stringify({ error: 'Acesso negado: origem não autorizada.' }),
-      { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    )
-  }
-
-  if (secFetchSite && secFetchSite !== 'same-origin' && secFetchSite !== 'same-site' && secFetchSite !== 'none') {
-    return new Response(
-      JSON.stringify({ error: 'Acesso negado: requisições cross-origin não são permitidas.' }),
+      JSON.stringify({ error: originCheck.reason || 'Acesso negado: origem não autorizada.' }),
       { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     )
   }
@@ -205,7 +178,14 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     try {
       const cachedResponse = await cache.match(cacheKey)
       if (cachedResponse) {
-        return cachedResponse
+        const headers = new Headers(cachedResponse.headers)
+        for (const [k, v] of Object.entries(corsHeaders)) {
+          headers.set(k, v)
+        }
+        return new Response(cachedResponse.body, {
+          status: cachedResponse.status,
+          headers,
+        })
       }
     } catch {
       // Ignora falhas de leitura no cache e prossegue com a IA
@@ -262,6 +242,7 @@ CRITICAL RULES:
             temperature: 0,
             max_tokens: 1024,
           }),
+          signal: AbortSignal.timeout(15_000),
         }
       )
       const data = (await cfRes.json()) as any
@@ -304,25 +285,32 @@ CRITICAL RULES:
     )
   }
 
-  const successResponse = new Response(
-    JSON.stringify({
-      translatedText,
-      targetLang,
-      source: 'workers-ai',
-    }),
-    {
-      status: 200,
-      headers: {
-        ...corsHeaders,
-        'Content-Type': 'application/json; charset=utf-8',
-        'Cache-Control': 'public, max-age=2592000, s-maxage=2592000',
-      },
-    }
-  )
+  const payloadJson = JSON.stringify({
+    translatedText,
+    targetLang,
+    source: 'workers-ai',
+  })
+
+  const baseCacheHeaders = {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'public, max-age=2592000, s-maxage=2592000',
+  }
+
+  const successResponse = new Response(payloadJson, {
+    status: 200,
+    headers: {
+      ...corsHeaders,
+      ...baseCacheHeaders,
+    },
+  })
 
   if (cache && context.waitUntil) {
     try {
-      context.waitUntil(cache.put(cacheKey, successResponse.clone()))
+      const cacheableResponse = new Response(payloadJson, {
+        status: 200,
+        headers: baseCacheHeaders,
+      })
+      context.waitUntil(cache.put(cacheKey, cacheableResponse))
     } catch {
       // Ignora falhas de escrita no cache
     }

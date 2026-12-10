@@ -1,0 +1,193 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { isAllowedOrigin, getCorsHeaders, validateRequestOrigin } from '../_lib/cors.ts'
+import { onRequestOptions as malOptions, onRequestPost as malPost } from './mal-proxy.ts'
+import { onRequestOptions as translateOptions, onRequestPost as translatePost } from './translate.ts'
+
+describe('functions/_lib/cors', () => {
+  it('permite apenas a URL padrão de produção quando ALLOWED_ORIGINS não está definido', () => {
+    expect(isAllowedOrigin('https://animatch-app.pages.dev')).toBe(true)
+    expect(isAllowedOrigin('https://animatch-app.pages.dev/path')).toBe(true)
+    expect(isAllowedOrigin('http://localhost:5173')).toBe(false)
+    expect(isAllowedOrigin('http://127.0.0.1:5173')).toBe(false)
+    expect(isAllowedOrigin('https://evil.pages.dev')).toBe(false)
+    expect(isAllowedOrigin('https://evil.com')).toBe(false)
+  })
+
+  it('respeita SITE_URL e ALLOWED_ORIGINS via env', () => {
+    const env = { ALLOWED_ORIGINS: 'https://animatch.app, https://www.animatch.app' }
+    expect(isAllowedOrigin('https://animatch.app', env)).toBe(true)
+    expect(isAllowedOrigin('https://www.animatch.app', env)).toBe(true)
+    expect(isAllowedOrigin('https://animatch-app.pages.dev', env)).toBe(false)
+  })
+
+  it('inclui Vary: Origin nos headers CORS', () => {
+    const req = new Request('https://animatch-app.pages.dev/api/mal-proxy', {
+      headers: { Origin: 'https://animatch-app.pages.dev' },
+    })
+    const headers = getCorsHeaders(req)
+    expect(headers['Access-Control-Allow-Origin']).toBe('https://animatch-app.pages.dev')
+    expect(headers.Vary).toBe('Origin')
+  })
+
+  it('rejeita cross-site em Sec-Fetch-Site', () => {
+    const req = new Request('https://animatch-app.pages.dev/api/mal-proxy', {
+      headers: { 'Sec-Fetch-Site': 'cross-site' },
+    })
+    expect(validateRequestOrigin(req).allowed).toBe(false)
+  })
+})
+
+describe('functions/api/mal-proxy', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('OPTIONS retorna 204 com allowlist e Vary: Origin (sem wildcard *)', async () => {
+    const req = new Request('https://animatch-app.pages.dev/api/mal-proxy', {
+      method: 'OPTIONS',
+      headers: { Origin: 'https://animatch-app.pages.dev' },
+    })
+    const res = await malOptions({ request: req, env: { MAL_CLIENT_ID: 'test' } })
+    expect(res.status).toBe(204)
+    expect(res.headers.get('Access-Control-Allow-Origin')).toBe('https://animatch-app.pages.dev')
+    expect(res.headers.get('Vary')).toBe('Origin')
+  })
+
+  it('bloqueia origem não autorizada (incluindo localhost) com HTTP 403', async () => {
+    const req = new Request('https://animatch-app.pages.dev/api/mal-proxy', {
+      method: 'POST',
+      headers: {
+        Origin: 'http://localhost:5173',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ username: 'testuser', status: 'completed' }),
+    })
+    const res = await malPost({ request: req, env: { MAL_CLIENT_ID: 'test' } })
+    expect(res.status).toBe(403)
+  })
+
+  it('retorna HTTP 504 em JSON quando fetch do MAL dá timeout', async () => {
+    const timeoutErr = new DOMException('The operation was aborted due to timeout', 'TimeoutError')
+    vi.spyOn(globalThis, 'fetch').mockRejectedValueOnce(timeoutErr)
+
+    const req = new Request('https://animatch-app.pages.dev/api/mal-proxy', {
+      method: 'POST',
+      headers: {
+        Origin: 'https://animatch-app.pages.dev',
+        'Content-Type': 'application/json',
+        'cf-connecting-ip': '10.0.0.1',
+      },
+      body: JSON.stringify({ username: 'slowuser', status: 'completed' }),
+    })
+
+    const res = await malPost({ request: req, env: { MAL_CLIENT_ID: 'test-client' } })
+    expect(res.status).toBe(504)
+    const body = await res.json()
+    expect(body.error).toMatch(/tempo limite/i)
+  })
+})
+
+describe('functions/api/translate', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('OPTIONS retorna Vary: Origin sem wildcard', async () => {
+    const req = new Request('https://animatch-app.pages.dev/api/translate', {
+      method: 'OPTIONS',
+      headers: { Origin: 'https://animatch-app.pages.dev' },
+    })
+    const res = await translateOptions({ request: req, env: {} } as any)
+    expect(res.status).toBe(204)
+    expect(res.headers.get('Access-Control-Allow-Origin')).toBe('https://animatch-app.pages.dev')
+    expect(res.headers.get('Vary')).toBe('Origin')
+  })
+
+  it('rejeita localhost e preview *.pages.dev com HTTP 403', async () => {
+    for (const badOrigin of ['http://localhost:5173', 'https://preview.pages.dev']) {
+      const req = new Request('https://animatch-app.pages.dev/api/translate', {
+        method: 'POST',
+        headers: {
+          Origin: badOrigin,
+          'Content-Type': 'application/json',
+          'X-Requested-With': 'Animatch-Client',
+        },
+        body: JSON.stringify({ text: 'A boy becomes a pirate.', animeId: 1, title: 'One Piece' }),
+      })
+      const res = await translatePost({ request: req, env: {} } as any)
+      expect(res.status).toBe(403)
+    }
+  })
+
+  it('não envenena Edge Cache com Access-Control-Allow-Origin e aplica CORS da origem atual no cache hit', async () => {
+    const store = new Map<string, Response>()
+    const mockCaches = {
+      default: {
+        match: vi.fn(async (req: Request) => {
+          const hit = store.get(req.url)
+          return hit ? hit.clone() : undefined
+        }),
+        put: vi.fn(async (req: Request, res: Response) => {
+          store.set(req.url, res)
+        }),
+      },
+    }
+    vi.stubGlobal('caches', mockCaches)
+
+    const env = {
+      ALLOWED_ORIGINS: 'https://animatch.app,https://www.animatch.app',
+      AI: {
+        run: vi.fn().mockResolvedValue({ response: 'Um garoto se torna pirata.' }),
+      },
+    }
+
+    const waitUntilPromises: Promise<any>[] = []
+    const waitUntil = (p: Promise<any>) => {
+      waitUntilPromises.push(p)
+    }
+
+    // 1. Primeira chamada de https://animatch.app (cache miss -> grava no Edge Cache)
+    const req1 = new Request('https://animatch.app/api/translate', {
+      method: 'POST',
+      headers: {
+        Origin: 'https://animatch.app',
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'Animatch-Client',
+        'CF-Connecting-IP': '10.0.0.2',
+      },
+      body: JSON.stringify({ text: 'A boy becomes a pirate.', animeId: 21, title: 'One Piece' }),
+    })
+
+    const res1 = await translatePost({ request: req1, env, waitUntil } as any)
+    await Promise.all(waitUntilPromises)
+
+    expect(res1.status).toBe(200)
+    expect(res1.headers.get('Access-Control-Allow-Origin')).toBe('https://animatch.app')
+    expect(res1.headers.get('Vary')).toBe('Origin')
+
+    // Verificar que a resposta salva no cache NÃO contém Access-Control-Allow-Origin
+    expect(store.size).toBe(1)
+    const cachedEntry = Array.from(store.values())[0]
+    expect(cachedEntry.headers.get('Access-Control-Allow-Origin')).toBeNull()
+
+    // 2. Segunda chamada de outra origem autorizada (https://www.animatch.app) -> cache hit
+    const req2 = new Request('https://animatch.app/api/translate', {
+      method: 'POST',
+      headers: {
+        Origin: 'https://www.animatch.app',
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'Animatch-Client',
+        'CF-Connecting-IP': '10.0.0.3',
+      },
+      body: JSON.stringify({ text: 'A boy becomes a pirate.', animeId: 21, title: 'One Piece' }),
+    })
+
+    const res2 = await translatePost({ request: req2, env, waitUntil } as any)
+    expect(res2.status).toBe(200)
+    expect(res2.headers.get('Access-Control-Allow-Origin')).toBe('https://www.animatch.app')
+    expect(res2.headers.get('Vary')).toBe('Origin')
+    expect(env.AI.run).toHaveBeenCalledTimes(1)
+
+    vi.unstubAllGlobals()
+  })
+})

@@ -1,10 +1,63 @@
-import { defineConfig } from 'vite';
+import fs from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
-import { resolve } from 'path';
+import { DEFAULT_SITE_URL, getSiteUrl } from './shared/siteConfig.js';
 
-export default defineConfig({
+const __dirname = dirname(fileURLToPath(import.meta.url));
+
+const siteUrlPlugin = (siteUrl) => ({
+  name: 'animatch-site-url',
+  transformIndexHtml: {
+    order: 'pre',
+    handler(html) {
+      return html.replace(/%VITE_SITE_URL%/g, siteUrl);
+    },
+  },
+  writeBundle() {
+    const distDir = resolve(__dirname, 'dist');
+    for (const file of ['robots.txt', 'sitemap.xml']) {
+      const filePath = resolve(distDir, file);
+      if (!fs.existsSync(filePath)) continue;
+      const content = fs.readFileSync(filePath, 'utf-8');
+      const updated = content.replaceAll(DEFAULT_SITE_URL, siteUrl);
+      if (updated !== content) {
+        fs.writeFileSync(filePath, updated, 'utf-8');
+      }
+    }
+  },
+});
+
+const swVersionPlugin = () => ({
+  name: 'animatch-sw-version',
+  writeBundle() {
+    const swPath = resolve(__dirname, 'dist', 'sw.js');
+    if (!fs.existsSync(swPath)) return;
+    const cacheName = `animatch-${Date.now()}`;
+    const content = fs.readFileSync(swPath, 'utf-8');
+    fs.writeFileSync(swPath, content.replace(/__CACHE_NAME__/g, cacheName), 'utf-8');
+  },
+});
+
+const createApiProxy = (siteUrl) => ({
+  target: siteUrl,
+  changeOrigin: true,
+  configure: (proxy) => {
+    proxy.on('proxyReq', (proxyReq) => {
+      proxyReq.setHeader('Origin', siteUrl);
+      proxyReq.setHeader('Referer', `${siteUrl}/`);
+    });
+  },
+});
+
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '');
+  const siteUrl = getSiteUrl({ ...process.env, ...env });
+
+  return {
   base: '/',
-  plugins: [react()],
+  plugins: [react(), siteUrlPlugin(siteUrl), swVersionPlugin()],
   resolve: {
     dedupe: ['react', 'react-dom'],
     alias: {
@@ -34,14 +87,8 @@ export default defineConfig({
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/anilist-api/, ''),
       },
-      '/api/translate': {
-        target: 'https://animatch-app.pages.dev',
-        changeOrigin: true,
-      },
-      '/api/mal-proxy': {
-        target: 'https://animatch-app.pages.dev',
-        changeOrigin: true,
-      },
+      '/api/translate': createApiProxy(siteUrl),
+      '/api/mal-proxy': createApiProxy(siteUrl),
     },
   },
   preview: {
@@ -115,5 +162,6 @@ export default defineConfig({
     passWithNoTests: true,
     exclude: ['**/node_modules/**', '**/dist/**', 'e2e/**'],
   },
+  };
 });
 

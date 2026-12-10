@@ -87,12 +87,24 @@ export function AuthProvider({ children }) {
   }, [])
 
   const deleteAccount = useCallback(async () => {
-    const res = typeof apiDeleteOwnAccount === 'function' ? await apiDeleteOwnAccount() : { error: null }
-    await clearAllLocalData()
-    await apiSignOut()
-    setSession(null)
-    setUser(null)
-    return res
+    try {
+      const res = typeof apiDeleteOwnAccount === 'function' ? await apiDeleteOwnAccount() : { error: null }
+      if (res?.error) {
+        return res
+      }
+
+      await clearAllLocalData()
+      try {
+        await apiSignOut()
+      } catch (signOutError) {
+        console.warn('[AuthContext] Error during signOut after account deletion:', signOutError)
+      }
+      setSession(null)
+      setUser(null)
+      return res ?? { error: null }
+    } catch (error) {
+      return { error }
+    }
   }, [])
 
   const value = useMemo(

@@ -64,6 +64,7 @@
     "deleteCloudAccount": "アカウントとクラウドデータを削除",
     "deleteCloudAccountDesc": "AniMatchのクラウド同期アカウントおよび保存されたリストを完全に削除します。外部プロバイダー（AniList/Kitsu/MAL）のアカウントは変更されません。",
     "deleteCloudAccountConfirmPrompt": "本当に削除しますか？この操作は元に戻せません。",
+    "deleteAccountFailed": "アカウントを削除できませんでした。もう一度お試しください。",
     "typeExcluirToConfirm": "確認のため「excluir」と入力してください：",
     "confirmDeleteAccount": "完全削除を確認",
     "language": "言語",

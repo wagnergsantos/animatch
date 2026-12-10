@@ -3,6 +3,11 @@ import { render, screen, waitFor, act, renderHook } from '@testing-library/react
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { AuthProvider, useAuth } from './AuthContext'
 import * as sessionModule from './session'
+import { clearAllLocalData } from '../cache/idbCache.js'
+
+vi.mock('../cache/idbCache.js', () => ({
+  clearAllLocalData: vi.fn().mockResolvedValue(undefined),
+}))
 
 vi.mock('./session', () => ({
   getSession: vi.fn(),
@@ -247,5 +252,104 @@ describe('AuthContext & useAuth', () => {
     expect(mockUnsubscribe).not.toHaveBeenCalled()
     unmount()
     expect(mockUnsubscribe).toHaveBeenCalled()
+  })
+
+  it('deleteAccount clears local data and signs out on RPC success', async () => {
+    const mockUser = { id: 'u-del', email: 'del@test.com' }
+    sessionModule.getSession.mockResolvedValue({ user: mockUser })
+    sessionModule.deleteOwnAccount.mockResolvedValue({ error: null })
+    sessionModule.signOut.mockResolvedValue(undefined)
+
+    let authContextVal
+    const TestComponent = () => {
+      authContextVal = useAuth()
+      return <div data-testid="user-state">{authContextVal.user ? authContextVal.user.email : 'none'}</div>
+    }
+
+    render(
+      <AuthProvider>
+        <TestComponent />
+      </AuthProvider>
+    )
+
+    await waitFor(() => {
+      expect(screen.getByTestId('user-state')).toHaveTextContent('del@test.com')
+    })
+
+    let res
+    await act(async () => {
+      res = await authContextVal.deleteAccount()
+    })
+
+    expect(res).toEqual({ error: null })
+    expect(clearAllLocalData).toHaveBeenCalledTimes(1)
+    expect(sessionModule.signOut).toHaveBeenCalledTimes(1)
+    expect(screen.getByTestId('user-state')).toHaveTextContent('none')
+  })
+
+  it('deleteAccount does NOT clear local data or sign out when RPC returns error', async () => {
+    const mockUser = { id: 'u-del', email: 'keep@test.com' }
+    const rpcError = { message: 'RPC failed' }
+    sessionModule.getSession.mockResolvedValue({ user: mockUser })
+    sessionModule.deleteOwnAccount.mockResolvedValue({ error: rpcError })
+
+    let authContextVal
+    const TestComponent = () => {
+      authContextVal = useAuth()
+      return <div data-testid="user-state">{authContextVal.user ? authContextVal.user.email : 'none'}</div>
+    }
+
+    render(
+      <AuthProvider>
+        <TestComponent />
+      </AuthProvider>
+    )
+
+    await waitFor(() => {
+      expect(screen.getByTestId('user-state')).toHaveTextContent('keep@test.com')
+    })
+
+    let res
+    await act(async () => {
+      res = await authContextVal.deleteAccount()
+    })
+
+    expect(res).toEqual({ error: rpcError })
+    expect(clearAllLocalData).not.toHaveBeenCalled()
+    expect(sessionModule.signOut).not.toHaveBeenCalled()
+    expect(screen.getByTestId('user-state')).toHaveTextContent('keep@test.com')
+  })
+
+  it('deleteAccount catches thrown errors without clearing local data or signing out', async () => {
+    const mockUser = { id: 'u-del', email: 'keep2@test.com' }
+    const netError = new Error('Network down')
+    sessionModule.getSession.mockResolvedValue({ user: mockUser })
+    sessionModule.deleteOwnAccount.mockRejectedValue(netError)
+
+    let authContextVal
+    const TestComponent = () => {
+      authContextVal = useAuth()
+      return <div data-testid="user-state">{authContextVal.user ? authContextVal.user.email : 'none'}</div>
+    }
+
+    render(
+      <AuthProvider>
+        <TestComponent />
+      </AuthProvider>
+    )
+
+    await waitFor(() => {
+      expect(screen.getByTestId('user-state')).toHaveTextContent('keep2@test.com')
+    })
+
+    let res
+    await act(async () => {
+      res = await authContextVal.deleteAccount()
+    })
+
+    expect(res).toEqual({ error: netError })
+    expect(clearAllLocalData).not.toHaveBeenCalled()
+    expect(sessionModule.signOut).not.toHaveBeenCalled()
+    expect(screen.getByTestId('user-state')).toHaveTextContent('keep2@test.com')
   })
 })

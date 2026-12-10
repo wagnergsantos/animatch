@@ -504,6 +504,29 @@ describe('SettingsPage', () => {
       })
     })
 
+    it('shows accessible error alert and does not log out when deleteAccount fails', async () => {
+      const onDeleteAccount = vi.fn().mockResolvedValue({ error: { message: 'RPC error' } })
+      const onLogout = vi.fn()
+      render(
+        <SettingsPage
+          {...defaultProps}
+          user={{ id: 'u-del', email: 'delete@example.com' }}
+          onDeleteAccount={onDeleteAccount}
+          onLogout={onLogout}
+        />
+      )
+
+      fireEvent.click(screen.getByTestId('delete-cloud-account-btn'))
+      fireEvent.change(screen.getByTestId('delete-account-input'), { target: { value: 'excluir' } })
+      fireEvent.click(screen.getByTestId('confirm-delete-account-btn'))
+
+      await waitFor(() => {
+        expect(onDeleteAccount).toHaveBeenCalledTimes(1)
+        expect(screen.getByRole('alert')).toBeInTheDocument()
+      })
+      expect(onLogout).not.toHaveBeenCalled()
+    })
+
     it('displays relative sync time beside connected status badge when cached timestamp is available', async () => {
       const twoHoursAgo = Date.now() - 2 * 60 * 60 * 1000
       readIdbCache.mockImplementation(async (key) => {

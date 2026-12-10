@@ -8,7 +8,6 @@ vi.mock('../../supabase.js', () => ({
   },
 }))
 
-import { supabaseClient } from '../../supabase.js'
 import { malFetchAll, clearMalCache } from './mal.js'
 import { UserNotFoundError, RetryableError, RateLimitError } from '../errors.js'
 
@@ -38,26 +37,38 @@ function makeEntry(overrides = {}) {
   }
 }
 
+function mockFetch(responses) {
+  let index = 0
+  global.fetch = vi.fn(() => {
+    const response = responses[index] || responses[responses.length - 1]
+    index++
+    return Promise.resolve(response.clone())
+  })
+}
+
 beforeEach(() => {
   localStorage.clear()
   vi.clearAllMocks()
+  global.fetch = vi.fn()
 })
 
 describe('malFetchAll', () => {
-  it('retorna entries normalizadas do Edge Function', async () => {
+  it('retorna entries normalizadas do Cloudflare Pages Function', async () => {
     const mockEntries = [makeEntry(), makeEntry({ status: 'PLANNING', media: { ...makeEntry().media, id: 2 } })]
-    supabaseClient.functions.invoke
-      .mockResolvedValueOnce({ data: { data: mockEntries.filter(e => e.status === 'COMPLETED') }, error: null })
-      .mockResolvedValueOnce({ data: { data: mockEntries.filter(e => e.status === 'PLANNING') }, error: null })
-      .mockResolvedValueOnce({ data: { data: [] }, error: null })
-      .mockResolvedValueOnce({ data: { data: [] }, error: null })
-      .mockResolvedValueOnce({ data: { data: [] }, error: null })
+    mockFetch([
+      new Response(JSON.stringify({ data: mockEntries.filter((e) => e.status === 'COMPLETED') }), { status: 200 }),
+      new Response(JSON.stringify({ data: mockEntries.filter((e) => e.status === 'PLANNING') }), { status: 200 }),
+      new Response(JSON.stringify({ data: [] }), { status: 200 }),
+      new Response(JSON.stringify({ data: [] }), { status: 200 }),
+      new Response(JSON.stringify({ data: [] }), { status: 200 }),
+    ])
 
     const result = await malFetchAll('testuser')
 
     expect(result).toHaveLength(2)
     expect(result[0].media.provider).toBe('mal')
-    expect(supabaseClient.functions.invoke).toHaveBeenCalledTimes(5)
+    expect(global.fetch).toHaveBeenCalledTimes(5)
+    expect(global.fetch).toHaveBeenCalledWith('/api/mal-proxy', expect.objectContaining({ method: 'POST' }))
   })
 
   it('retorna cache quando TTL não expirou', async () => {
@@ -70,7 +81,7 @@ describe('malFetchAll', () => {
     const result = await malFetchAll('testuser')
 
     expect(result).toEqual(cached)
-    expect(supabaseClient.functions.invoke).not.toHaveBeenCalled()
+    expect(global.fetch).not.toHaveBeenCalled()
   })
 
   it('ignora cache expirado e busca novamente', async () => {
@@ -81,16 +92,17 @@ describe('malFetchAll', () => {
     )
 
     const fresh = [makeEntry(), makeEntry({ media: { ...makeEntry().media, id: 99 } })]
-    supabaseClient.functions.invoke
-      .mockResolvedValueOnce({ data: { data: fresh.slice(0, 1) }, error: null })
-      .mockResolvedValueOnce({ data: { data: [] }, error: null })
-      .mockResolvedValueOnce({ data: { data: [] }, error: null })
-      .mockResolvedValueOnce({ data: { data: [] }, error: null })
-      .mockResolvedValueOnce({ data: { data: [] }, error: null })
+    mockFetch([
+      new Response(JSON.stringify({ data: fresh.slice(0, 1) }), { status: 200 }),
+      new Response(JSON.stringify({ data: [] }), { status: 200 }),
+      new Response(JSON.stringify({ data: [] }), { status: 200 }),
+      new Response(JSON.stringify({ data: [] }), { status: 200 }),
+      new Response(JSON.stringify({ data: [] }), { status: 200 }),
+    ])
 
     const result = await malFetchAll('testuser')
     expect(result).toHaveLength(1)
-    expect(supabaseClient.functions.invoke).toHaveBeenCalled()
+    expect(global.fetch).toHaveBeenCalled()
   })
 
   it('força refresh com forceRefresh: true', async () => {
@@ -100,52 +112,47 @@ describe('malFetchAll', () => {
       JSON.stringify({ timestamp: Date.now(), value: cached })
     )
 
-    supabaseClient.functions.invoke
-      .mockResolvedValueOnce({ data: { data: [] }, error: null })
-      .mockResolvedValueOnce({ data: { data: [] }, error: null })
-      .mockResolvedValueOnce({ data: { data: [] }, error: null })
-      .mockResolvedValueOnce({ data: { data: [] }, error: null })
-      .mockResolvedValueOnce({ data: { data: [] }, error: null })
+    mockFetch([
+      new Response(JSON.stringify({ data: [] }), { status: 200 }),
+      new Response(JSON.stringify({ data: [] }), { status: 200 }),
+      new Response(JSON.stringify({ data: [] }), { status: 200 }),
+      new Response(JSON.stringify({ data: [] }), { status: 200 }),
+      new Response(JSON.stringify({ data: [] }), { status: 200 }),
+    ])
 
     await malFetchAll('testuser', { forceRefresh: true })
-    expect(supabaseClient.functions.invoke).toHaveBeenCalled()
+    expect(global.fetch).toHaveBeenCalled()
   })
 
   it('lança UserNotFoundError quando proxy retorna erro no data', async () => {
-    supabaseClient.functions.invoke.mockResolvedValueOnce({
-      data: { error: 'User not found' },
-      error: null,
-    })
+    mockFetch([new Response(JSON.stringify({ error: 'User not found' }), { status: 200 })])
 
     await expect(malFetchAll('noexist')).rejects.toThrow(UserNotFoundError)
   })
 
   it('lança RateLimitError quando proxy retorna erro 429', async () => {
-    supabaseClient.functions.invoke.mockResolvedValueOnce({
-      data: { error: 'O MyAnimeList bloqueou temporariamente a requisição (429).', retryAfter: '120' },
-      error: null,
-    })
+    mockFetch([
+      new Response(JSON.stringify({ error: 'O MyAnimeList bloqueou temporariamente a requisição (429).', retryAfter: '120' }), { status: 200 }),
+    ])
 
     await expect(malFetchAll('ratelimited')).rejects.toThrow(RateLimitError)
   })
 
-  it('lança RetryableError quando invoke falha no nivel de rede', async () => {
-    supabaseClient.functions.invoke.mockResolvedValueOnce({
-      data: null,
-      error: { message: 'Erro de conexão' },
-    })
+  it('lança RetryableError quando proxy retorna HTTP 504', async () => {
+    mockFetch([new Response(JSON.stringify({ error: 'timeout' }), { status: 504 })])
 
     await expect(malFetchAll('privateuser')).rejects.toThrow(RetryableError)
   })
 
   it('deduplica entries com mesmo id', async () => {
     const dup = [makeEntry(), makeEntry()] // mesmo id=1
-    supabaseClient.functions.invoke
-      .mockResolvedValueOnce({ data: { data: dup }, error: null })
-      .mockResolvedValueOnce({ data: { data: [] }, error: null })
-      .mockResolvedValueOnce({ data: { data: [] }, error: null })
-      .mockResolvedValueOnce({ data: { data: [] }, error: null })
-      .mockResolvedValueOnce({ data: { data: [] }, error: null })
+    mockFetch([
+      new Response(JSON.stringify({ data: dup }), { status: 200 }),
+      new Response(JSON.stringify({ data: [] }), { status: 200 }),
+      new Response(JSON.stringify({ data: [] }), { status: 200 }),
+      new Response(JSON.stringify({ data: [] }), { status: 200 }),
+      new Response(JSON.stringify({ data: [] }), { status: 200 }),
+    ])
 
     const result = await malFetchAll('testuser')
     expect(result).toHaveLength(1)
@@ -158,19 +165,19 @@ describe('malFetchAll', () => {
       makeEntry({ media: { ...makeEntry().media, id: 3, isAdult: true } }),
       makeEntry({ media: { ...makeEntry().media, id: 4, genres: ['Hentai'] } }),
     ]
-    supabaseClient.functions.invoke
-      .mockResolvedValueOnce({ data: { data: entries }, error: null })
-      .mockResolvedValueOnce({ data: { data: [] }, error: null })
-      .mockResolvedValueOnce({ data: { data: [] }, error: null })
-      .mockResolvedValueOnce({ data: { data: [] }, error: null })
-      .mockResolvedValueOnce({ data: { data: [] }, error: null })
+    mockFetch([
+      new Response(JSON.stringify({ data: entries }), { status: 200 }),
+      new Response(JSON.stringify({ data: [] }), { status: 200 }),
+      new Response(JSON.stringify({ data: [] }), { status: 200 }),
+      new Response(JSON.stringify({ data: [] }), { status: 200 }),
+      new Response(JSON.stringify({ data: [] }), { status: 200 }),
+    ])
 
     const result = await malFetchAll('testuser')
     expect(result).toHaveLength(1)
     expect(result[0].media.id).toBe(1)
   })
 })
-
 
 describe('clearMalCache', () => {
   it('remove cache do localStorage', () => {

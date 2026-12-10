@@ -64,6 +64,7 @@
     "deleteCloudAccount": "Excluir minha conta e dados da nuvem",
     "deleteCloudAccountDesc": "Exclui permanentemente sua conta no AniMatch, preferências sincronizadas e dados na nuvem. Suas contas nos provedores externos não são modificadas.",
     "deleteCloudAccountConfirmPrompt": "Tem certeza? Esta ação é irreversível.",
+    "deleteAccountFailed": "Não foi possível excluir a conta. Tente novamente.",
     "typeExcluirToConfirm": "Para confirmar, digite \"excluir\" abaixo:",
     "confirmDeleteAccount": "Confirmar exclusão permanente",
     "language": "Idioma",

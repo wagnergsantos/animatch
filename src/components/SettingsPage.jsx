@@ -150,6 +150,7 @@ export default function SettingsPage({
   const [confirmingDeleteAccount, setConfirmingDeleteAccount] = useState(false)
   const [deleteConfirmText, setDeleteConfirmText] = useState('')
   const [isDeletingAccount, setIsDeletingAccount] = useState(false)
+  const [deleteAccountError, setDeleteAccountError] = useState(null)
   const [syncTimestamps, setSyncTimestamps] = useState({})
   const [newAccountUsername, setNewAccountUsername] = useState('')
   const [newAccountProvider, setNewAccountProvider] = useState('')
@@ -299,16 +300,28 @@ export default function SettingsPage({
 
   const handleConfirmDeleteAccount = async () => {
     setIsDeletingAccount(true)
+    setDeleteAccountError(null)
     try {
       if (onDeleteAccount) {
-        await onDeleteAccount()
+        const res = await onDeleteAccount()
+        if (res?.error) {
+          setDeleteAccountError(res.error)
+          return
+        }
       } else {
-        await deleteOwnAccount()
+        const res = await deleteOwnAccount()
+        if (res?.error) {
+          setDeleteAccountError(res.error)
+          return
+        }
         await clearAllLocalData()
         await onSignOut?.()
       }
       setConfirmingDeleteAccount(false)
+      setDeleteConfirmText('')
       onLogout?.()
+    } catch (err) {
+      setDeleteAccountError(err)
     } finally {
       setIsDeletingAccount(false)
     }
@@ -828,6 +841,15 @@ export default function SettingsPage({
 
             {confirmingDeleteAccount && (
               <div className={styles['settings-page__confirm-box']} data-testid="delete-account-confirm-box">
+                {deleteAccountError && (
+                  <div
+                    role="alert"
+                    data-testid="delete-account-error-alert"
+                    className={styles['settings-page__error-alert']}
+                  >
+                    {t('settings.deleteAccountFailed', { defaultValue: 'Não foi possível excluir a conta. Tente novamente.' })}
+                  </div>
+                )}
                 <span style={{ fontSize: 'var(--text-xs)', color: 'var(--color-danger, #ef4444)', fontWeight: 600 }}>
                   {t('settings.deleteCloudAccountConfirmPrompt', { defaultValue: 'Tem certeza? Esta ação é irreversível.' })}
                 </span>
@@ -861,6 +883,7 @@ export default function SettingsPage({
                     onClick={() => {
                       setConfirmingDeleteAccount(false)
                       setDeleteConfirmText('')
+                      setDeleteAccountError(null)
                     }}
                   >
                     {t('auth.close', { defaultValue: 'Cancelar' })}

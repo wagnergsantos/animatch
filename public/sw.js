@@ -1,4 +1,4 @@
-const CACHE_NAME = 'animatch-v1'
+const CACHE_NAME = '__CACHE_NAME__'
 const ASSETS = [
   './',
   './index.html',
@@ -24,34 +24,50 @@ self.addEventListener('activate', (event) => {
 })
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET' || !event.request.url.startsWith('http')) {
+  if (event.request.method !== 'GET') {
     return
   }
 
-  // Network-first strategy for API calls, Cache-first for static assets
-  if (event.request.url.includes('graphql.anilist.co')) {
+  const url = new URL(event.request.url)
+
+  // Ignorar requisições cross-origin
+  if (url.origin !== self.location.origin) {
     return
   }
 
+  // API calls: nunca do Service Worker (rede direta)
+  if (url.pathname.startsWith('/api/')) {
+    return
+  }
+
+  // Navegação HTML: network-first com fallback ao cache
+  if (event.request.mode === 'navigate' || url.pathname.endsWith('.html')) {
+    event.respondWith(
+      fetch(event.request).then((networkResponse) => {
+        if (networkResponse.ok) {
+          const responseToCache = networkResponse.clone()
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, responseToCache))
+        }
+        return networkResponse
+      }).catch(() => {
+        return caches.match(event.request).then((cached) => cached || caches.match('/index.html'))
+      })
+    )
+    return
+  }
+
+  // Assets estáticos: cache-first
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       if (cachedResponse) {
-        fetch(event.request).then((networkResponse) => {
-          if (networkResponse.ok) {
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, networkResponse))
-          }
-        }).catch(() => {})
         return cachedResponse
       }
-
       return fetch(event.request).then((response) => {
         if (!response || response.status !== 200 || response.type !== 'basic') {
           return response
         }
         const responseToCache = response.clone()
-        caches.open(CACHE_NAME).then((cache) => {
-          cache.put(event.request, responseToCache)
-        })
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, responseToCache))
         return response
       })
     })

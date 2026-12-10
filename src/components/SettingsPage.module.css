@@ -605,6 +605,15 @@
   max-width: 200px;
 }
 
+.settings-page__error-alert {
+  background: rgba(185, 28, 28, 0.9);
+  color: #ffffff;
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+
 /* Actions */
 .settings-page__actions {
   display: flex;

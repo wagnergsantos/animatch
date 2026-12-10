@@ -1,12 +1,16 @@
 // Cloudflare Pages Function: /api/mal-proxy
 // Executa no Edge Runtime da Cloudflare sem cold start e sem problemas de CORS.
 
-interface Env {
+import { getCorsHeaders, validateRequestOrigin, type CorsEnv } from '../_lib/cors.ts'
+
+interface Env extends CorsEnv {
   MAL_CLIENT_ID: string
 }
 
 const MAL_API = 'https://api.myanimelist.net/v2'
 export const MAX_PAGES = 10
+export const PER_PAGE_TIMEOUT_MS = 10_000
+export const GLOBAL_TIMEOUT_MS = 25_000
 
 const RATE_LIMIT_WINDOW_MS = 60_000
 const RATE_LIMIT_MAX_REQUESTS = 30
@@ -124,19 +128,36 @@ function normalizeEntry(entry: MALListEntry) {
   }
 }
 
-async function fetchAllPages(username: string, status: string, clientId: string): Promise<MALListEntry[]> {
+async function fetchAllPages(
+  username: string,
+  status: string,
+  clientId: string,
+  options: { perPageTimeoutMs?: number; globalTimeoutMs?: number } = {}
+): Promise<MALListEntry[]> {
   const fields = 'list_status,genres,main_picture,num_episodes,start_date,status,media_type,synopsis,mean,num_list_users,alternative_titles,nsfw'
   const limit = 1000
   let url: string | null =
     `${MAL_API}/users/${encodeURIComponent(username)}/animelist?status=${status}&fields=${fields}&limit=${limit}`
 
+  const perPageTimeoutMs = options.perPageTimeoutMs ?? PER_PAGE_TIMEOUT_MS
+  const globalTimeoutMs = options.globalTimeoutMs ?? GLOBAL_TIMEOUT_MS
+  const deadline = Date.now() + globalTimeoutMs
+
   const all: MALListEntry[] = []
   let pageCount = 0
 
   while (url && pageCount < MAX_PAGES) {
+    const remainingMs = Math.min(perPageTimeoutMs, deadline - Date.now())
+    if (remainingMs <= 0) {
+      const timeoutErr = new Error('Tempo limite excedido ao consultar o MyAnimeList.')
+      ;(timeoutErr as any).isTimeout = true
+      throw timeoutErr
+    }
+
     pageCount += 1
     const res = await fetch(url, {
       headers: { 'X-MAL-CLIENT-ID': clientId },
+      signal: AbortSignal.timeout(remainingMs),
     })
 
     if (res.status === 429) {
@@ -166,23 +187,34 @@ async function fetchAllPages(username: string, status: string, clientId: string)
   })
 }
 
-export const onRequestOptions = async () => {
+export const onRequestOptions = async (context: { request: Request; env?: Env }) => {
   return new Response(null, {
     status: 204,
-    headers: {
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'POST, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type',
-    },
+    headers: getCorsHeaders(context.request, context.env, {
+      methods: 'POST, OPTIONS',
+      headers: 'Content-Type',
+    }),
   })
 }
 
 export const onRequestPost = async (context: { request: Request; env: Env }) => {
   const { request, env } = context
+  const corsHeaders = getCorsHeaders(request, env, {
+    methods: 'POST, OPTIONS',
+    headers: 'Content-Type',
+  })
 
   const responseHeaders = {
+    ...corsHeaders,
     'Content-Type': 'application/json',
-    'Access-Control-Allow-Origin': '*',
+  }
+
+  const originCheck = validateRequestOrigin(request, env)
+  if (!originCheck.allowed) {
+    return new Response(
+      JSON.stringify({ error: originCheck.reason || 'Acesso negado: origem não autorizada.' }),
+      { status: 403, headers: responseHeaders }
+    )
   }
 
   try {
@@ -248,6 +280,19 @@ export const onRequestPost = async (context: { request: Request; env: Env }) => 
       headers: responseHeaders,
     })
   } catch (err) {
+    const errName = (err as any)?.name
+    const isTimeout =
+      Boolean((err as any)?.isTimeout) ||
+      errName === 'TimeoutError' ||
+      errName === 'AbortError'
+
+    if (isTimeout) {
+      return new Response(
+        JSON.stringify({ error: 'Tempo limite excedido ao consultar o MyAnimeList.' }),
+        { status: 504, headers: responseHeaders }
+      )
+    }
+
     const message = err instanceof Error ? err.message : 'Erro desconhecido.'
     const retryAfter = (err as any)?.retryAfter
 

@@ -64,6 +64,7 @@
     "deleteCloudAccount": "Delete my account and cloud data",
     "deleteCloudAccountDesc": "Permanently deletes your AniMatch account, synced preferences, and cloud data. Your external provider accounts are not affected.",
     "deleteCloudAccountConfirmPrompt": "Are you sure? This action is irreversible.",
+    "deleteAccountFailed": "Could not delete your account. Please try again.",
     "typeExcluirToConfirm": "To confirm, type \"excluir\" below:",
     "confirmDeleteAccount": "Confirm permanent deletion",
     "language": "Language",
