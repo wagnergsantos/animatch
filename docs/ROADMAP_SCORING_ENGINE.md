@@ -118,8 +118,7 @@ Este documento consolida todas as melhorias técnicas, matemáticas e de interfa
 
 ### 2.3 Explicabilidade Dinâmica por Fator Dominante
 - **Origem**: [Fonte A] `scoring_engine.dart` (`dominantFactor`).
-- **Status**: ✅ **Parcialmente Implementado** (já exibe animes âncora e gêneros de maior contribuição).
-- **Melhoria Futura**: Expor categoria semântica explícita (`taste`, `community`, `anchor`, `discovery`).
+- **Status**: ❌ **Descartado** (10/12/2026 — redundante com o `AnimeDetailDrawer`, que já exibe Match %, pesos dinâmicos `taste`/`community`, obras âncora, gêneros contribuintes e badges).
 
 ---
 
@@ -177,8 +176,8 @@ Este documento consolida todas as melhorias técnicas, matemáticas e de interfa
 
 ### 4.3 Histórico de Busca Recente Persistido
 - **Origem**: [Fonte A] `watchlist_repository.dart`.
-- **Status**: ⏳ **Pendente** (Onda 1 em [roadmap_ordem_execucao.md](./roadmap_ordem_execucao.md)).
-- **Ação Técnica**: Persistir os últimos 10 termos únicos de busca no `idbCache.js`.
+- **Status**: ✅ **Implementado** (Sprint 1, 10/12/2026 — `src/lib/searchHistory.js`, `Dashboard.jsx`, `FilterBar.jsx`).
+- **Ação Técnica**: Persistir os últimos 10 termos únicos de busca em `localStorage` (`STORAGE_KEYS.SEARCH_HISTORY`), gravando em `Enter` e ao abrir `AnimeDetailDrawer` com busca ativa (`len >= 2`), com dropdown acessível e limpeza LGPD via `clearAllLocalData()`.
 
 ---
 

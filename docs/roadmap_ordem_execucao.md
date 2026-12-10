@@ -26,8 +26,8 @@
 |---|---|---|---|
 | **Sprint 0a** | 08/12 – 09/12/2026 | Segurança pré-lançamento, confiabilidade e URL centralizada (`0.1`–`0.7`) | ✅ Concluída (`5c0a753`) |
 | **Sprint 0b** | 10/12 – 12/12/2026 | `0.8 PF A0` (baseline `vite preview`) + `0.9` saneamento documental | ✅ Concluída (`0.8` ✅, `0.9` ✅) |
-| **Sprint 1** | 13/12 – 21/12/2026 | Primeira impressão, UX, a11y (`TH F1+F3`), cartão social, analytics, `SE 2.3`, `SE 4.3` | ⏳ Planejada |
-| **Sprint 2** | 22/12/2026 – 02/01/2027 | Seletor de temas (`TH F4+5.1`) + onboarding/demo (condicional a spec até 22/12) | ⏳ Planejada |
+| **Sprint 1** | 13/12 – 21/12/2026 | Confiabilidade CSP (`#47`), cartão social (`og-image.jpg`), analytics (`1.3`), histórico de busca (`SE 4.3`), auditoria a11y (`1.6`) | ✅ Código pronto (aguardando deploy + toggle CF Analytics) |
+| **Sprint 2** | 22/12/2026 – 02/01/2027 | Fundação + seletor de temas (`TH F1+F3+F4+5.1`) + onboarding/demo (condicional a spec até 22/12) | ⏳ Planejada |
 | **Sprint 3** | 03/01 – 07/01/2027 | Go-live e smoke test no domínio próprio | ⏳ Planejada |
 | **Marco B1 (CF5)** | **até 21/12/2026** | Domínio próprio internacional ativo + WAF Rate Limiting | ⏳ Caminho crítico |
 
@@ -54,22 +54,23 @@
 
 > **Achado colateral registrado fora da Sprint 0a:** `#47` — extrair `<script>` inline do seletor de idioma de `public/privacidade.html`, `public/termos.html` e `public/sobre.html` para `/legal-lang.js`.
 
-### Sprint 1 — Primeira Impressão, UX, A11y e Analytics (13/12 – 21/12)
+### Sprint 1 — Confiabilidade, Analytics, UX e A11y (13/12 – 21/12)
+
+> Especificação aprovada em [sprint-1-pre-lancamento.md](./designs/sprint-1-pre-lancamento.md). `TH F1+F3` (ex-1.1) migrou para a Sprint 2 (junto com `TH F4+5.1`) e `SE 2.3` (ex-1.4) foi descartado por redundância com o `AnimeDetailDrawer`.
 
 | # | Item | Origem | Critério de aceite |
 |---|---|---|---|
-| 1.1 | **TH F1 + F3**: fonte única `settings.theme`, migração de legados, `public/theme-init.js`, teste WCAG 2.2 AA no CI | [roadmap-theme-selector.md](./roadmap-theme-selector.md) | Critérios "Pronto quando" das Fases 1 e 3 |
-| 1.2 | **Cartão social**: `public/og-image.png` (1200×630), `twitter:card="summary_large_image"`, `og:image`/`twitter:image` absolutos via `%VITE_SITE_URL%` | RFC §4 | Prévia válida no X/LinkedIn/Discord/WhatsApp |
-| 1.3 | **Cloudflare Web Analytics**: ativação no painel + revisão de privacidade (CSP já preparada na Sprint 0a) | RFC §5 | Visitas em produção no painel; zero violação de CSP; política atualizada |
-| 1.4 | **SE 2.3 — fator dominante semântico**: `scoreRecommendations()` expõe `dominantFactor ∈ {taste, community, anchor, discovery}`; Drawer exibe 1 linha traduzida | [ROADMAP_SCORING_ENGINE.md](./ROADMAP_SCORING_ENGINE.md) | Teste unitário para os 4 fatores + i18n pt-BR/en/ja |
-| 1.5 | **SE 4.3 — histórico de busca**: grava ao confirmar busca (Enter/seleção), máx. 10 termos únicos, sugestões ao focar com remoção individual e "limpar histórico", em IndexedDB e incluído em `clearAllLocalData()` | [ROADMAP_SCORING_ENGINE.md](./ROADMAP_SCORING_ENGINE.md) | Testes de gravação, deduplicação, limite, limpeza LGPD e teclado |
-| 1.6 | **Auditoria visual/a11y**: Lighthouse + axe nas telas principais (desktop e mobile) | RFC §4 | Zero violação crítica de axe; Lighthouse a11y ≥ 95 |
+| `#47` | **Páginas legais CSP-safe**: extrair `<script>` inline de `privacidade.html`, `termos.html` e `sobre.html` para `public/legal-lang.js` (`animatch_lang`, `try/catch`, `aria-pressed`) via `build-legal-pages.mjs` | Sprint 0a / RFC | 0 `<script>` inline / `on*=` (teste Vitest + jsdom) e 0 violações de CSP em produção |
+| 1.2 | **Cartão social**: `public/og-image.jpg` (1200×630, `< 300 KB`), `twitter:card="summary_large_image"`, `og:image`/`twitter:image` absolutos via `%VITE_SITE_URL%` | RFC §4 | `og-image.jpg` em 1200×630 e `< 300 KB` (91.6 KB); prévia válida no X/LinkedIn/Discord/WhatsApp (revalidar pós-B1) |
+| 1.3 | **Cloudflare Web Analytics**: ativação automática no Cloudflare Pages + atualização de `src/locales/legalContent.js` (`pt-BR`/`en`/`ja`) publicada **antes** do toggle | RFC §5 | Visitas em produção no painel; zero violação de CSP; política atualizada |
+| 1.5 | **SE 4.3 — histórico de busca**: grava em `localStorage` (`STORAGE_KEYS.SEARCH_HISTORY`) no `Enter` e ao abrir `AnimeDetailDrawer` com busca ativa (`len >= 2`), máx. 10 termos únicos, dropdown acessível (`roving focus`, `useDismiss`, remoção individual, limpar tudo) e limpo em `clearAllLocalData()` | [ROADMAP_SCORING_ENGINE.md](./ROADMAP_SCORING_ENGINE.md) | Testes de gravação, deduplicação, limite, limpeza LGPD e teclado verdes |
+| 1.6 | **Auditoria visual/a11y**: `agent-browser` + `npx lighthouse` (desktop e mobile) + correção de literais fixos (`FilterBar.jsx`, `App.jsx`). *(Playwright mantido para camada E2E / Sprint 2 `TH F4` / CI)* | RFC §4 | Zero violação crítica; Lighthouse a11y ≥ 95 |
 
 ### Sprint 2 — Engajamento para o Lançamento (22/12/2026 – 02/01/2027)
 
 | # | Item | Origem | Critério de aceite |
 |---|---|---|---|
-| 2A-1 | **TH F4 + 5.1**: `ThemePicker` em Configurações e `LoginScreen` + tema `abyss-dark` (OLED) | [roadmap-theme-selector.md](./roadmap-theme-selector.md) | Critério "Pronto quando" da Fase 4 |
+| 2A-1 | **TH F1 + F3 + F4 + 5.1**: fonte única `settings.theme`, `public/theme-init.js`, teste WCAG 2.2 AA no CI, `ThemePicker` em Configurações e `LoginScreen` + tema `abyss-dark` (OLED; contingência secundária: adiar `5.1` pós-lançamento se a janela de fim de ano apertar) | [roadmap-theme-selector.md](./roadmap-theme-selector.md) | Critérios "Pronto quando" das Fases 1, 3 e 4 (+ E2E Playwright) |
 | 2A-2 | **Onboarding/demo para visitante** (`#58`) — `[IDEIA]` até ter spec aprovada **antes de 22/12**; sem spec, sai da Sprint 2 | `#58` | Critério definido na spec |
 
 ### Sprint 3 — Go-Live (03/01 – 07/01/2027)
@@ -90,7 +91,7 @@
   4. Criar regras de **Rate Limiting no WAF** para `/api/mal-proxy*` e `/api/translate*` (ex.: 30 req/min por IP → HTTP 429).
   5. Configurar `VITE_SITE_URL` e `ALLOWED_ORIGINS` (Cloudflare Pages e Supabase) com o novo domínio.
   6. Atualizar `Site URL` e `Redirect URLs` no Supabase Auth.
-  7. Ativar Cloudflare Web Analytics no domínio.
+  7. Migrar/apontar Cloudflare Web Analytics para o domínio próprio e revalidar cartão social (`og-image.jpg`) nos validadores externos.
   8. Validar instalação PWA e escopo de `manifest.json`.
 - **B2 — C8 Login Discord/Twitch (`#56`):** após B1 (callbacks OAuth finais + CDNs de avatar na CSP + política de privacidade).
 - **B3 — AD3 → AD4 → AD5 (AdSense):** após B1 + tráfego inicial medido pelo analytics ([roadmap_monetizacao_adsense.md](./roadmap_monetizacao_adsense.md)).
@@ -111,5 +112,5 @@
 ## 6. Itens Descartados / Arquivados
 
 - **`❌ Descartado` — `MAP P3–P4 (TMDB)`**: licença não comercial do TMDB conflita com monetização futura via AdSense (decisão de 08/12/2026).
-- **Descartados / concluídos anteriormente:** `V2` A7, A8, B2 (removido em 07/12/2026), B4b, C1 (implementado); `SE` 1.4, 1.5, 2.2 (removido), 3.2–3.6, 5.1 Genre Mixer; `PF` B1/B3; `#36`, `#37`, `#38` (parte visual concluída; *undo* em `C4`).
+- **Descartados / concluídos anteriormente:** `V2` A7, A8, B2 (removido em 07/12/2026), B4b, C1 (implementado); `SE` 1.4, 1.5, 2.2 (removido), 2.3 (`dominantFactor`, descartado em 10/12/2026 por redundância com `AnimeDetailDrawer`), 3.2–3.6, 5.1 Genre Mixer; `PF` B1/B3; `#36`, `#37`, `#38` (parte visual concluída; *undo* em `C4`).
 - **Arquivados (`docs/archive/` — imutável):** `roadmap_v2.md`, `seguranca_privacidade.md` (S1–S4 e L1–L5), `spec-melhoria-sistema-cores.md`, `repaginada/`, `superpowers/`, `roadmap_migracao_cloudflare.md`, `plano_implementacao_estatisticas.md`, `PHASE_A1_A2_SPEC.md`, `animatch-revisao-consolidada.md`.
