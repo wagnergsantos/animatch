@@ -10,7 +10,7 @@ O AniMatch ganha quatro capacidades, de forma incremental:
 
 1. **Identidade entre provedores:** reconhecer a mesma obra em AniList, MyAnimeList (MAL) e Kitsu.
 2. **Franquias:** agrupar obras relacionadas no grid sem confundir identidade de obra com pertencimento a uma franquia.
-3. **Enriquecimento TMDB:** sinopse em pt-BR, backdrop 16:9 e disponibilidade de streaming por região.
+3. **~~Enriquecimento TMDB~~ (`❌ Descartado`):** descartado em 08/12/2026 por conflito da licença não comercial do TMDB com monetização futura via AdSense (ver [roadmap_ordem_execucao.md](./roadmap_ordem_execucao.md)).
 4. **Simkl:** importar, somente leitura, a lista de anime do usuário.
 
 **Fases são capacidades; patches são entregas** (seção 7). As fases 1 e 2 compartilham o mesmo ETL e o mesmo arquivo. A Fase 2 pode ficar desligada com `franchiseEnabled: false`: o ETL grava `franchise = null`, o grid segue no regex e só a Fase 1 está ativa. A Fase 3 não depende do Simkl. A Fase 4 só começa se houver demanda real.
@@ -265,7 +265,10 @@ O retorno traz `key`, `franchise`, `via` (`map` ou `fallback`) e, quando houver,
 
 **Validação manual:** One Piece (série e filmes), Fate, Monogatari, Detective Conan e Isekai Quartet, mais exemplos de remakes, crossovers e spin-offs.
 
-## 5. Fase 3: enriquecimento com TMDB
+## 5. Fase 3: enriquecimento com TMDB (`❌ Descartado`)
+
+> [!WARNING]
+> **Descartado (Patches 3 e 4):** mantido abaixo apenas como registro histórico da spec. A licença gratuita do TMDB é não comercial e conflita com a monetização futura via AdSense (decisão registrada em [roadmap_ordem_execucao.md](./roadmap_ordem_execucao.md)).
 
 ### 5.1 Escopo
 
@@ -379,8 +382,8 @@ Patches consolidados, cada um passando pelo pipeline de validação (clone → `
 | --- | --- | --- |
 | 1. ETL (fases 1 e 2) | `scripts/build-anime-map.mjs`, overrides, Action, primeiro JSON, testes do ETL | nada |
 | 2. Cliente (fases 1 e 2) | `animeMap.js`, `identity.js`, adaptadores no contrato, consolidação, grid por franquia com fallback, testes e fixtures de regressão | spike do Kitsu (30 minutos) |
-| 3. Fase 3, ETL e proxy | coluna `tmdb`, proxy do TMDB, testes | patches 1 e 2 |
-| 4. Fase 3, cliente | `tmdb.js`, `enrichment.js`, drawer e hero, créditos, testes | patch 3 |
+| ~~3. Fase 3, ETL e proxy~~ | `❌ Descartado` — coluna `tmdb`, proxy do TMDB (conflito licença × AdSense) | — |
+| ~~4. Fase 3, cliente~~ | `❌ Descartado` — `tmdb.js`, `enrichment.js`, drawer/hero TMDB | — |
 | 5. Fase 4 | coluna `simkl`, proxy, adaptador, PIN, identidade, testes | validação do Simkl e demanda real |
 
 Se os patches 3 e 4 ficarem pequenos, juntar em um só. Commits no padrão do projeto, por exemplo `feat(dados): adicionar coluna tmdb ao anime-map`.

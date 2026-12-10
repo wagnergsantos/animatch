@@ -2,7 +2,7 @@
 
 * **Author:** wagnergsantos
 * **Date:** 2026-12-07 (revisado em 2026-12-08)
-* **Status:** RFC — aguardando aplicação em [roadmap_ordem_execucao.md](../roadmap_ordem_execucao.md)
+* **Status:** ✅ Aplicada em [roadmap_ordem_execucao.md](../roadmap_ordem_execucao.md) em 2026-12-09 (registro histórico da decisão)
 
 > [!IMPORTANT]
 > Até a aplicação desta RFC, [roadmap_ordem_execucao.md](../roadmap_ordem_execucao.md) continua sendo o documento mestre. Ao aplicar, o mestre passa a refletir as trilhas abaixo e esta RFC vira registro histórico da decisão (ver §6).
