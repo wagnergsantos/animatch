@@ -425,6 +425,92 @@ describe('FilterBar', () => {
       expect(legendBtn).toHaveAttribute('aria-expanded', 'false')
     })
   })
+
+  describe('recent search history popover (SE 4.3)', () => {
+    it('does not render popover on focus when history is empty and does not record on blur', () => {
+      const onRecordSearch = vi.fn()
+      render(<FilterBar searchHistory={[]} onRecordSearch={onRecordSearch} />)
+
+      const input = screen.getByLabelText(/Buscar anime por nome/i)
+      fireEvent.focus(input)
+      expect(screen.queryByTestId('search-history-popover')).not.toBeInTheDocument()
+
+      fireEvent.change(input, { target: { value: 'Frieren' } })
+      fireEvent.blur(input)
+      expect(onRecordSearch).not.toHaveBeenCalled()
+    })
+
+    it('records search on Enter, opens popover on focus, selects/removes/clears and supports keyboard navigation', () => {
+      const onSearchChange = vi.fn()
+      const onRecordSearch = vi.fn()
+      const onRemoveSearchHistory = vi.fn()
+      const onClearSearchHistory = vi.fn()
+
+      render(
+        <FilterBar
+          searchHistory={['Frieren', 'Vivy']}
+          onSearchChange={onSearchChange}
+          onRecordSearch={onRecordSearch}
+          onRemoveSearchHistory={onRemoveSearchHistory}
+          onClearSearchHistory={onClearSearchHistory}
+        />
+      )
+
+      const input = screen.getByLabelText(/Buscar anime por nome/i)
+      fireEvent.focus(input)
+
+      const popover = screen.getByTestId('search-history-popover')
+      expect(popover).toBeInTheDocument()
+
+      // ArrowDown moves roving focus to first term; Escape closes and returns focus without clearing input
+      fireEvent.keyDown(input, { key: 'ArrowDown' })
+      const firstTermBtn = screen.getByRole('button', { name: 'Frieren' })
+      expect(document.activeElement).toBe(firstTermBtn)
+
+      fireEvent.keyDown(firstTermBtn, { key: 'ArrowDown' })
+      const secondTermBtn = screen.getByRole('button', { name: 'Vivy' })
+      expect(document.activeElement).toBe(secondTermBtn)
+
+      fireEvent.keyDown(secondTermBtn, { key: 'Escape' })
+      expect(screen.queryByTestId('search-history-popover')).not.toBeInTheDocument()
+      expect(document.activeElement).toBe(input)
+
+      // Enter records and applies immediately
+      fireEvent.change(input, { target: { value: 'Odd Taxi' } })
+      fireEvent.keyDown(input, { key: 'Enter' })
+      expect(onSearchChange).toHaveBeenCalledWith('Odd Taxi')
+      expect(onRecordSearch).toHaveBeenCalledWith('Odd Taxi')
+
+      // Selecting a suggestion applies immediately and promotes it
+      fireEvent.focus(input)
+      fireEvent.click(screen.getByRole('button', { name: 'Vivy' }))
+      expect(onSearchChange).toHaveBeenCalledWith('Vivy')
+      expect(onRecordSearch).toHaveBeenCalledWith('Vivy')
+      expect(screen.queryByTestId('search-history-popover')).not.toBeInTheDocument()
+
+      // Removing a single term and clearing all
+      fireEvent.focus(input)
+      fireEvent.click(screen.getByRole('button', { name: /Remover busca Frieren/i }))
+      expect(onRemoveSearchHistory).toHaveBeenCalledWith('Frieren')
+
+      fireEvent.click(screen.getByRole('button', { name: /Limpar histórico/i }))
+      expect(onClearSearchHistory).toHaveBeenCalledTimes(1)
+      expect(screen.queryByTestId('search-history-popover')).not.toBeInTheDocument()
+      expect(document.activeElement).toBe(input)
+    })
+
+    it('closes popover on Escape from input without clearing typed text', () => {
+      render(<FilterBar searchHistory={['Frieren']} searchQuery="Vivy" />)
+
+      const input = screen.getByLabelText(/Buscar anime por nome/i)
+      fireEvent.focus(input)
+      expect(screen.getByTestId('search-history-popover')).toBeInTheDocument()
+
+      fireEvent.keyDown(input, { key: 'Escape' })
+      expect(screen.queryByTestId('search-history-popover')).not.toBeInTheDocument()
+      expect(input.value).toBe('Vivy')
+    })
+  })
 })
 
 

@@ -66,6 +66,10 @@ export default function FilterBar({
   totalPlanningCount,
   searchQuery = '',
   onSearchChange,
+  searchHistory = [],
+  onRecordSearch,
+  onRemoveSearchHistory,
+  onClearSearchHistory,
   selectedFormat = 'ALL',
   onSelectFormat,
   availableYears,
@@ -134,6 +138,16 @@ export default function FilterBar({
   const closeLegend = useRef(() => setIsLegendOpen(false)).current
 
   useDismiss(isLegendOpen, closeLegend, legendRefs)
+
+  // Search history popover state
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false)
+  const searchInputRef = useRef(null)
+  const historyPanelRef = useRef(null)
+  const historyItemRefs = useRef([])
+  const [historyRefs] = useState(() => [searchInputRef, historyPanelRef])
+  const closeHistory = useRef(() => setIsHistoryOpen(false)).current
+
+  useDismiss(isHistoryOpen, closeHistory, historyRefs)
 
   const genresToRender = useMemo(() => {
     if (!availableGenres || availableGenres.length === 0) {
@@ -257,20 +271,143 @@ export default function FilterBar({
   return (
     <div className={styles['filter-container']}>
       <div className={styles['filter-row']}>
-        <input
-          id="filter-search"
-          type="search"
-          className={styles['filter-search']}
-          placeholder={t('filter.searchPlaceholder')}
-          aria-label={t('filter.searchLabel')}
-          value={localSearch}
-          onChange={(e) => setLocalSearch(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') {
-              onSearchChange?.(localSearch)
+        <div
+          className={styles['filter-search-wrap']}
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget)) {
+              setIsHistoryOpen(false)
             }
           }}
-        />
+        >
+          <input
+            ref={searchInputRef}
+            id="filter-search"
+            type="search"
+            className={styles['filter-search']}
+            placeholder={t('filter.searchPlaceholder')}
+            aria-label={t('filter.searchLabel')}
+            value={localSearch}
+            onFocus={() => {
+              if (searchHistory.length > 0) {
+                setIsHistoryOpen(true)
+              }
+            }}
+            onChange={(e) => {
+              setLocalSearch(e.target.value)
+              if (isHistoryOpen) setIsHistoryOpen(false)
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape' && isHistoryOpen) {
+                e.preventDefault()
+                e.stopPropagation()
+                setIsHistoryOpen(false)
+                return
+              }
+              if (e.key === 'Enter') {
+                onSearchChange?.(localSearch)
+                onRecordSearch?.(localSearch)
+                setIsHistoryOpen(false)
+                return
+              }
+              if (e.key === 'ArrowDown' && isHistoryOpen && searchHistory.length > 0) {
+                e.preventDefault()
+                historyItemRefs.current[0]?.focus()
+                return
+              }
+              if (e.key === 'ArrowUp' && isHistoryOpen && searchHistory.length > 0) {
+                e.preventDefault()
+                historyItemRefs.current[searchHistory.length - 1]?.focus()
+              }
+            }}
+          />
+
+          {isHistoryOpen && searchHistory.length > 0 && (
+            <div
+              ref={historyPanelRef}
+              role="region"
+              aria-label={t('filter.recentSearches')}
+              className={styles['search-history-popover']}
+              data-testid="search-history-popover"
+            >
+              <div className={styles['search-history-header']}>
+                <span className={styles['search-history-title']}>{t('filter.recentSearches')}</span>
+                <button
+                  type="button"
+                  className={styles['search-history-clear']}
+                  onClick={() => {
+                    onClearSearchHistory?.()
+                    setIsHistoryOpen(false)
+                    searchInputRef.current?.focus()
+                  }}
+                >
+                  {t('filter.clearSearchHistory')}
+                </button>
+              </div>
+              <ul className={styles['search-history-list']}>
+                {searchHistory.map((term, index) => (
+                  <li key={term} className={styles['search-history-item']}>
+                    <button
+                      ref={(el) => {
+                        historyItemRefs.current[index] = el
+                      }}
+                      type="button"
+                      className={styles['search-history-term']}
+                      onClick={() => {
+                        setLocalSearch(term)
+                        onSearchChange?.(term)
+                        onRecordSearch?.(term)
+                        setIsHistoryOpen(false)
+                        searchInputRef.current?.focus()
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'ArrowDown') {
+                          e.preventDefault()
+                          const nextIndex = (index + 1) % searchHistory.length
+                          historyItemRefs.current[nextIndex]?.focus()
+                        } else if (e.key === 'ArrowUp') {
+                          e.preventDefault()
+                          if (index === 0) {
+                            searchInputRef.current?.focus()
+                          } else {
+                            historyItemRefs.current[index - 1]?.focus()
+                          }
+                        } else if (e.key === 'Escape') {
+                          e.preventDefault()
+                          setIsHistoryOpen(false)
+                          searchInputRef.current?.focus()
+                        }
+                      }}
+                    >
+                      {term}
+                    </button>
+                    <button
+                      type="button"
+                      className={styles['search-history-remove']}
+                      aria-label={t('filter.removeSearchTerm', { term })}
+                      onClick={() => {
+                        const remaining = searchHistory.length - 1
+                        onRemoveSearchHistory?.(term)
+                        if (remaining <= 0) {
+                          setIsHistoryOpen(false)
+                          searchInputRef.current?.focus()
+                        }
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Escape') {
+                          e.preventDefault()
+                          setIsHistoryOpen(false)
+                          searchInputRef.current?.focus()
+                        }
+                      }}
+                    >
+                      ×
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
 
         {onToggleAssistant && (
           <button
@@ -319,7 +456,7 @@ export default function FilterBar({
                   : t('filter.genreSortToScore')
               }
             >
-              <span className={styles['genre-sort-prefix']}>Ordem: </span>
+              <span className={styles['genre-sort-prefix']}>{t('filter.genreSortPrefix')}</span>
               <span>
                 {effectiveGenreSortMode === 'score'
                   ? t('filter.genreSortScoreLabel')

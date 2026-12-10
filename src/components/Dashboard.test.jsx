@@ -1127,6 +1127,41 @@ describe('Dashboard', () => {
       })
       expect(screen.getByTestId('diversity-banner')).toHaveAttribute('role', 'status')
     })
+
+    it('records active search term into localStorage history when opening a card (SE 4.3)', async () => {
+      window.localStorage.removeItem('animatch_search_history')
+      const entries = [
+        { status: 'COMPLETED', score: 9, media: { id: 1, title: { romaji: 'Seed Action' }, genres: ['Action'] } },
+        { status: 'PLANNING', media: { id: 10, title: { romaji: 'Frieren Journey', english: 'Frieren Journey' }, format: 'TV', genres: ['Action'], averageScore: 90 } },
+      ]
+
+      render(
+        <Dashboard
+          allEntries={entries}
+          username="testuser"
+          onLogout={vi.fn()}
+        />
+      )
+
+      await waitFor(() => {
+        expect(screen.getByText('Frieren Journey')).toBeInTheDocument()
+      })
+
+      const searchInput = screen.getByLabelText(/Buscar anime por nome/i)
+      fireEvent.change(searchInput, { target: { value: 'Frieren' } })
+
+      await waitFor(() => {
+        expect(screen.getByText('Frieren Journey')).toBeInTheDocument()
+      })
+
+      // Wait for debounce (250ms) so Dashboard searchQuery updates, then click card
+      await new Promise((r) => setTimeout(r, 300))
+      fireEvent.click(screen.getByText('Frieren Journey'))
+
+      await waitFor(() => {
+        expect(JSON.parse(window.localStorage.getItem('animatch_search_history') || '[]')).toContain('Frieren')
+      })
+    })
   })
 })
 

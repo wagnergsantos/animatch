@@ -4,6 +4,12 @@ import { useLocalStorage } from '../hooks/useLocalStorage.js'
 import { useEnsembleData } from '../hooks/useEnsembleData.js'
 import { useProgressiveRecommendationPipeline } from '../hooks/useProgressiveRecommendationPipeline.js'
 import { STORAGE_KEYS } from '../lib/storageKeys.js'
+import {
+  readSearchHistory,
+  recordSearchTerm,
+  removeSearchTerm,
+  clearSearchHistory,
+} from '../lib/searchHistory.js'
 import { fetchUserEntries } from '../api/index.js'
 import { scheduleCloudAnimeListSync } from '../cache/cloudListSync.js'
 import { rankAnimesBySimilarity } from '../logic/similarity.js'
@@ -78,6 +84,19 @@ export default function Dashboard({
   const [activeTab, setActiveTab] = useState('recommendations')
   const [selectedFilterGenre, setSelectedFilterGenre] = useState('ALL')
   const [searchQuery, setSearchQuery] = useState('')
+  const [searchHistory, setSearchHistory] = useState(() => readSearchHistory())
+
+  const handleRecordSearch = useCallback((term) => {
+    setSearchHistory(recordSearchTerm(term))
+  }, [])
+
+  const handleRemoveSearchHistory = useCallback((term) => {
+    setSearchHistory(removeSearchTerm(term))
+  }, [])
+
+  const handleClearSearchHistory = useCallback(() => {
+    setSearchHistory(clearSearchHistory())
+  }, [])
   const [selectedFormat, setSelectedFormat] = useState('ALL')
   const [selectedYear, setSelectedYear] = useState('ALL')
   const [selectedBadge, setSelectedBadge] = useState('ALL')
@@ -562,6 +581,10 @@ export default function Dashboard({
               totalPlanningCount={displayedPlanningCount}
               searchQuery={searchQuery}
               onSearchChange={setSearchQuery}
+              searchHistory={searchHistory}
+              onRecordSearch={handleRecordSearch}
+              onRemoveSearchHistory={handleRemoveSearchHistory}
+              onClearSearchHistory={handleClearSearchHistory}
               selectedFormat={selectedFormat}
               onSelectFormat={setSelectedFormat}
               availableYears={availableYears}
@@ -666,6 +689,9 @@ export default function Dashboard({
                 enableDiversity={isDiversityEnabled}
                                 onDidReorder={setDidReorder}
                 onCardClick={(anime, triggerRef) => {
+                  if (searchQuery && searchQuery.trim().length >= 2) {
+                    handleRecordSearch(searchQuery)
+                  }
                   setSelectedTriggerRef(triggerRef || null)
                   setSelectedAnimeDetail(anime)
                 }}

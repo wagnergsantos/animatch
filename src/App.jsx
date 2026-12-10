@@ -17,11 +17,17 @@ const LegalModal = lazy(() => import('./components/LegalModal.jsx'))
 
 // Fallback loading component for Suspense
 function LoadingFallback() {
+  const { t } = useTranslation()
   return (
-    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', flexDirection: 'column', gap: '1rem', color: '#fff' }}>
-      <div style={{ width: '40px', height: '40px', border: '4px solid rgba(255,255,255,0.2)', borderTopColor: '#6366f1', borderRadius: '50%', animation: 'spin 1s linear infinite' }} />
-      <p>Carregando...</p>
-      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+    <div
+      role="status"
+      style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', flexDirection: 'column', gap: '1rem', color: 'var(--color-ink)' }}
+    >
+      <div
+        aria-hidden="true"
+        style={{ width: '40px', height: '40px', border: '4px solid var(--color-border)', borderTopColor: 'var(--color-primary)', borderRadius: '50%', animation: 'spin 1s linear infinite' }}
+      />
+      <p>{t('login.loading')}</p>
     </div>
   )
 }
