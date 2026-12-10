@@ -3,9 +3,12 @@ name: Supabase Keep Alive
 on:
   schedule:
     # Executa a cada 3 dias às 04:00 UTC
+    # Nota: o GitHub desativa workflows agendados após 60 dias sem commits no repo
     - cron: '0 4 */3 * *'
   # Permite disparar manualmente pela aba Actions para testar
   workflow_dispatch:
+
+permissions: {}
 
 jobs:
   ping:
@@ -14,7 +17,7 @@ jobs:
       SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
       SUPABASE_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
     steps:
-      - name: Ping Supabase API
+      - name: Query Supabase PostgREST (keep-alive no Postgres)
         run: |
           if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_KEY" ]; then
             echo "::error::Secrets VITE_SUPABASE_URL ou VITE_SUPABASE_ANON_KEY não configuradas em Settings > Secrets and variables > Actions."
@@ -23,16 +26,23 @@ jobs:
 
           # Remove trailing slash se houver
           BASE_URL="${SUPABASE_URL%/}"
+          ENDPOINT="$BASE_URL/rest/v1/user_settings?select=user_id&limit=1"
 
-          echo "Realizando ping no Supabase Health ($BASE_URL/auth/v1/health)..."
+          echo "Consultando Supabase PostgREST ($ENDPOINT)..."
 
-          HTTP_RESPONSE=$(curl -sS -w "\nHTTP_STATUS:%{http_code}" \
-            -X GET "$BASE_URL/auth/v1/health" \
+          AUTH_HEADER=()
+          if [[ "$SUPABASE_KEY" == eyJ* ]]; then
+            AUTH_HEADER=(-H "Authorization: Bearer $SUPABASE_KEY")
+          fi
+
+          CURL_EXIT=0
+          HTTP_RESPONSE=$(curl -sS --max-time 30 -w "\nHTTP_STATUS:%{http_code}" \
+            -X GET "$ENDPOINT" \
             -H "apikey: $SUPABASE_KEY" \
-            -H "Authorization: Bearer $SUPABASE_KEY" 2>&1) || CURL_EXIT=$?
+            "${AUTH_HEADER[@]}" 2>&1) || CURL_EXIT=$?
 
-          if [ -n "$CURL_EXIT" ] && [ "$CURL_EXIT" -ne 0 ]; then
-            echo "::error::curl falhou com código $CURL_EXIT (ex: 6 = host não encontrado / URL inválida). Saída: $HTTP_RESPONSE"
+          if [ "$CURL_EXIT" -ne 0 ]; then
+            echo "::error::curl falhou com código $CURL_EXIT (ex: 6 = host não encontrado, 28 = timeout). Saída: $HTTP_RESPONSE"
             exit "$CURL_EXIT"
           fi
 
@@ -42,8 +52,8 @@ jobs:
           echo "HTTP Status: $HTTP_STATUS"
           echo "Response Body: $HTTP_BODY"
 
-          if [ "$HTTP_STATUS" -ge 200 ] && [ "$HTTP_STATUS" -lt 400 ]; then
-            echo "Supabase ativo com sucesso!"
+          if [ "$HTTP_STATUS" -ge 200 ] && [ "$HTTP_STATUS" -lt 300 ]; then
+            echo "Supabase ativo e respondendo queries no Postgres!"
           else
             echo "::error::Falha na comunicação ou projeto pausado. Status HTTP: $HTTP_STATUS"
             exit 1
