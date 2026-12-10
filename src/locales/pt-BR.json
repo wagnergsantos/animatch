@@ -531,7 +531,7 @@
     "faq_q3": "Como a nota é calculada?",
     "faq_a3_intro": "A nota de Match combina duas coisas:",
     "faq_a3_item1_label": "Seu perfil de gostos",
-    "faq_a3_item1_text": ": calculado com suavização bayesiana. Isso evita distorções: se você avaliou só 1 anime de Mecha com nota 10, o algoritmo não conclui que você ama Mecha acima de tudo, e pondera essa preferência com a sua média geral de avaliações.",
+    "faq_a3_item1_text": ": calculado com suavização bayesiana e ponderação por especificidade de gênero. Isso evita distorções: se você avaliou só 1 anime de Mecha com nota 10, o algoritmo não conclui que você ama Mecha acima de tudo; além disso, gêneros definidores (como Esportes ou Mecha) pesam mais do que gêneros amplos (como Comédia ou Drama), gêneros fora do seu histórico entram com valor neutro conservador (sem inflar a nota) e demografias editoriais (como Shounen ou Seinen) são filtradas.",
     "faq_a3_item2_label": "Avaliação da comunidade",
     "faq_a3_item2_text": ": a nota média do anime no AniList, Kitsu ou MyAnimeList.",
     "faq_a3_conclusion": "A nota final exibida no card é uma média ponderada dinâmica. Com um histórico consistente de avaliações, até 85% do peso vem do seu gosto pessoal e 15% da nota da comunidade. Se você avaliou poucas obras, o peso da comunidade aumenta temporariamente, até o seu perfil amadurecer. No detalhe de cada título, a seção \"Por que deu Match?\" mostra os pesos usados no seu caso. Todo o cálculo é determinístico e estatístico, sem inteligência artificial generativa.",

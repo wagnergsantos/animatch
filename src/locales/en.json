@@ -531,7 +531,7 @@
     "faq_q3": "How is the score calculated?",
     "faq_a3_intro": "The Match score combines two components:",
     "faq_a3_item1_label": "Your taste profile",
-    "faq_a3_item1_text": ": calculated with Bayesian smoothing. This prevents distortions: if you rated only 1 Mecha anime with a 10, the algorithm doesn't conclude you love Mecha above all else, balancing this preference against your overall mean score.",
+    "faq_a3_item1_text": ": calculated with Bayesian smoothing and genre-specificity weighting. This prevents distortions: rating only 1 Mecha anime with a 10 won't make the algorithm assume you love Mecha above all else; defining genres (like Sports or Mecha) carry more weight than broad genres (like Comedy or Drama), genres absent from your history use a conservative neutral baseline instead of inflating the score, and editorial demographics (like Shounen or Seinen) are filtered out.",
     "faq_a3_item2_label": "Community rating",
     "faq_a3_item2_text": ": the average score of the anime on AniList, Kitsu, or MyAnimeList.",
     "faq_a3_conclusion": "The final score shown on the card is a dynamic weighted average. With a consistent rating history, up to 85% of the weight comes from your personal taste and 15% from the community score. If you have rated few works, the community weight increases temporarily until your profile matures. In each title's detail drawer, the \"Why Did It Match?\" section displays the exact weights used. The entire calculation is deterministic and statistical, with no generative AI.",

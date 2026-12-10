@@ -85,6 +85,51 @@ describe('functions/api/mal-proxy', () => {
     const body = await res.json()
     expect(body.error).toMatch(/tempo limite/i)
   })
+
+  it('filtra demografias e metadados editoriais (Shounen, Seinen, Award Winning) dos gêneros do MAL', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          data: [
+            {
+              node: {
+                id: 263,
+                title: 'Hajime no Ippo',
+                genres: [
+                  { id: 30, name: 'Sports' },
+                  { id: 54, name: 'Combat Sports' },
+                  { id: 27, name: 'Shounen' },
+                  { id: 46, name: 'Award Winning' },
+                ],
+                mean: 8.78,
+                status: 'finished_airing',
+                media_type: 'tv',
+              },
+              list_status: { status: 'plan_to_watch', score: 0, updated_at: '2026-01-01T00:00:00Z' },
+            },
+          ],
+          paging: {},
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      )
+    )
+
+    const req = new Request('https://animatch-app.pages.dev/api/mal-proxy', {
+      method: 'POST',
+      headers: {
+        Origin: 'https://animatch-app.pages.dev',
+        'Content-Type': 'application/json',
+        'cf-connecting-ip': '10.0.0.2',
+      },
+      body: JSON.stringify({ username: 'ippofan', status: 'plan_to_watch' }),
+    })
+
+    const res = await malPost({ request: req, env: { MAL_CLIENT_ID: 'test-client' } })
+    expect(res.status).toBe(200)
+    const body = await res.json()
+    expect(body.data).toHaveLength(1)
+    expect(body.data[0].media.genres).toEqual(['Sports', 'Combat Sports'])
+  })
 })
 
 describe('functions/api/translate', () => {

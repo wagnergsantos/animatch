@@ -5,7 +5,7 @@ import { isSafeExternalUrl, filterRegionalStreamingLinks, normalizeServiceName }
 import { translateGenre, sortGenresBySpecificity } from '../lib/genreTranslations.js'
 import { sanitizeSynopsis } from '../lib/synopsisSanitizer.js'
 import { useTranslatedSynopsis } from '../hooks/useTranslatedSynopsis.js'
-import { DEFAULT_TASTE_WEIGHT, DEFAULT_COMMUNITY_WEIGHT, dedupeAnchorsByFranchise } from '../logic/recommender.js'
+import { DEFAULT_TASTE_WEIGHT, DEFAULT_COMMUNITY_WEIGHT, dedupeAnchorsByFranchise, filterRecommendationGenres } from '../logic/recommender.js'
 import { STORAGE_KEYS } from '../lib/storageKeys.js'
 import styles from './AnimeDetailDrawer.module.css'
 
@@ -183,7 +183,7 @@ export default function AnimeDetailDrawer({
 
   // 3 Explainability Bars
   // Bar 1: Gêneros
-  const sortedGenres = sortGenresBySpecificity(anime?.genres)
+  const sortedGenres = sortGenresBySpecificity(filterRecommendationGenres(anime?.genres))
   const displayGenres = sortedGenres.slice(0, 3).map((g) => translateGenre(g, t))
 
   const genreAffinityScore = typeof anime?.baseTasteScore === 'number' && !isNaN(anime.baseTasteScore)

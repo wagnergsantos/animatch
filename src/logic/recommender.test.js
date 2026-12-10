@@ -586,15 +586,15 @@ describe('scoreRecommendations', () => {
 
     const result = scoreRecommendations(planning, tasteProfile)
 
-    // Taste average ponderado por sqrt(count):
-    // Action (score 5, count 10 -> w=3.162) + Adventure (score 9, count 4 -> w=2.0)
-    // baseTasteScore = (5 * 3.162 + 9 * 2) / 5.162 = 6.55
+    // Taste average ponderado por especificidade (IDF = -ln(prior)):
+    // Action (prior 0.20 -> w=1.6094, score 5) + Adventure (prior 0.14 -> w=1.9661, score 9)
+    // baseTasteScore = (5 * 1.6094 + 9 * 1.9661) / 3.5755 = 7.20
     // Community score amortecido por membros/popularity (1000 membros, média global 7.0, minVotes 1000):
     // (1000 * 8.0 + 1000 * 7.0) / 2000 = 7.5
-    // Hybrid: 6.55 * 0.85 + 7.5 * 0.15 = 5.5675 + 1.125 = 6.6925 -> 6.69
-    expect(result[0].predictedScore).toBe(6.69)
+    // Hybrid: 7.20 * 0.85 + 7.5 * 0.15 = 6.12 + 1.125 = 7.245 -> 7.25
+    expect(result[0].predictedScore).toBe(7.25)
     expect(result[0].communityScore).toBe(7.5)
-    expect(result[0].baseTasteScore).toBe(6.55)
+    expect(result[0].baseTasteScore).toBe(7.2)
     expect(result[0].predictionSource).toBe('taste')
     expect(result[0].matchingGenres).toEqual([
       { genre: 'Action', score: 5 },
@@ -712,11 +712,11 @@ describe('scoreRecommendations', () => {
     ]
 
     const result = scoreRecommendations(planning, customProfile)
-    // Base taste: (7.5 + 8.5) / 2 = 8.0
+    // Base taste (IDF): Action (w=1.6094, 7.5) + Adventure (w=1.9661, 8.5) -> 8.05
     // Community: 70 / 10 = 7.0
-    // Hybrid: 8.0 * 0.85 + 7.0 * 0.15 = 6.8 + 1.05 = 7.85
-    expect(result[0].predictedScore).toBe(7.85)
-    expect(result[0].baseTasteScore).toBe(8)
+    // Hybrid: 8.05 * 0.85 + 7.0 * 0.15 = 6.8425 + 1.05 = 7.8925 -> 7.89
+    expect(result[0].predictedScore).toBe(7.89)
+    expect(result[0].baseTasteScore).toBe(8.05)
   })
 
   it('falls back to average when adjustedAverage is undefined', () => {
@@ -1124,7 +1124,7 @@ describe('calculateWeightedGenreAverage', () => {
     expect(calculateWeightedGenreAverage(null, new Map())).toBeNull()
   })
 
-  it('pondera nota de gêneros pela raiz quadrada do volume de avaliações (scoredCount)', () => {
+  it('pondera nota de gêneros pela especificidade (IDF), dando mais peso a gêneros definidores que genéricos', () => {
     const tasteProfile = new Map([
       ['Action', { adjustedAverage: 9.0, scoredCount: 50 }],
       ['Psychological', { adjustedAverage: 6.0, scoredCount: 2 }],
@@ -1133,13 +1133,13 @@ describe('calculateWeightedGenreAverage', () => {
       { genre: 'Action', score: 9.0 },
       { genre: 'Psychological', score: 6.0 },
     ]
-    // sqrt(50) = 7.0710678; sqrt(2) = 1.41421356. Total weight = 8.485281
-    // (9.0 * 7.0710678 + 6.0 * 1.41421356) / 8.485281 = (63.63961 + 8.485281) / 8.485281 = 8.50
+    // IDF: Action (-ln(0.20) = 1.6094) vs Psychological (-ln(0.06) = 2.8134)
+    // (9.0 * 1.6094 + 6.0 * 2.8134) / (1.6094 + 2.8134) = 7.09
     const weightedAvg = calculateWeightedGenreAverage(matchingGenres, tasteProfile)
-    expect(weightedAvg).toBe(8.5)
+    expect(weightedAvg).toBe(7.09)
   })
 
-  it('faz fallback para peso 1 quando scoredCount é nulo ou ausente', () => {
+  it('pondera por especificidade mesmo quando scoredCount é nulo ou ausente', () => {
     const tasteProfile = new Map([
       ['Action', { adjustedAverage: 8.0 }],
       ['Drama', { adjustedAverage: 6.0 }],
@@ -1148,8 +1148,122 @@ describe('calculateWeightedGenreAverage', () => {
       { genre: 'Action', score: 8.0 },
       { genre: 'Drama', score: 6.0 },
     ]
+    // IDF: Action (1.6094) vs Drama (1.8326) -> Drama pesa ligeiramente mais que Action
     const weightedAvg = calculateWeightedGenreAverage(matchingGenres, tasteProfile)
-    expect(weightedAvg).toBe(7.0)
+    expect(weightedAvg).toBe(6.94)
+  })
+
+  it('penaliza gênero definidor ausente do perfil (ex: Sports em Comedy/Drama/Sports)', () => {
+    const tasteProfile = new Map([
+      ['Comedy', { adjustedAverage: 8.8, scoredCount: 40 }],
+      ['Drama', { adjustedAverage: 8.8, scoredCount: 30 }],
+    ])
+    tasteProfile.userGlobalAverage = 8.4
+
+    const onlyKnown = calculateWeightedGenreAverage(
+      [
+        { genre: 'Comedy', score: 8.8 },
+        { genre: 'Drama', score: 8.8 },
+      ],
+      tasteProfile
+    )
+    const withUnseenSports = calculateWeightedGenreAverage(
+      [
+        { genre: 'Comedy', score: 8.8 },
+        { genre: 'Drama', score: 8.8 },
+      ],
+      tasteProfile,
+      ['Sports']
+    )
+
+    expect(onlyKnown).toBe(8.8)
+    // Sports (IDF ~3.00) puxa a nota para baixo quando ausente do perfil
+    expect(withUnseenSports).toBeLessThan(7.8)
+  })
+})
+
+describe('filtragem de demografias e coerência de âncoras (regressão Hajime no Ippo / Bleach)', () => {
+  it('ignora demografias editoriais (Shounen, Seinen, Award Winning) no perfil e nas âncoras', () => {
+    const entries = [
+      {
+        status: 'COMPLETED',
+        score: 10,
+        media: {
+          id: 1,
+          title: { english: 'Bleach', romaji: 'Bleach' },
+          genres: ['Action', 'Adventure', 'Supernatural', 'Shounen'],
+        },
+      },
+      {
+        status: 'COMPLETED',
+        score: 10,
+        media: {
+          id: 2,
+          title: { english: 'Black Clover', romaji: 'Black Clover' },
+          genres: ['Action', 'Adventure', 'Comedy', 'Fantasy', 'Shounen'],
+        },
+      },
+      {
+        status: 'COMPLETED',
+        score: 10,
+        media: {
+          id: 3,
+          title: { english: 'Sentenced to Be a Hero', romaji: 'Sentenced to Be a Hero' },
+          genres: ['Action', 'Drama', 'Fantasy', 'Seinen'],
+        },
+      },
+      {
+        status: 'COMPLETED',
+        score: 9,
+        media: {
+          id: 4,
+          title: { english: 'Fullmetal Alchemist', romaji: 'Fullmetal Alchemist' },
+          genres: ['Action', 'Adventure', 'Drama', 'Fantasy', 'Comedy', 'Award Winning', 'Shounen'],
+        },
+      },
+    ]
+
+    const profile = buildTasteProfile(entries)
+    expect(profile.has('Shounen')).toBe(false)
+    expect(profile.has('Seinen')).toBe(false)
+    expect(profile.has('Award Winning')).toBe(false)
+
+    const planning = [
+      {
+        status: 'PLANNING',
+        media: {
+          id: 500,
+          title: { english: 'Hajime no Ippo', romaji: 'Hajime no Ippo' },
+          genres: ['Comedy', 'Drama', 'Sports', 'Shounen'],
+          averageScore: 87,
+          popularity: 200000,
+        },
+      },
+      {
+        status: 'PLANNING',
+        media: {
+          id: 501,
+          title: { english: 'Action Fantasy Hit', romaji: 'Action Fantasy Hit' },
+          genres: ['Action', 'Adventure', 'Fantasy'],
+          averageScore: 81,
+          popularity: 150000,
+        },
+      },
+    ]
+
+    const recs = scoreRecommendations(planning, profile, 'ALL', {
+      tasteWeight: 0.85,
+      communityWeight: 0.15,
+    })
+    const ippo = recs.find((r) => r.id === 500)
+    const actionFantasy = recs.find((r) => r.id === 501)
+
+    // Bleach não compartilha gênero temático real com Hajime no Ippo -> nunca pode ser âncora
+    expect(ippo.anchorAnimes.some((a) => a.title === 'Bleach')).toBe(false)
+    expect(ippo.genres).not.toContain('Shounen')
+    // Obra totalmente alinhada aos gêneros do perfil supera Hajime no Ippo (Sports ausente)
+    expect(actionFantasy.baseTasteScore).toBeGreaterThan(ippo.baseTasteScore)
+    expect(actionFantasy.predictedScore).toBeGreaterThan(ippo.predictedScore)
   })
 })
 

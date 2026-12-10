@@ -62,6 +62,16 @@ const MEDIA_STATUS_MAP: Record<string, string> = {
   not_yet_aired: 'NOT_YET_RELEASED',
 }
 
+// A API v2 do MAL retorna demografias e metadados editoriais dentro de node.genres
+const NON_GENRE_LABELS = new Set([
+  'shounen',
+  'seinen',
+  'shoujo',
+  'josei',
+  'kids',
+  'award winning',
+])
+
 interface MALNode {
   id: number
   title: string
@@ -113,7 +123,9 @@ function normalizeEntry(entry: MALListEntry) {
         romaji: romajiTitle,
         english: englishTitle,
       },
-      genres: (node.genres ?? []).map((g) => g.name),
+      genres: (node.genres ?? [])
+        .map((g) => g.name)
+        .filter((name) => typeof name === 'string' && !NON_GENRE_LABELS.has(name.trim().toLowerCase())),
       averageScore: node.mean != null ? Math.round(node.mean * 10) : 0,
       episodes: node.num_episodes ?? 0,
       status: MEDIA_STATUS_MAP[node.status ?? ''] ?? 'NOT_YET_RELEASED',

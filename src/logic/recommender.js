@@ -11,6 +11,52 @@ export const DEFAULT_TASTE_WEIGHT = 0.85
 export const DEFAULT_COMMUNITY_WEIGHT = 0.15
 export const DEFAULT_BAYESIAN_GLOBAL_MEAN = 7.0
 export const DEFAULT_BAYESIAN_MIN_VOTES = 1000
+export const DEFAULT_UNSEEN_GENRE_SCORE = 6.5
+
+/**
+ * Demografias editoriais e metadados de premiação que o MAL retorna dentro de `genres`,
+ * mas que não representam gênero temático e distorcem a afinidade (ex: ligar boxe a battle shounen).
+ */
+export const NON_GENRE_LABELS = new Set([
+  'shounen',
+  'seinen',
+  'shoujo',
+  'josei',
+  'kids',
+  'award winning',
+])
+
+export function isValidRecommendationGenre(genre) {
+  if (typeof genre !== 'string') return false
+  const normalized = genre.trim().toLowerCase()
+  return normalized.length > 0 && !NON_GENRE_LABELS.has(normalized)
+}
+
+export function filterRecommendationGenres(genres = []) {
+  if (!Array.isArray(genres)) return []
+  return genres.filter(isValidRecommendationGenre)
+}
+
+/**
+ * Peso de especificidade (IDF = -ln(P(g | catálogo))) para gêneros.
+ * Gêneros definidores/raros (Sports, Mecha, Horror) pesam mais que genéricos (Comedy, Action, Drama).
+ */
+export function getGenreSpecificityWeight(genre) {
+  const prior = GENRE_GLOBAL_PRIORS[genre] ?? GENRE_GLOBAL_PRIORS.DEFAULT
+  const safePrior = Math.max(0.01, Math.min(0.95, prior))
+  return -Math.log(safePrior)
+}
+
+/**
+ * Baseline conservador para gêneros de um candidato ausentes do perfil do usuário.
+ */
+export function getUnseenGenreBaseline(tasteProfile) {
+  const userMean = tasteProfile?.userGlobalAverage
+  if (typeof userMean === 'number' && Number.isFinite(userMean) && userMean > 0) {
+    return Math.round(Math.max(4.0, Math.min(DEFAULT_BAYESIAN_GLOBAL_MEAN, userMean) - 0.5) * 100) / 100
+  }
+  return DEFAULT_UNSEEN_GENRE_SCORE
+}
 
 /**
  * Distribuição a priori global de gêneros (probabilidade marginal P(g | catálogo)).
@@ -143,7 +189,7 @@ export function calculateGenreLiftAdjustments(entries = []) {
     const proxy = evaluateStatusProxy(entry)
     if (!proxy) continue
 
-    const genres = Array.isArray(entry.media.genres) ? entry.media.genres : []
+    const genres = filterRecommendationGenres(entry.media.genres)
     for (const g of genres) {
       if (!g) continue
       if (proxy.isDropped) {
@@ -606,7 +652,7 @@ export function buildTasteProfile(entries = [], options = {}) {
       globalTotalWeight += weight
     }
 
-    const genres = entry.media.genres ?? []
+    const genres = filterRecommendationGenres(entry.media.genres)
 
     const animeInfo = {
       id: entry.media.id,
@@ -692,6 +738,7 @@ export function buildTasteProfile(entries = [], options = {}) {
   const dynamicTasteWeight = Math.round(0.85 * confidence * 100) / 100
   const dynamicCommunityWeight = Math.round((1.0 - dynamicTasteWeight) * 100) / 100
 
+  profile.userGlobalAverage = Math.round(userGlobalAverage * 100) / 100
   profile.nExplicit = nExplicit
   profile.nEff = nEff
   profile.confidence = Math.round(confidence * 100) / 100
@@ -712,7 +759,7 @@ export function isEligiblePlanningMedia(entry, tasteProfile = null) {
 
   // Resgate de obras sem nota comunitária compatíveis com o perfil de gosto
   if (tasteProfile && tasteProfile.size > 0) {
-    const genres = entry.media.genres ?? []
+    const genres = filterRecommendationGenres(entry.media.genres)
     return genres.some((g) => tasteProfile.has(g))
   }
 
@@ -763,17 +810,25 @@ export function calculateDampedCommunityScore(media, options = {}) {
   return Math.round(damped * 100) / 100
 }
 
-export function calculateWeightedGenreAverage(scoredMatchingGenres, tasteProfile) {
+export function calculateWeightedGenreAverage(scoredMatchingGenres, tasteProfile, unseenGenres = []) {
   if (!scoredMatchingGenres || scoredMatchingGenres.length === 0) return null
   let weightedSum = 0
   let totalWeight = 0
 
   for (const item of scoredMatchingGenres) {
-    const stats = tasteProfile?.get?.(item.genre)
-    const count = stats?.scoredCount ?? stats?.count ?? 1
-    const weight = Math.sqrt(Math.max(1, count))
+    const weight = getGenreSpecificityWeight(item.genre)
     weightedSum += item.score * weight
     totalWeight += weight
+  }
+
+  if (Array.isArray(unseenGenres) && unseenGenres.length > 0) {
+    const unseenBaseline = getUnseenGenreBaseline(tasteProfile)
+    for (const genre of unseenGenres) {
+      if (!isValidRecommendationGenre(genre)) continue
+      const weight = getGenreSpecificityWeight(genre)
+      weightedSum += unseenBaseline * weight
+      totalWeight += weight
+    }
   }
 
   return totalWeight > 0 ? Math.round((weightedSum / totalWeight) * 100) / 100 : null
@@ -804,8 +859,9 @@ export function scoreRecommendations(planningEntries = [], tasteProfile = new Ma
 
   const scored = filtered.map((entry) => {
     const media = entry?.media ?? {}
-    const genres = media?.genres ?? []
+    const genres = filterRecommendationGenres(media?.genres ?? [])
     const matchingGenres = genres.filter((g) => tasteProfile.has(g))
+    const unseenGenres = genres.filter((g) => !tasteProfile.has(g))
 
     const scoredMatchingGenres = matchingGenres.map((g) => {
       const stats = tasteProfile.get(g)
@@ -825,7 +881,7 @@ export function scoreRecommendations(planningEntries = [], tasteProfile = new Ma
     let anchorAnimes = []
 
     if (matchingGenres.length > 0) {
-      baseTasteScore = calculateWeightedGenreAverage(scoredMatchingGenres, tasteProfile)
+      baseTasteScore = calculateWeightedGenreAverage(scoredMatchingGenres, tasteProfile, unseenGenres)
       
       if (communityScore != null) {
         // Híbrido: tasteWeight * perfil de gosto + communityWeight * nota da comunidade
@@ -839,7 +895,7 @@ export function scoreRecommendations(planningEntries = [], tasteProfile = new Ma
       // Gêneros com maior pontuação
       topContributingGenres = [...scoredMatchingGenres].sort((a, b) => b.score - a.score)
 
-      // Animes âncora (avaliados pelo usuário nos gêneros coincidentes)
+      // Animes âncora (avaliados pelo usuário nos gêneros coincidentes, ponderados por especificidade)
       const seenAnimeIds = new Set()
       const collectedAnchors = []
       const candidateGenresSet = new Set(genres)
@@ -861,35 +917,48 @@ export function scoreRecommendations(planningEntries = [], tasteProfile = new Ma
             ) {
               continue
             }
-            const animeGenres = anime.genres ?? []
+            const rawAnimeGenres = Array.isArray(anime.genres) ? anime.genres : []
+            const animeGenres = filterRecommendationGenres(rawAnimeGenres)
             let sharedCount = 0
+            let intersectionWeight = 0
             for (const g of animeGenres) {
-              if (candidateGenresSet.has(g)) sharedCount++
+              if (candidateGenresSet.has(g)) {
+                sharedCount++
+                intersectionWeight += getGenreSpecificityWeight(g)
+              }
             }
-            const unionSize = new Set([...genres, ...animeGenres]).size
-            const jaccard = unionSize > 0 ? sharedCount / unionSize : 0
+            // Se a âncora informa gêneros, exigir pelo menos 1 gênero temático válido em comum
+            if (rawAnimeGenres.length > 0 && sharedCount === 0) {
+              continue
+            }
+            const unionGenres = new Set([...genres, ...animeGenres])
+            let unionWeight = 0
+            for (const g of unionGenres) {
+              unionWeight += getGenreSpecificityWeight(g)
+            }
+            const weightedJaccard = unionWeight > 0 ? intersectionWeight / unionWeight : 0
 
             collectedAnchors.push({
               anime,
               score: anime.score ?? 0,
               sharedCount,
-              jaccard,
+              jaccard: weightedJaccard,
             })
           }
         }
       }
 
       collectedAnchors.sort((a, b) => {
-        const weightA = a.score * (1 + (a.jaccard || 0) * 2.0)
-        const weightB = b.score * (1 + (b.jaccard || 0) * 2.0)
+        const weightA = a.score * (1 + (a.jaccard || 0) * 3.0)
+        const weightB = b.score * (1 + (b.jaccard || 0) * 3.0)
         if (Math.abs(weightB - weightA) > 0.001) {
           return weightB - weightA
         }
-        if (b.score !== a.score) {
-          return b.score - a.score
-        }
         if (b.jaccard !== a.jaccard) {
           return b.jaccard - a.jaccard
+        }
+        if (b.score !== a.score) {
+          return b.score - a.score
         }
         return b.sharedCount - a.sharedCount
       })

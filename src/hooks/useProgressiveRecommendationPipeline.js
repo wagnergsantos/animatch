@@ -4,6 +4,7 @@ import {
   scoreRecommendations,
   resolveYear,
   isEligiblePlanningEntry,
+  filterRecommendationGenres,
 } from '../logic/recommender.js'
 import { applyStreamingBoost, matchesUserSubscriptions } from '../logic/streaming.js'
 import { mark, measure } from '../lib/perfMarks.js'
@@ -85,7 +86,7 @@ export function useProgressiveRecommendationPipeline({
   const availableGenres = useMemo(() => {
     const genreCounts = new Map()
     for (const entry of planningEntries) {
-      const genres = entry.genres || entry.media?.genres || []
+      const genres = filterRecommendationGenres(entry.genres || entry.media?.genres || [])
       for (const genre of genres) {
         if (genre) {
           genreCounts.set(genre, (genreCounts.get(genre) || 0) + 1)
