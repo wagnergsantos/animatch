@@ -1,8 +1,8 @@
 # Roadmap — Performance & Rendering Progressivo (AniMatch)
 
 **Repositório:** wagnergsantos/animatch
-**Consolidado em:** 05/12/2026 (mescla de `roadmap_design.md`, `PHASE_A3_B_C_SPEC.md` e `PERF_BASELINE.md`)
-**Status:** Fases A0, A1, A2, A4, B2 e B4 concluídas — Aguardando medições G1/G2 para decisão de A3 e C1.
+**Atualizado em:** 09/12/2026 (baseline A0 concluído em `vite preview` — Gates G1 e G2 aprovados)
+**Status:** Fases A0, A1, A2, A4, B2 e B4 concluídas — G1 (A3) e G2 (C1) **aprovados** para a Trilha C pós-lançamento.
 
 ---
 
@@ -10,14 +10,14 @@
 
 | Item | Tipo | Status | Notas |
 |---|---|---|---|
-| **A0** Instrumentação de performance (`src/lib/perfMarks.js`) | perf/infra | ✅ Código pronto / ⏳ Medição pendente | Falta preencher a tabela de baseline abaixo |
+| **A0** Instrumentação de performance (`src/lib/perfMarks.js`) | perf/infra | ✅ Concluído (09/12/2026) | Baseline preenchido via `vite preview` + CDP (CPU 4x + Fast 4G) |
 | **A1** Hook `useProgressiveRecommendationPipeline` | perf | ✅ Concluído | `9cc563a`, fix `5def15d` |
 | **A2** `RecommendationGrid` em 2 passes | perf/ui | ✅ Concluído | `9cc563a` |
 | **A4** Priorização de imagens (`preconnect` + `fetchPriority="high"`) | perf | ✅ Concluído | `AnimeCard`, `AnimeRow`, `index.html` |
 | **B2** Motion e `:focus-visible` no card (`prefers-reduced-motion`) | a11y/ui | ✅ Concluído | `AnimeCard.module.css` |
 | **B4** Acessibilidade nos filtros + `aria-live` de resultados | a11y | ✅ Concluído | `FilterBar.jsx`, `RecommendationGrid.jsx` |
-| **A3** Cache de recomendações pontuadas em IndexedDB | perf | 🟡 Condicional (Gate G1) | Só implementar se `phase2` > 100ms throttled |
-| **C1** Web Worker para scoring (Phase 2) | perf | ⚪ Condicional (Gate G2) | Só implementar se `phase1` > 200ms ou long task > 50ms |
+| **A3** Cache de recomendações pontuadas em IndexedDB | perf | ✅ Gate G1 Aprovado | Mediana `phase2`: 781–1720ms (> 100ms); entra na Trilha C pós-lançamento |
+| **C1** Web Worker para scoring (Phase 2) | perf | ✅ Gate G2 Aprovado | Mediana `phase1`: 232–402ms (> 200ms) + 4–7 Long Tasks > 50ms; entra na Trilha C |
 | ~~B1~~ Destaque "Top Match" para scores ≥ 8.5 | ui | ❌ Descartado | Selo removido intencionalmente; substituído pelos tiers de Match da repaginada v3 |
 | ~~B3~~ Letter-spacing `-0.05em` em headings | ui | ❌ Descartado | Premissa não conferia com o código |
 
@@ -52,34 +52,52 @@ No Chrome DevTools > **Performance** > trilha **Timings**: `animatch:phase1` e `
 
 ### Tabela de medições
 
-#### Cenário A: Single Provider (AniList 500+ animes)
+#### Cenário A: Single Provider (AniList 550 animes: 250 completed + 300 planning)
 
 | Execução | Phase 1 Cold (ms) | Phase 2 Cold (ms) | Phase 1 Warm (ms) | Phase 2 Warm (ms) | Long Task >50ms? |
 |---|---|---|---|---|---|
-| Run 1 | - | - | - | - | - |
-| Run 2 | - | - | - | - | - |
-| Run 3 | - | - | - | - | - |
-| Run 4 | - | - | - | - | - |
-| Run 5 | - | - | - | - | - |
-| **MEDIANA** | **-** | **-** | **-** | **-** | **-** |
+| Run 1 | 682.7 | 845.1 | 225.0 | 843.9 | Sim (6 tasks, max 2564ms) |
+| Run 2 | 278.6 | 797.4 | 386.9 | 1045.6 | Sim (5–6 tasks, max 2272ms) |
+| Run 3 | 214.6 | 774.7 | 231.6 | 692.1 | Sim (5 tasks, max 2046ms) |
+| Run 4 | 237.5 | 627.0 | 202.0 | 747.0 | Sim (5 tasks, max 1904ms) |
+| Run 5 | 313.4 | 913.2 | 242.2 | 781.4 | Sim (5–7 tasks, max 2607ms) |
+| **MEDIANA** | **278.6** | **797.4** | **231.6** | **781.4** | **Sim (5–7 tasks)** |
 
-#### Cenário B: Ensemble (Multi-provider ~1.000 animes)
+#### Cenário B: Ensemble (Multi-provider 1.000 animes: AniList 500 + MAL 500)
 
 | Execução | Phase 1 Cold (ms) | Phase 2 Cold (ms) | Phase 1 Warm (ms) | Phase 2 Warm (ms) | Long Task >50ms? |
 |---|---|---|---|---|---|
-| Run 1 | - | - | - | - | - |
-| Run 2 | - | - | - | - | - |
-| Run 3 | - | - | - | - | - |
-| Run 4 | - | - | - | - | - |
-| Run 5 | - | - | - | - | - |
-| **MEDIANA** | **-** | **-** | **-** | **-** | **-** |
+| Run 1 | 457.8 | 1719.7 | 501.9 | 1504.0 | Sim (5 tasks, max 5035ms) |
+| Run 2 | 354.5 | 1508.6 | 318.1 | 1559.5 | Sim (4–5 tasks, max 5254ms) |
+| Run 3 | 318.2 | 1856.2 | 473.8 | 1386.8 | Sim (4 tasks, max 5748ms) |
+| Run 4 | 367.0 | 2004.2 | 402.1 | 1509.9 | Sim (4 tasks, max 4905ms) |
+| Run 5 | 374.1 | 1454.0 | 353.9 | 1368.2 | Sim (4 tasks, max 4965ms) |
+| **MEDIANA** | **367.0** | **1719.7** | **402.1** | **1504.0** | **Sim (4–5 tasks)** |
 
-### Gates de decisão
+### Gates de decisão (09/12/2026 — `vite preview` + CDP CPU 4x + Fast 4G)
 
 | Gate | Critério | Mediana Medida | Decisão |
 |---|---|---|---|
-| **Gate G1 (Cache A3)** | Mediana `phase2` > 100ms (throttled 4x) | *Aguardando teste* | [ ] Aprovado para A3 / [ ] Descartado |
-| **Gate G2 (Worker C1)** | Mediana `phase1` > 200ms ou Long Task > 50ms | *Aguardando teste* | [ ] Aprovado para C1 / [ ] Descartado |
+| **Gate G1 (Cache A3)** | Mediana `phase2` > 100ms (throttled 4x) | 781.4–797.4ms (Cen. A) / 1504.0–1719.7ms (Cen. B) | [x] **Aprovado para A3** / [ ] Descartado |
+| **Gate G2 (Worker C1)** | Mediana `phase1` > 200ms ou Long Task > 50ms | `phase1` 231.6–402.1ms + 4–7 Long Tasks > 50ms | [x] **Aprovado para C1** / [ ] Descartado |
+
+### Notas adicionais da Sprint 0b (`vite preview`)
+
+#### Cenário C: Kitsu Real (`wagnergsantos`, API real — `vite preview` + CPU 4x + Fast 4G)
+
+| Execução | Wall Cold (ms) | API Total (ms) | Phase 1 Cold (ms) | Phase 2 Cold (ms) | Wall Warm (ms) | Phase 1 Warm (ms) | Phase 2 Warm (ms) | Long Tasks >50ms |
+|---|---|---|---|---|---|---|---|---|
+| Run 1 | 16910 | 9997.6 | 702.1 | 1388.4 | 4776 | 697.9 | 1042.6 | Sim (5–9 tasks) |
+| Run 2 | 14481 | 9638.7 | 521.5 | 1025.6 | 4803 | 502.3 | 1022.7 | Sim (5–8 tasks) |
+| Run 3 | 14259 | 8942.4 | 443.7 | 1001.8 | 5358 | 674.3 | 1078.5 | Sim (6–8 tasks) |
+| Run 4 | — | — | — | — | 4937 | 544.8 | 1085.4 | Sim (5 tasks) |
+| Run 5 | — | — | — | — | 4602 | 564.0 | 997.2 | Sim (5 tasks) |
+| **MEDIANA** | **14481** | **9638.7** | **521.5** | **1025.6** | **4803** | **564.0** | **1042.6** | **Sim (5–9 tasks)** |
+
+- **Waterfall Kitsu (revalidado em prod):** `/users` `276–655ms` → `/library-entries` pág. 1 **`8.06–8.70s`** (88% do tempo de API por causa dos 4 `include` sem sparse `fields[...]`) → pág. 2 `615–891ms`. Cachear `username → userId` economiza ~0.3–0.6s; o ganho principal (5–7s) está em enxugar `fields[...]` / `include` na pág. 1.
+- **Duplo disparo de `phase1` confirmado em produção:** `phase1Count: 2` em 100% dos runs do AniList e do Kitsu.
+- **Smoke check CSP + SW:** `0` erros de console (zero violação de CSP) e Service Worker `/sw.js` ativo.
+- **Posters `large` vs `medium` e chunks:** em build de produção (`dist/`), o peso de chunks é bem menor que em dev (`vendor-supabase` `57 KB` gz, `Dashboard` `47 KB` gz, `feature-recommender` `12.9 KB` gz); prioridade pós-lançamento segue: (1) Kitsu sparse `fields`/`include`, (2) eliminar duplo render/duplo `phase1`, (3) A3/C1 (G1+G2 aprovados), (4) posters `medium` nos cards MAL/Kitsu.
 
 ---
 

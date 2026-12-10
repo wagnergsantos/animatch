@@ -25,7 +25,7 @@
 | Fase | Datas | Entrega | Status |
 |---|---|---|---|
 | **Sprint 0a** | 08/12 – 09/12/2026 | Segurança pré-lançamento, confiabilidade e URL centralizada (`0.1`–`0.7`) | ✅ Concluída (`5c0a753`) |
-| **Sprint 0b** | 10/12 – 12/12/2026 | `0.8 PF A0` (baseline `vite preview`) + `0.9` saneamento documental | 🟡 Em andamento (`0.9` ✅, `0.8` ⏳) |
+| **Sprint 0b** | 10/12 – 12/12/2026 | `0.8 PF A0` (baseline `vite preview`) + `0.9` saneamento documental | ✅ Concluída (`0.8` ✅, `0.9` ✅) |
 | **Sprint 1** | 13/12 – 21/12/2026 | Primeira impressão, UX, a11y (`TH F1+F3`), cartão social, analytics, `SE 2.3`, `SE 4.3` | ⏳ Planejada |
 | **Sprint 2** | 22/12/2026 – 02/01/2027 | Seletor de temas (`TH F4+5.1`) + onboarding/demo (condicional a spec até 22/12) | ⏳ Planejada |
 | **Sprint 3** | 03/01 – 07/01/2027 | Go-live e smoke test no domínio próprio | ⏳ Planejada |
@@ -49,7 +49,7 @@
 | 0.5 | **S5-e Service Worker**: `CACHE_NAME` versionado no build (`dist/sw.js`), navegação network-first com fallback `/index.html`, `/api/*` e cross-origin fora do SW | ✅ (`#44`, `5c0a753`) | Testes em `src/sw.test.js` + verificação em `vite preview` |
 | 0.6 | **S5-f Limpeza Supabase**: remover `supabase/functions/mal-proxy`, atualizar `supabase/functions/_shared/cors.ts` sem `wagnergsantos.github.io`, atualizar textos legais | ✅ (`#45`, `5c0a753`) | `legalPages.test.js` verde |
 | 0.7 | **S5-g URL centralizada**: `shared/siteConfig.js`, `%VITE_SITE_URL%` com fallback no Vite, reescrita de `dist/robots.txt` e `dist/sitemap.xml`, proxy dev reescrevendo `Origin`/`Referer` | ✅ (`#46`, `5c0a753`) | `dist/index.html` sem literal `%VITE_SITE_URL%` |
-| 0.8 | **PF A0**: medição baseline em `vite build && vite preview` (waterfall Kitsu, posters `large` vs `medium`, duplo render `RecommendationGrid`) e decisão G1/G2 | ⏳ (`#48`) | G1 e G2 marcados como aprovado ou descartado em [roadmap_performance.md](./roadmap_performance.md) |
+| 0.8 | **PF A0**: medição baseline em `vite build && vite preview` (CPU 4x + Fast 4G) e decisão G1/G2 | ✅ (`#48`) | G1 (A3) e G2 (C1) **aprovados** em [roadmap_performance.md](./roadmap_performance.md); `0` erros de CSP e SW ativo |
 | 0.9 | **Saneamento documental**: aplicar RFC, descartar `MAP P3–P4 (TMDB)`, criar `scripts/sync-backlog-ideias.mjs` + `docs/backlog_ideias.md` e issues `label: idea` | ✅ (`#49`) | Nenhum item pendente com descrição apenas em `docs/archive/` |
 
 > **Achado colateral registrado fora da Sprint 0a:** `#47` — extrair `<script>` inline do seletor de idioma de `public/privacidade.html`, `public/termos.html` e `public/sobre.html` para `/legal-lang.js`.
