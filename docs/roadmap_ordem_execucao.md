@@ -1,7 +1,7 @@
 # Roadmap Consolidado — Ordem Ideal de Execução (AniMatch)
 
 **Repositório:** `wagnergsantos/animatch`
-**Atualizado em:** 09/12/2026 (RFC [reestruturacao-roadmap-pre-lancamento.md](./designs/reestruturacao-roadmap-pre-lancamento.md) aplicada)
+**Atualizado em:** 12/12/2026 (RFC [reestruturacao-roadmap-pre-lancamento.md](./designs/reestruturacao-roadmap-pre-lancamento.md) aplicada)
 **Escopo:** Documento mestre de planejamento para o **pré-lançamento em 30 dias** e pós-lançamento. Organizado em **3 trilhas** (Código Pré-Lançamento, Infra/Dependências Externas e Pós-Lançamento).
 
 ---
@@ -26,7 +26,7 @@
 |---|---|---|---|
 | **Sprint 0a** | 08/12 – 09/12/2026 | Segurança pré-lançamento, confiabilidade e URL centralizada (`0.1`–`0.7`) | ✅ Concluída (`5c0a753`) |
 | **Sprint 0b** | 10/12 – 12/12/2026 | `0.8 PF A0` (baseline `vite preview`) + `0.9` saneamento documental | ✅ Concluída (`0.8` ✅, `0.9` ✅) |
-| **Sprint 1** | 13/12 – 21/12/2026 | Confiabilidade CSP (`#47`), cartão social (`og-image.jpg`), analytics (`1.3`), histórico de busca (`SE 4.3`), auditoria a11y (`1.6`) | ✅ Código pronto (aguardando deploy + toggle CF Analytics) |
+| **Sprint 1** | 13/12 – 21/12/2026 | Confiabilidade CSP (`#47`), cartão social (`og-image.jpg`), analytics (`1.3`), histórico de busca (`SE 4.3`), auditoria a11y (`1.6`) | ✅ Concluída (`ef4b1d1`–`6844ac7`) |
 | **Sprint 2** | 22/12/2026 – 02/01/2027 | Fundação + seletor de temas (`TH F1+F3+F4+5.1`) + onboarding/demo (condicional a spec até 22/12) | ⏳ Planejada |
 | **Sprint 3** | 03/01 – 07/01/2027 | Go-live e smoke test no domínio próprio | ⏳ Planejada |
 | **Marco B1 (CF5)** | **até 21/12/2026** | Domínio próprio internacional ativo + WAF Rate Limiting | ⏳ Caminho crítico |
