@@ -128,7 +128,8 @@
     "terms_required": "アカウントを作成するには、利用規約とプライバシーポリシーに同意する必要があります。",
     "forgot_password": "パスワードをお忘れですか？",
     "reset_password_sent": "パスワード再設定用のリンクをメールで送信しました。",
-    "reset_email_required": "再設定リンクを受け取るには、上にメールアドレスを入力してください。"
+    "reset_email_required": "再設定リンクを受け取るには、上にメールアドレスを入力してください。",
+    "oauth_terms_notice": "Googleで続行することで、16歳以上であり、利用規約とプライバシーポリシーに同意したものとみなされます。"
   },
   "providers": {
     "anilist": "AniList",
@@ -649,6 +650,7 @@
     "tryFormButton": "アカウントなしでもOK・実際の画面を見る",
     "bannerText": "デモモード — サンプルリストで体験中です。",
     "useMyAccount": "自分のアカウントを使う",
-    "headerBadge": "デモ"
+    "headerBadge": "デモ",
+    "linkedAccountsDisabled": "デモモード中 — 自分のアカウントを連携・管理するにはデモモードを終了してください。"
   }
 }

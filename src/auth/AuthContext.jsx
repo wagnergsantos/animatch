@@ -8,8 +8,49 @@ import {
   resetPasswordForEmail as apiResetPasswordForEmail,
   signOut as apiSignOut,
   deleteOwnAccount as apiDeleteOwnAccount,
+  updateUserMetadata as apiUpdateUserMetadata,
 } from './session'
 import { clearAllLocalData } from '../cache/idbCache.js'
+
+const PENDING_OAUTH_TERMS_KEY = 'animatch_pending_oauth_terms'
+
+async function syncPendingOAuthTerms(session) {
+  const user = session?.user
+  if (!user || user.user_metadata?.accepted_terms_at) {
+    return
+  }
+
+  let rawPending = null
+  try {
+    if (typeof window !== 'undefined' && window.sessionStorage) {
+      rawPending = window.sessionStorage.getItem(PENDING_OAUTH_TERMS_KEY)
+    }
+  } catch {
+    return
+  }
+
+  if (!rawPending) return
+
+  try {
+    const parsed = JSON.parse(rawPending)
+    if (!parsed?.accepted_terms_at || !parsed?.terms_version) return
+
+    try {
+      window.sessionStorage.removeItem(PENDING_OAUTH_TERMS_KEY)
+    } catch {
+      // ignore storage errors
+    }
+
+    if (typeof apiUpdateUserMetadata === 'function') {
+      await apiUpdateUserMetadata({
+        accepted_terms_at: parsed.accepted_terms_at,
+        terms_version: parsed.terms_version,
+      })
+    }
+  } catch {
+    // ignore malformed storage or metadata update failures
+  }
+}
 
 // oxlint-disable-next-line react/only-export-components
 export const AuthContext = createContext(null)
@@ -25,6 +66,7 @@ export function AuthProvider({ children }) {
     // Initial session load
     getSession()
       .then((initialSession) => {
+        syncPendingOAuthTerms(initialSession)
         if (isMounted) {
           setSession(initialSession)
           setUser(initialSession?.user ?? null)
@@ -40,6 +82,7 @@ export function AuthProvider({ children }) {
 
     // Listen to auth state changes (login, logout, refresh, etc.)
     const unsubscribe = onAuthStateChange((newSession) => {
+      syncPendingOAuthTerms(newSession)
       if (isMounted) {
         setSession(newSession)
         setUser(newSession?.user ?? null)

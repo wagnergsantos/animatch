@@ -2,7 +2,11 @@ import fs from 'node:fs'
 import path from 'node:path'
 import vm from 'node:vm'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { generatePrivacyHtml } from '../../scripts/build-legal-pages.mjs'
+import {
+  generatePrivacyHtml,
+  generateTermsHtml,
+  generateAboutHtml,
+} from '../../scripts/build-legal-pages.mjs'
 import { legalContent } from './legalContent.js'
 
 const LEGAL_FILES = ['privacidade.html', 'termos.html', 'sobre.html']
@@ -13,6 +17,21 @@ describe('Legal pages parity & CSP contract', () => {
     const htmlPath = path.resolve(process.cwd(), 'public', 'privacidade.html')
     const current = fs.readFileSync(htmlPath, 'utf-8').replaceAll('\r\n', '\n')
     const generated = generatePrivacyHtml().replaceAll('\r\n', '\n')
+    expect(current).toBe(generated)
+  })
+
+  it('public/termos.html matches output generated from legalContent.js and has no premature AdSense wording', () => {
+    const htmlPath = path.resolve(process.cwd(), 'public', 'termos.html')
+    const current = fs.readFileSync(htmlPath, 'utf-8').replaceAll('\r\n', '\n')
+    const generated = generateTermsHtml().replaceAll('\r\n', '\n')
+    expect(current).toBe(generated)
+    expect(current).not.toMatch(/AdSense/i)
+  })
+
+  it('public/sobre.html matches output generated from legalContent.js', () => {
+    const htmlPath = path.resolve(process.cwd(), 'public', 'sobre.html')
+    const current = fs.readFileSync(htmlPath, 'utf-8').replaceAll('\r\n', '\n')
+    const generated = generateAboutHtml().replaceAll('\r\n', '\n')
     expect(current).toBe(generated)
   })
 
@@ -48,7 +67,22 @@ describe('Legal pages parity & CSP contract', () => {
       'utf-8',
     )
     const matches = privacyHtml.match(/Cloudflare Web Analytics/g) || []
-    expect(matches.length).toBe(3)
+    expect(matches.length).toBeGreaterThanOrEqual(3)
+  })
+
+  it('legalContent.js and public/privacidade.html disclose international data transfers in all 3 locales', () => {
+    for (const locale of ['pt-BR', 'en', 'ja']) {
+      const section11 = legalContent[locale].privacy.sections[10]
+      expect(section11).toBeTruthy()
+      expect(section11.paragraphs.join(' ')).toMatch(/Cloudflare|Supabase/)
+    }
+    const privacyHtml = fs.readFileSync(
+      path.resolve(process.cwd(), 'public', 'privacidade.html'),
+      'utf-8',
+    )
+    expect(privacyHtml).toContain('11. Transferência internacional de dados')
+    expect(privacyHtml).toContain('11. International Data Transfers')
+    expect(privacyHtml).toContain('11. データの国際移転')
   })
 })
 

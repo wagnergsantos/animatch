@@ -419,6 +419,19 @@ describe('App', () => {
     })
     expect(screen.queryByTestId('demo-mode-banner')).not.toBeInTheDocument()
   })
+
+  it('preserves existing STORAGE_KEYS.PROVIDER when entering demo mode', async () => {
+    localStorage.setItem('animatch_provider', JSON.stringify('kitsu'))
+    renderApp()
+
+    const demoBtn = await screen.findByTestId('try-demo-btn', {}, { timeout: 10000 })
+    fireEvent.click(demoBtn)
+
+    await waitFor(() => {
+      expect(screen.getByTestId('demo-mode-banner')).toBeInTheDocument()
+    })
+    expect(JSON.parse(localStorage.getItem('animatch_provider'))).toBe('kitsu')
+  })
 })
 
 

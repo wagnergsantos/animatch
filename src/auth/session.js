@@ -37,6 +37,14 @@ export async function signInWithOAuth(options) {
   return supabaseClient.auth.signInWithOAuth(options)
 }
 
+/** Atualiza metadados do usuário autenticado (ex: aceite de Termos pós-OAuth). */
+export async function updateUserMetadata(data) {
+  if (!supabaseClient?.auth?.updateUser) {
+    return { data: null, error: null }
+  }
+  return supabaseClient.auth.updateUser({ data })
+}
+
 /** Envia e-mail de recuperação de senha via Supabase Auth. */
 export async function resetPasswordForEmail(email) {
   if (!supabaseClient?.auth?.resetPasswordForEmail) {

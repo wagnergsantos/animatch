@@ -235,7 +235,6 @@ export function AppContent() {
   function handleStartDemo() {
     setIsDemoMode(true)
     setUsername(DEMO_USERNAME)
-    setProvider('anilist')
     setAllEntries(DEMO_ENTRIES)
     setError(null)
     setScreen('dashboard')
@@ -373,7 +372,7 @@ export function AppContent() {
             <Dashboard
               allEntries={allEntries}
               username={username}
-              provider={provider}
+              provider={isDemoMode ? 'anilist' : provider}
               titlePref={settings.title_pref}
               onTitlePrefChange={(newPref) => updateSetting('title_pref', newPref)}
               subscriptions={settings.subscriptions}
@@ -389,7 +388,7 @@ export function AppContent() {
               onSignOut={handleSignOut}
               onDeleteAccount={deleteAccount}
               linkedUsernames={isDemoMode ? { anilist: '', kitsu: '', mal: '' } : settings.linked_usernames}
-              onLinkedUsernamesChange={(newUsernames) => updateSetting('linked_usernames', newUsernames)}
+              onLinkedUsernamesChange={isDemoMode ? undefined : (newUsernames) => updateSetting('linked_usernames', newUsernames)}
               theme={settings.theme}
               onThemeChange={(newTheme) => updateSetting('theme', newTheme)}
               isDemoMode={isDemoMode}

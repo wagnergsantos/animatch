@@ -121,6 +121,7 @@ export default function SettingsPage({
   provider = 'anilist',
   theme = DEFAULT_THEME,
   onThemeChange,
+  isDemoMode = false,
 }) {
   const { t, i18n } = useTranslation()
   const [confirmingDeleteAccount, setConfirmingDeleteAccount] = useState(false)
@@ -139,6 +140,7 @@ export default function SettingsPage({
 
   const handleAddAccount = (e) => {
     e.preventDefault()
+    if (isDemoMode) return
     const clean = newAccountUsername.trim()
     if (!clean || !effectiveNewProvider) return
     onLinkedUsernamesChange?.({
@@ -216,6 +218,7 @@ export default function SettingsPage({
   const isMultiProvider = hasMultiAccounts ?? activeAccountsCount >= 2
 
   const handleUnlinkProvider = (prov) => {
+    if (isDemoMode) return
     const oldUsername = linkedUsernames?.[prov]?.trim()
     if (oldUsername) {
       clearProviderCache(oldUsername, prov)
@@ -373,149 +376,161 @@ export default function SettingsPage({
           </p>
         </div>
 
-        {!user && (
-          <div className={styles['settings-page__local-notice']} data-testid="local-only-accounts-notice" role="note">
+        {isDemoMode ? (
+          <div className={styles['settings-page__local-notice']} data-testid="demo-linked-accounts-notice" role="note">
             <span className={styles['settings-page__local-notice-text']}>
-              {t('settings.localAccountsNotice', {
-                defaultValue: 'Sem login, suas contas vinculadas ficam salvas apenas neste navegador.',
+              {t('demo.linkedAccountsDisabled', {
+                defaultValue: 'Modo demonstração ativo — saia do modo demo para gerenciar ou vincular suas próprias contas.',
               })}
             </span>
-            {onOpenAuthModal && (
-              <button
-                type="button"
-                className={styles['settings-page__local-notice-cta']}
-                onClick={() => onOpenAuthModal()}
-              >
-                {t('settings.saveInCloudCta', { defaultValue: 'Salvar na nuvem' })}
-              </button>
-            )}
           </div>
-        )}
-
-        {availableProviders.length > 0 && (
-          <form className={styles['settings-page__add-account-form']} onSubmit={handleAddAccount}>
-            <div className={styles['settings-page__add-account-field']}>
-              <label className={styles['settings-page__field-label']} htmlFor="settings-new-account-username">
-                {t('settings.accountUsernameLabel', { defaultValue: 'Usuário' })}
-              </label>
-              <input
-                id="settings-new-account-username"
-                type="text"
-                className={styles['settings-page__input']}
-                placeholder={t('settings.accountUsernamePlaceholder', { defaultValue: 'Ex: seu_usuario' })}
-                value={newAccountUsername}
-                onChange={(e) => setNewAccountUsername(e.target.value)}
-              />
-            </div>
-
-            <div className={styles['settings-page__add-account-provider']}>
-              <label className={styles['settings-page__field-label']} htmlFor="settings-new-account-provider">
-                {t('settings.accountProviderLabel', { defaultValue: 'Provedor' })}
-              </label>
-              <select
-                id="settings-new-account-provider"
-                className={styles['settings-page__select']}
-                value={effectiveNewProvider}
-                onChange={(e) => setNewAccountProvider(e.target.value)}
-              >
-                {availableProviders.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className={styles['settings-page__add-account-submit']}>
-              <button
-                type="submit"
-                className={`${styles['settings-page__btn']} ${styles['settings-page__btn--primary']}`}
-                disabled={!newAccountUsername.trim() || !effectiveNewProvider}
-              >
-                {t('settings.connectAccount', { defaultValue: 'Conectar' })}
-              </button>
-            </div>
-          </form>
-        )}
-
-        {connectedProviders.length === 0 ? (
-          <p className={styles['settings-page__empty-accounts']}>
-            {t('settings.noLinkedAccounts', { defaultValue: 'Nenhuma conta vinculada ainda.' })}
-          </p>
         ) : (
-          <ul className={styles['settings-page__account-list']}>
-            {connectedProviders.map((p) => {
-              const isSyncing = loadingProviders.includes(p.id)
-              const linkedName = linkedUsernames?.[p.id]?.trim() || ''
-              const isOnlyActiveGuestAccount =
-                !user &&
-                connectedProviders.length === 1 &&
-                p.id === provider &&
-                username.trim().length > 0 &&
-                linkedName.toLowerCase() === username.trim().toLowerCase()
-              return (
-                <li key={p.id} className={styles['settings-page__account-row']}>
-                  <div className={styles['settings-page__account-info']}>
-                    <div className={styles['settings-page__account-identity']}>
-                      <span
-                        className={`${styles['settings-page__provider-badge']} ${styles[`settings-page__provider-badge--${p.id}`]}`}
-                      >
-                        {p.label}
-                      </span>
-                      <span className={styles['settings-page__account-username']}>@{linkedName}</span>
-                    </div>
-                    <span
-                      className={`${styles['settings-page__field-status']} ${isSyncing ? styles['settings-page__field-status--syncing'] : ''}`}
-                    >
-                      {isSyncing
-                        ? `⏳ ${t('settings.syncing_short', { defaultValue: 'Sincronizando...' })}`
-                        : `✓ ${t('settings.connected', { defaultValue: 'Conectada' })}${syncTimestamps[p.id] ? ` • ${formatRelativeSyncTime(syncTimestamps[p.id], t)}` : ''}`}
-                    </span>
-                  </div>
+          <>
+            {!user && (
+              <div className={styles['settings-page__local-notice']} data-testid="local-only-accounts-notice" role="note">
+                <span className={styles['settings-page__local-notice-text']}>
+                  {t('settings.localAccountsNotice', {
+                    defaultValue: 'Sem login, suas contas vinculadas ficam salvas apenas neste navegador.',
+                  })}
+                </span>
+                {onOpenAuthModal && (
+                  <button
+                    type="button"
+                    className={styles['settings-page__local-notice-cta']}
+                    onClick={() => onOpenAuthModal()}
+                  >
+                    {t('settings.saveInCloudCta', { defaultValue: 'Salvar na nuvem' })}
+                  </button>
+                )}
+              </div>
+            )}
 
-                  <div className={styles['settings-page__account-actions']}>
-                    <button
-                      type="button"
-                      className={`${styles['settings-page__btn-subtle']} ${styles['settings-page__btn-subtle--inline']}`}
-                      disabled={isSyncing}
-                      onClick={() => (onRefreshProvider ? onRefreshProvider(p.id) : onRefresh?.())}
-                      title={t('settings.sync_provider_title', { provider: p.label, defaultValue: `Sincronizar ${p.label}` })}
-                    >
-                      {isSyncing ? (
-                        <>
-                          <SpinnerIcon />
-                          {t('settings.syncing_short', { defaultValue: 'Sincronizando...' })}
-                        </>
-                      ) : (
-                        <>
-                          <SyncIcon />
-                          {t('settings.sync_short', { defaultValue: 'Sincronizar' })}
-                        </>
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      className={`${styles['settings-page__btn-subtle']} ${styles['settings-page__btn-subtle--inline']} ${styles['settings-page__btn-subtle--danger']}`}
-                      disabled={isSyncing || isOnlyActiveGuestAccount}
-                      onClick={() => handleUnlinkProvider(p.id)}
-                      title={
-                        isOnlyActiveGuestAccount
-                          ? t('settings.unlinkActiveSingleHint', {
-                              defaultValue: 'Esta é a conta ativa da sessão. Para trocar, use "Trocar de conta" abaixo.',
-                            })
-                          : t('settings.unlink_provider_title', {
-                              provider: p.label,
-                              defaultValue: `Desvincular conta do ${p.label}`,
-                            })
-                      }
-                    >
-                      ✕ {t('settings.unlink_provider', { defaultValue: 'Desvincular' })}
-                    </button>
-                  </div>
-                </li>
-              )
-            })}
-          </ul>
+            {availableProviders.length > 0 && (
+              <form className={styles['settings-page__add-account-form']} onSubmit={handleAddAccount}>
+                <div className={styles['settings-page__add-account-field']}>
+                  <label className={styles['settings-page__field-label']} htmlFor="settings-new-account-username">
+                    {t('settings.accountUsernameLabel', { defaultValue: 'Usuário' })}
+                  </label>
+                  <input
+                    id="settings-new-account-username"
+                    type="text"
+                    className={styles['settings-page__input']}
+                    placeholder={t('settings.accountUsernamePlaceholder', { defaultValue: 'Ex: seu_usuario' })}
+                    value={newAccountUsername}
+                    onChange={(e) => setNewAccountUsername(e.target.value)}
+                  />
+                </div>
+
+                <div className={styles['settings-page__add-account-provider']}>
+                  <label className={styles['settings-page__field-label']} htmlFor="settings-new-account-provider">
+                    {t('settings.accountProviderLabel', { defaultValue: 'Provedor' })}
+                  </label>
+                  <select
+                    id="settings-new-account-provider"
+                    className={styles['settings-page__select']}
+                    value={effectiveNewProvider}
+                    onChange={(e) => setNewAccountProvider(e.target.value)}
+                  >
+                    {availableProviders.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className={styles['settings-page__add-account-submit']}>
+                  <button
+                    type="submit"
+                    className={`${styles['settings-page__btn']} ${styles['settings-page__btn--primary']}`}
+                    disabled={!newAccountUsername.trim() || !effectiveNewProvider}
+                  >
+                    {t('settings.connectAccount', { defaultValue: 'Conectar' })}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {connectedProviders.length === 0 ? (
+              <p className={styles['settings-page__empty-accounts']}>
+                {t('settings.noLinkedAccounts', { defaultValue: 'Nenhuma conta vinculada ainda.' })}
+              </p>
+            ) : (
+              <ul className={styles['settings-page__account-list']}>
+                {connectedProviders.map((p) => {
+                  const isSyncing = loadingProviders.includes(p.id)
+                  const linkedName = linkedUsernames?.[p.id]?.trim() || ''
+                  const isOnlyActiveGuestAccount =
+                    !user &&
+                    connectedProviders.length === 1 &&
+                    p.id === provider &&
+                    username.trim().length > 0 &&
+                    linkedName.toLowerCase() === username.trim().toLowerCase()
+                  return (
+                    <li key={p.id} className={styles['settings-page__account-row']}>
+                      <div className={styles['settings-page__account-info']}>
+                        <div className={styles['settings-page__account-identity']}>
+                          <span
+                            className={`${styles['settings-page__provider-badge']} ${styles[`settings-page__provider-badge--${p.id}`]}`}
+                          >
+                            {p.label}
+                          </span>
+                          <span className={styles['settings-page__account-username']}>@{linkedName}</span>
+                        </div>
+                        <span
+                          className={`${styles['settings-page__field-status']} ${isSyncing ? styles['settings-page__field-status--syncing'] : ''}`}
+                        >
+                          {isSyncing
+                            ? `⏳ ${t('settings.syncing_short', { defaultValue: 'Sincronizando...' })}`
+                            : `✓ ${t('settings.connected', { defaultValue: 'Conectada' })}${syncTimestamps[p.id] ? ` • ${formatRelativeSyncTime(syncTimestamps[p.id], t)}` : ''}`}
+                        </span>
+                      </div>
+
+                      <div className={styles['settings-page__account-actions']}>
+                        <button
+                          type="button"
+                          className={`${styles['settings-page__btn-subtle']} ${styles['settings-page__btn-subtle--inline']}`}
+                          disabled={isSyncing}
+                          onClick={() => (onRefreshProvider ? onRefreshProvider(p.id) : onRefresh?.())}
+                          title={t('settings.sync_provider_title', { provider: p.label, defaultValue: `Sincronizar ${p.label}` })}
+                        >
+                          {isSyncing ? (
+                            <>
+                              <SpinnerIcon />
+                              {t('settings.syncing_short', { defaultValue: 'Sincronizando...' })}
+                            </>
+                          ) : (
+                            <>
+                              <SyncIcon />
+                              {t('settings.sync_short', { defaultValue: 'Sincronizar' })}
+                            </>
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          className={`${styles['settings-page__btn-subtle']} ${styles['settings-page__btn-subtle--inline']} ${styles['settings-page__btn-subtle--danger']}`}
+                          disabled={isSyncing || isOnlyActiveGuestAccount}
+                          onClick={() => handleUnlinkProvider(p.id)}
+                          title={
+                            isOnlyActiveGuestAccount
+                              ? t('settings.unlinkActiveSingleHint', {
+                                  defaultValue: 'Esta é a conta ativa da sessão. Para trocar, use "Trocar de conta" abaixo.',
+                                })
+                              : t('settings.unlink_provider_title', {
+                                  provider: p.label,
+                                  defaultValue: `Desvincular conta do ${p.label}`,
+                                })
+                          }
+                        >
+                          ✕ {t('settings.unlink_provider', { defaultValue: 'Desvincular' })}
+                        </button>
+                      </div>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </>
         )}
       </section>
 

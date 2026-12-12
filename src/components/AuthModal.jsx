@@ -135,6 +135,31 @@ export default function AuthModal({
   const handleGoogleLogin = async () => {
     setError(null)
     setSuccessMessage(null)
+
+    if (activeTab === 'signup' && !acceptedTerms) {
+      setError(
+        t(
+          'auth.terms_required',
+          'Você deve declarar ter 16 anos ou mais e concordar com os Termos e Política de Privacidade.'
+        )
+      )
+      return
+    }
+
+    try {
+      if (typeof window !== 'undefined' && window.sessionStorage) {
+        window.sessionStorage.setItem(
+          'animatch_pending_oauth_terms',
+          JSON.stringify({
+            accepted_terms_at: new Date().toISOString(),
+            terms_version: '1.0',
+          })
+        )
+      }
+    } catch {
+      // ignore storage errors
+    }
+
     setIsLoading(true)
 
     try {
@@ -372,6 +397,43 @@ export default function AuthModal({
           </svg>
           {t('auth.continue_with_google', 'Continuar com Google')}
         </button>
+
+        {activeTab === 'login' && (
+          <p
+            style={{
+              fontSize: 'var(--text-xs, 0.75rem)',
+              color: 'var(--text-2, #cbd5e1)',
+              textAlign: 'center',
+              lineHeight: 1.4,
+              marginTop: '0.5rem',
+            }}
+          >
+            {t(
+              'auth.oauth_terms_notice',
+              'Ao continuar com o Google, você declara ter 16 anos ou mais e concorda com os Termos e Política de Privacidade.'
+            )}
+            {onOpenLegalModal && (
+              <>
+                {' '}
+                <button
+                  type="button"
+                  onClick={onOpenLegalModal}
+                  style={{
+                    background: 'transparent',
+                    border: 'none',
+                    color: 'var(--color-primary, #38bdf8)',
+                    textDecoration: 'underline',
+                    cursor: 'pointer',
+                    fontSize: 'inherit',
+                    padding: 0,
+                  }}
+                >
+                  ({t('legal.shortLink', 'Sobre, Privacidade & Termos')})
+                </button>
+              </>
+            )}
+          </p>
+        )}
 
         {/* Tab switch link helper */}
         <button

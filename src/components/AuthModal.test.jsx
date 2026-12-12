@@ -248,6 +248,41 @@ describe('AuthModal', () => {
     })
   })
 
+  it('blocks Google OAuth on signup tab when 16+ terms consent checkbox is not checked', () => {
+    window.sessionStorage.clear()
+    render(<AuthModal isOpen={true} initialTab="signup" onClose={vi.fn()} />)
+
+    const googleBtn = screen.getByRole('button', { name: /Continuar com Google|Google/i })
+    fireEvent.click(googleBtn)
+
+    expect(mockSignInWithOAuth).not.toHaveBeenCalled()
+    expect(screen.getByRole('alert')).toHaveTextContent(/16 anos|termos/i)
+    expect(window.sessionStorage.getItem('animatch_pending_oauth_terms')).toBeNull()
+  })
+
+  it('allows Google OAuth on signup tab after checking 16+ terms consent and records pending terms in sessionStorage', async () => {
+    window.sessionStorage.clear()
+    mockSignInWithOAuth.mockResolvedValue({ data: { provider: 'google' }, error: null })
+    render(<AuthModal isOpen={true} initialTab="signup" onClose={vi.fn()} />)
+
+    fireEvent.click(screen.getByTestId('terms-consent-checkbox'))
+    const googleBtn = screen.getByRole('button', { name: /Continuar com Google|Google/i })
+    fireEvent.click(googleBtn)
+
+    await waitFor(() => {
+      expect(mockSignInWithOAuth).toHaveBeenCalledWith({
+        provider: 'google',
+        options: { redirectTo: window.location.origin },
+      })
+    })
+
+    const stored = JSON.parse(window.sessionStorage.getItem('animatch_pending_oauth_terms'))
+    expect(stored).toMatchObject({
+      accepted_terms_at: expect.any(String),
+      terms_version: '1.0',
+    })
+  })
+
   it('closes on Escape key or close button or overlay click', () => {
     const handleClose = vi.fn()
     render(<AuthModal isOpen={true} onClose={handleClose} />)

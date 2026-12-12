@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sobre o AniMatch — Recomendador Inteligente de Animes</title>
+  <title>Sobre o AniMatch — Recomendador Personalizado de Animes</title>
   <meta name="description" content="Conheça o AniMatch: ferramenta gratuita de análise de preferências e recomendação personalizada de animes com cálculo Bayesiano." />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <style>
     :root {
-      --bg: #0e1117;
-      --card: #161b22;
-      --border: #30363d;
-      --text: #f0f6fc;
-      --muted: #8b949e;
-      --primary: #58a6ff;
+      --bg: #0e1a2b;
+      --card: #16253b;
+      --border: #243854;
+      --text: #e9f1f5;
+      --muted: #94a9be;
+      --primary: #4da8da;
     }
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
@@ -33,7 +33,7 @@
     }
     a { color: var(--primary); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    h1, h2, h3 { color: #fff; margin-top: 1.5rem; }
+    h1, h2, h3, h4 { color: #fff; margin-top: 1.5rem; }
     .top-bar {
       display: flex;
       justify-content: space-between;
@@ -43,6 +43,7 @@
       gap: 1rem;
     }
     .back-link { font-weight: 500; }
+    .last-updated { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
     .lang-switch {
       display: inline-flex;
       background: var(--bg);
@@ -70,6 +71,7 @@
     body.lang-pt [data-lang="pt"],
     body.lang-en [data-lang="en"],
     body.lang-ja [data-lang="ja"] { display: block; }
+    ul { padding-left: 1.25rem; }
     footer { margin-top: 2.5rem; border-top: 1px solid var(--border); padding-top: 1rem; color: var(--muted); font-size: 0.9rem; }
   </style>
 </head>
@@ -91,22 +93,23 @@
     <!-- PT-BR -->
     <main data-lang="pt">
       <h1>Sobre o AniMatch</h1>
+
       <h2>1. O que é o AniMatch</h2>
-      <p>O AniMatch é uma aplicação web independente, gratuita e sem fins comerciais, desenvolvida para analisar preferências pessoais e oferecer recomendações personalizadas de animes.</p>
-      <p>A ferramenta consulta listas públicas disponibilizadas pelos próprios usuários em plataformas compatíveis, como <strong>AniList</strong>, <strong>Kitsu</strong> e <strong>MyAnimeList</strong>.</p>
+      <p>O AniMatch é uma ferramenta independente, gratuita e sem fins comerciais, desenvolvida para analisar preferências pessoais e oferecer recomendações personalizadas de animes.</p>
+      <p>A ferramenta consulta listas públicas disponibilizadas pelos próprios usuários em plataformas compatíveis, como AniList, Kitsu e MyAnimeList.</p>
       <p>A partir dessas informações, o AniMatch analisa os animes concluídos ou em andamento, as avaliações pessoais atribuídas pelo usuário e as avaliações da comunidade. Com esses dados, calcula indicadores de afinidade por gêneros e outras características, como formato e país de origem.</p>
-      <p>Esses indicadores são utilizados para organizar e ordenar a lista de animes que o usuário deseja assistir (<em>Plan to Watch</em>), sugerindo títulos que apresentam maior compatibilidade com suas preferências reais, e não apenas o que é popular no momento.</p>
+      <p>Esses indicadores são utilizados para organizar e ordenar a lista de animes que o usuário deseja assistir (Plan to Watch), sugerindo títulos que apresentam maior compatibilidade com suas preferências.</p>
       <p>O AniMatch não é uma plataforma de streaming, não hospeda episódios, não administra as listas originais dos usuários e não altera os dados nas plataformas de origem.</p>
 
-      <h2>2. Metodologia e Algoritmo Bayesiano</h2>
-      <p>Para evitar distorções estatísticas comuns (por exemplo, um usuário que assistiu a apenas um anime de Mecha e deu nota 10 ter afinidade artificial de 100%), o AniMatch emprega uma suavização Bayesiana ponderada com constante de confiança (C = 25).</p>
-      <p>Dessa forma, gêneros com poucas obras avaliadas convergem suavemente em direção à média geral do usuário, enquanto gêneros com grande histórico de notas mantêm seu peso autêntico.</p>
+      <h2>2. Fontes de dados e propriedade intelectual</h2>
+      <p>As informações sobre animes são obtidas por meio de APIs e serviços disponibilizados por plataformas de terceiros, incluindo AniList, Kitsu e MyAnimeList.</p>
+      <p>Essas informações podem incluir identificadores, títulos, gêneros, formatos, quantidade de episódios, avaliações da comunidade e referências a imagens e serviços de streaming.</p>
+      <p>O AniMatch não reivindica propriedade sobre os títulos, personagens, marcas, imagens, obras ou demais conteúdos pertencentes a terceiros. Os direitos autorais e demais direitos de propriedade intelectual permanecem com seus respectivos titulares.</p>
+      <p>O AniMatch não armazena arquivos de imagens de capas nem textos de sinopses em seu banco de dados. Referências e metadados necessários ao funcionamento da ferramenta podem ser armazenados temporariamente no navegador ou sincronizados em nuvem, conforme as opções escolhidas pelo usuário.</p>
+      <p>O uso das informações fornecidas pelas plataformas externas está sujeito às condições e aos termos aplicáveis de cada fornecedor.</p>
 
-      <h2>3. Fontes de Dados e Propriedade Intelectual</h2>
-      <p>As informações sobre animes são obtidas por meio de APIs públicas oficiais disponibilizadas por AniList, Kitsu e MyAnimeList. O AniMatch não reivindica propriedade sobre os títulos, personagens, marcas, imagens ou sinopses pertencentes a terceiros. Os direitos autorais e propriedade intelectual pertencem integralmente aos seus respectivos titulares.</p>
-
-      <h2>4. Independência</h2>
-      <p>O AniMatch é um projeto independente e não possui vínculo, patrocínio ou endosso oficial do AniList, Kitsu ou MyAnimeList. A menção aos nomes e marcas dessas plataformas tem caráter estritamente descritivo de compatibilidade tecnológica.</p>
+      <h2>3. Independência</h2>
+      <p>O AniMatch é um projeto independente e não possui vínculo, parceria, patrocínio ou endosso oficial do AniList, Kitsu ou MyAnimeList. Os nomes e as marcas dessas plataformas são mencionados exclusivamente para identificar os serviços com os quais o AniMatch pode interagir.</p>
 
       <footer>
         <p>© 2026 AniMatch • <a href="/privacidade.html">Política de Privacidade</a> • <a href="/termos.html">Termos de Uso</a> • <a href="/">Início</a></p>
@@ -116,22 +119,22 @@
     <!-- EN -->
     <main data-lang="en">
       <h1>About AniMatch</h1>
+
       <h2>1. What is AniMatch</h2>
-      <p>AniMatch is an independent, 100% free, and non-commercial web app designed to analyze personal anime preferences and provide truly personalized recommendations.</p>
-      <p>The tool queries public lists shared by users on compatible platforms, including <strong>AniList</strong>, <strong>Kitsu</strong>, and <strong>MyAnimeList</strong>.</p>
-      <p>Based on this information, AniMatch analyzes completed or watching titles, personal ratings, and community averages. It calculates genre affinity indicators and other media traits like format and release era.</p>
-      <p>These insights are used to rank and organize your <em>Plan to Watch</em> list, highlighting titles with the highest genuine compatibility with your tastes rather than just mainstream popularity.</p>
-      <p>AniMatch is not a streaming platform, does not host videos or episodes, does not manage your external accounts, and never modifies your original lists.</p>
+      <p>AniMatch is an independent, free, and non-commercial tool designed to analyze personal preferences and provide personalized anime recommendations.</p>
+      <p>The tool queries public lists shared by users on compatible platforms, including AniList, Kitsu, and MyAnimeList.</p>
+      <p>Based on this data, AniMatch analyzes completed or watching titles, personal scores, and community averages. It calculates genre affinity indicators and other media traits like format and release year.</p>
+      <p>These insights are used to rank and organize your &quot;Plan to Watch&quot; list, prioritizing titles with the highest genuine compatibility with your taste.</p>
+      <p>AniMatch is not a streaming platform, does not host video files, does not manage user accounts on external platforms, and never modifies your original lists.</p>
 
-      <h2>2. Methodology & Bayesian Algorithm</h2>
-      <p>To avoid statistical distortions (for example, a user who watched only one Mecha anime and rated it 10 having a misleading 100% affinity), AniMatch employs a Bayesian weighted smoothing algorithm with a confidence constant (C = 25).</p>
-      <p>This ensures genres with few evaluated titles smoothly converge toward your global average score, while genres with extensive ratings retain their authentic weight.</p>
+      <h2>2. Data sources &amp; intellectual property</h2>
+      <p>Anime information is retrieved via official public APIs provided by AniList, Kitsu, and MyAnimeList.</p>
+      <p>This data includes identifiers, titles, genres, formats, episode counts, community scores, cover images, and streaming references.</p>
+      <p>AniMatch claims no ownership over third-party titles, characters, trademarks, or visual artwork. All copyrights and intellectual property remain with their respective owners.</p>
+      <p>AniMatch does not store image files or synopsis texts in its database. References and metadata are cached temporarily in your browser or synced to the cloud according to your preferences.</p>
 
-      <h2>3. Data Sources & Intellectual Property</h2>
-      <p>Anime information is retrieved from official public APIs provided by AniList, Kitsu, and MyAnimeList. AniMatch claims no ownership over third-party titles, characters, trademarks, cover art, or synopses. All intellectual property rights belong exclusively to their respective owners.</p>
-
-      <h2>4. Independence</h2>
-      <p>AniMatch is an independent community project with no official affiliation, sponsorship, or endorsement from AniList, Kitsu, or MyAnimeList. Reference to these platforms is purely descriptive for technical integration purposes.</p>
+      <h2>3. Independence</h2>
+      <p>AniMatch is an independent project with no official affiliation, sponsorship, or endorsement from AniList, Kitsu, or MyAnimeList. Third-party brand names are used strictly for service identification.</p>
 
       <footer>
         <p>© 2026 AniMatch • <a href="/privacidade.html">Privacy Policy</a> • <a href="/termos.html">Terms of Use</a> • <a href="/">Home</a></p>
@@ -141,22 +144,21 @@
     <!-- JA -->
     <main data-lang="ja">
       <h1>AniMatchについて</h1>
-      <h2>1. AniMatchとは</h2>
-      <p>AniMatchは、個人のアニメの好みを分析し、真にパーソナライズされた推薦を提供する、独立した完全無料・非営利のウェブアプリケーションです。</p>
-      <p><strong>AniList</strong>、<strong>Kitsu</strong>、<strong>MyAnimeList</strong>などの対応プラットフォーム上で公開されているユーザーのリストを参照します。</p>
-      <p>視聴完了作品や視聴中の作品、ユーザー自身の評価点、コミュニティ全体の評価を総合的に分析し、ジャンル別親和性や作品特性（フォーマットや制作年代など）を算出します。</p>
-      <p>これらの指標を用いて視聴予定（<em>Plan to Watch</em>）リストを自動的に並べ替え、単なる流行作品ではなく、あなたの実際の好みに最も合致する作品をご提案します。</p>
-      <p>AniMatchは動画配信サービスではなく、動画ファイルの保存や配信は一切行いません。また、外部プラットフォームのユーザーアカウントを管理したり、元のリストデータを変更したりすることもありません。</p>
 
-      <h2>2. 分析手法とベイズ平滑化アルゴリズム</h2>
-      <p>少数の作品評価による極端な統計の歪み（例：メカ作品を1本だけ観て10点を付けた場合に親和性が100%と誤認される現象）を防ぐため、AniMatchは信頼度定数（C = 25）を用いたベイズ平滑化スコアを採用しています。</p>
-      <p>これにより、視聴数が少ないジャンルは全体の平均点へと緩やかに収束し、十分な視聴履歴があるジャンルは本来の嗜好が正確に反映されます。</p>
+      <h2>1. AniMatchについて</h2>
+      <p>AniMatchは、個人の好みを分析し、最適なアニメを提案する独立した無料の非商用ツールです。</p>
+      <p>AniList、Kitsu、MyAnimeListなどの対応プラットフォーム上で公開されているユーザーのリストを参照して動作します。</p>
+      <p>視聴済み作品のスコアやコミュニティ平均を分析し、ジャンルごとの親和性やフォーマットなどの特徴をベイズ推定により算出します。</p>
+      <p>これらの指標を活用し、あなたの「Plan to Watch（見たいリスト）」を好みに合致する順にスマートに並び替えます。</p>
+      <p>AniMatchは動画配信サービスではなく、動画ファイルのホスティングや外部プラットフォームのリスト改変は行いません。</p>
 
-      <h2>3. データ提供元と知的財産権</h2>
-      <p>作品情報はAniList、Kitsu、MyAnimeListが提供する公式公開APIから取得しています。タイトル、キャラクター、商標、画像、あらすじ等の知的財産権は各権利者に帰属し、AniMatchがこれらを主張することはありません。</p>
+      <h2>2. データソースと知的財産権</h2>
+      <p>アニメ関連のメタデータはAniList、Kitsu、MyAnimeListの公式公開APIを通じて取得されています。</p>
+      <p>タイトル、キャラクター、商標、画像などの知的財産権はすべて各権利者および配信事業者に帰属します。</p>
+      <p>AniMatchのサーバーには画像ファイルやあらすじ本文は保存されず、ブラウザのキャッシュまたはクラウド同期設定としてのみ保持されます。</p>
 
-      <h2>4. 独立性</h2>
-      <p>AniMatchは独立したオープンなプロジェクトであり、AniList、Kitsu、MyAnimeListからの公式なスポンサーシップ、提携、推奨を受けるものではありません。プラットフォーム名の記載は技術的な連携を説明する目的でのみ使用されています。</p>
+      <h2>3. 独立性</h2>
+      <p>AniMatchは独立した個人プロジェクトであり、AniList、Kitsu、MyAnimeListとは公式な提携・推奨関係はありません。サービス名は互換性識別の目的でのみ使用しています。</p>
 
       <footer>
         <p>© 2026 AniMatch • <a href="/privacidade.html">プライバシーポリシー</a> • <a href="/termos.html">利用規約</a> • <a href="/">トップページ</a></p>

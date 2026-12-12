@@ -6,6 +6,8 @@ import { legalContent } from '../src/locales/legalContent.js'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT_DIR = path.resolve(__dirname, '..')
 const PRIVACY_HTML_PATH = path.join(ROOT_DIR, 'public', 'privacidade.html')
+const TERMS_HTML_PATH = path.join(ROOT_DIR, 'public', 'termos.html')
+const ABOUT_HTML_PATH = path.join(ROOT_DIR, 'public', 'sobre.html')
 
 function escapeHtml(str) {
   return String(str)
@@ -37,29 +39,53 @@ const LANG_CONFIGS = [
     code: 'pt',
     localeKey: 'pt-BR',
     comment: 'PT-BR',
-    footer: '<p>© 2026 AniMatch • <a href="/sobre.html">Sobre</a> • <a href="/termos.html">Termos de Uso</a> • <a href="/">Início</a></p>',
+    links: {
+      about: 'Sobre',
+      privacy: 'Política de Privacidade',
+      terms: 'Termos de Uso',
+      home: 'Início',
+    },
   },
   {
     code: 'en',
     localeKey: 'en',
     comment: 'EN',
-    footer: '<p>© 2026 AniMatch • <a href="/sobre.html">About</a> • <a href="/termos.html">Terms of Use</a> • <a href="/">Home</a></p>',
+    links: {
+      about: 'About',
+      privacy: 'Privacy Policy',
+      terms: 'Terms of Use',
+      home: 'Home',
+    },
   },
   {
     code: 'ja',
     localeKey: 'ja',
     comment: 'JA',
-    footer: '<p>© 2026 AniMatch • <a href="/sobre.html">AniMatchについて</a> • <a href="/termos.html">利用規約</a> • <a href="/">トップページ</a></p>',
+    links: {
+      about: 'AniMatchについて',
+      privacy: 'プライバシーポリシー',
+      terms: '利用規約',
+      home: 'トップページ',
+    },
   },
 ]
 
-function renderMainBlock({ code, localeKey, comment, footer }) {
-  const privacy = legalContent[localeKey]?.privacy
-  if (!privacy) {
-    throw new Error(`Missing privacy content for locale: ${localeKey}`)
+function buildFooter(pageType, links) {
+  const items = []
+  if (pageType !== 'about') items.push(`<a href="/sobre.html">${links.about}</a>`)
+  if (pageType !== 'privacy') items.push(`<a href="/privacidade.html">${links.privacy}</a>`)
+  if (pageType !== 'terms') items.push(`<a href="/termos.html">${links.terms}</a>`)
+  items.push(`<a href="/">${links.home}</a>`)
+  return `<p>© 2026 AniMatch • ${items.join(' • ')}</p>`
+}
+
+function renderSectionMainBlock(pageType, { code, localeKey, comment, links }) {
+  const doc = legalContent[localeKey]?.[pageType]
+  if (!doc) {
+    throw new Error(`Missing ${pageType} content for locale: ${localeKey}`)
   }
 
-  const sectionsHtml = privacy.sections
+  const sectionsHtml = doc.sections
     .map((section) => {
       const paragraphsHtml = section.paragraphs
         .map((p) => `      <p>${formatParagraph(p)}</p>`)
@@ -68,12 +94,15 @@ function renderMainBlock({ code, localeKey, comment, footer }) {
     })
     .join('\n\n')
 
+  const lastUpdatedHtml = doc.lastUpdated
+    ? `\n      <p class="last-updated">${escapeHtml(doc.lastUpdated)}</p>`
+    : ''
+  const introHtml = doc.intro ? `\n\n      <p>${formatParagraph(doc.intro)}</p>` : ''
+  const footer = buildFooter(pageType, links)
+
   return `    <!-- ${comment} -->
     <main data-lang="${code}">
-      <h1>${escapeHtml(privacy.title)}</h1>
-      <p class="last-updated">${escapeHtml(privacy.lastUpdated)}</p>
-
-      <p>${formatParagraph(privacy.intro)}</p>
+      <h1>${escapeHtml(doc.title)}</h1>${lastUpdatedHtml}${introHtml}
 
 ${sectionsHtml}
 
@@ -83,25 +112,23 @@ ${sectionsHtml}
     </main>`
 }
 
-export function generatePrivacyHtml() {
-  const mains = LANG_CONFIGS.map(renderMainBlock).join('\n\n')
-
+function wrapLegalDocument({ title, description, mains }) {
   return `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Política de Privacidade — AniMatch</title>
-  <meta name="description" content="Política de Privacidade do AniMatch: minimização de dados, armazenamento local no navegador e transparência sobre integrações." />
+  <title>${escapeHtml(title)}</title>
+  <meta name="description" content="${escapeHtml(description)}" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <style>
     :root {
-      --bg: #0e1117;
-      --card: #161b22;
-      --border: #30363d;
-      --text: #f0f6fc;
-      --muted: #8b949e;
-      --primary: #58a6ff;
+      --bg: #0e1a2b;
+      --card: #16253b;
+      --border: #243854;
+      --text: #e9f1f5;
+      --muted: #94a9be;
+      --primary: #4da8da;
     }
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
@@ -187,8 +214,41 @@ ${mains}
 `
 }
 
+export function generatePrivacyHtml() {
+  const mains = LANG_CONFIGS.map((cfg) => renderSectionMainBlock('privacy', cfg)).join('\n\n')
+  return wrapLegalDocument({
+    title: 'Política de Privacidade — AniMatch',
+    description:
+      'Política de Privacidade do AniMatch: minimização de dados, armazenamento local no navegador e transparência sobre integrações.',
+    mains,
+  })
+}
+
+export function generateTermsHtml() {
+  const mains = LANG_CONFIGS.map((cfg) => renderSectionMainBlock('terms', cfg)).join('\n\n')
+  return wrapLegalDocument({
+    title: 'Termos de Uso — AniMatch',
+    description:
+      'Termos de Uso do AniMatch: condições de serviço, vínculo opcional em nuvem, idade mínima e limitações.',
+    mains,
+  })
+}
+
+export function generateAboutHtml() {
+  const mains = LANG_CONFIGS.map((cfg) => renderSectionMainBlock('about', cfg)).join('\n\n')
+  return wrapLegalDocument({
+    title: 'Sobre o AniMatch — Recomendador Personalizado de Animes',
+    description:
+      'Conheça o AniMatch: ferramenta gratuita de análise de preferências e recomendação personalizada de animes com cálculo Bayesiano.',
+    mains,
+  })
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const html = generatePrivacyHtml()
-  fs.writeFileSync(PRIVACY_HTML_PATH, html, 'utf-8')
-  console.log('Generated public/privacidade.html from src/locales/legalContent.js')
+  fs.writeFileSync(PRIVACY_HTML_PATH, generatePrivacyHtml(), 'utf-8')
+  fs.writeFileSync(TERMS_HTML_PATH, generateTermsHtml(), 'utf-8')
+  fs.writeFileSync(ABOUT_HTML_PATH, generateAboutHtml(), 'utf-8')
+  console.log(
+    'Generated public/privacidade.html, public/termos.html and public/sobre.html from src/locales/legalContent.js'
+  )
 }

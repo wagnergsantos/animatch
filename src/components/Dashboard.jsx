@@ -540,9 +540,9 @@ export default function Dashboard({
               data-testid="offline-mode-badge"
               onClick={handleRefresh}
               style={{
-                background: 'rgba(245, 158, 11, 0.14)',
-                border: '1px solid rgba(245, 158, 11, 0.45)',
-                color: '#fbbf24',
+                background: 'var(--match-tier-mid-bg)',
+                border: '1px solid var(--match-tier-mid-border)',
+                color: 'var(--color-warning)',
                 padding: 'var(--space-1) var(--space-3)',
                 borderRadius: 'var(--radius-full)',
                 fontSize: 'var(--text-xs)',
@@ -779,6 +779,7 @@ export default function Dashboard({
             onDeleteAccount={onDeleteAccount}
             linkedUsernames={linkedUsernames}
             onLinkedUsernamesChange={onLinkedUsernamesChange}
+            isDemoMode={isDemoMode}
             theme={theme}
             onThemeChange={onThemeChange}
           />

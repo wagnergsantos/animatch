@@ -1,7 +1,7 @@
 # Segurança da Informação & Adequação Legal — Histórico Concluído (AniMatch)
 
 **Repositório:** wagnergsantos/animatch
-**Consolidado em:** 05/12/2026 (mescla de `roadmap_seguranca.md` e `roadmap_legal_privacidade.md`) · **Atualizado em:** 12/12/2026 (inclui `S5` da Sprint 0a e itens de privacidade das Sprints 1–2)
+**Consolidado em:** 05/12/2026 (mescla de `roadmap_seguranca.md` e `roadmap_legal_privacidade.md`) · **Atualizado em:** 12/12/2026 (inclui `S5` da Sprint 0a, itens das Sprints 1–2 e auditoria `PB-1`)
 **Status:** ✅ **100% Concluído** (`S1–S5` e `L1–L6`)
 
 > Registro consolidado das entregas de hardening de segurança ("5 Portas Abertas") e adequação legal/privacidade (LGPD, GDPR, ECA/ECA Digital, LDA, LPI, LBI / WCAG 2.2 AA). Para novas auditorias, usar a skill `security-legal-audit`. Detalhe técnico do `S5`: [sprint-0a-seguranca.md](./pre-lancamento/sprint-0a-seguranca.md).
@@ -42,9 +42,26 @@
 | **L1** | #27 | Filtro +18 / Safe Mode automático nos 3 providers (`mal-proxy` sem `nsfw=true` + descarte `nsfw === 'black'`; AniList `isAdult`; Kitsu `nsfw` / `R18`) | ECA (Arts. 74–79), ECA Digital (Lei 15.211/25), LGPD Art. 14 | ✅ |
 | **L2** | #28 | Sincronização em nuvem restrita a contas vinculadas em `linked_usernames`, com banner explícito de confirmação para contas não vinculadas | LGPD Art. 6º, III e Art. 7º | ✅ |
 | **L3** | #29 | Policy `FOR DELETE` em `user_settings`, RPC `delete_own_account()` com cascade, `deleteCloudAnimeList` ao desvincular, `clearAllLocalData()` no logout/botão em Settings e botão limpar histórico no `LoginScreen` | LGPD Art. 18, IV/VI e GDPR Art. 17 | ✅ |
-| **L4** | #30 | Páginas/modal Sobre, Privacidade & Termos (`public/privacidade.html`, `termos.html`, `sobre.html`), consentimento 16+ gravando `accepted_terms_at` + `terms_version`, reset de senha, fonte `Inter` local (`@fontsource/inter`), favicon autoral e limpeza de assets | LGPD Arts. 8º/9º/33/41, GDPR, LDA, LPI, CDC Art. 37 | ✅ |
+| **L4** | #30 | Páginas/modal Sobre, Privacidade & Termos (`public/privacidade.html`, `termos.html`, `sobre.html`), consentimento 16+ gravando `accepted_terms_at` + `terms_version`, reset de senha, tipografia local (`'Inter', system-ui, -apple-system, sans-serif`, sem Google Fonts CDN), favicon autoral e limpeza de assets | LGPD Arts. 8º/9º/33/41, GDPR, LDA, LPI, CDC Art. 37 | ✅ |
 | **L5** | #34 | Teclado em tags/tabelas ordenáveis (`TasteProfile`, `StatisticsView`), hook `useModalFocusTrap` nos modais, `role="img"` + `aria-label` no canvas Wrapped, `aria-hidden` em emojis decorativos, contraste ≥ 4.5:1 no rodapé Wrapped e i18n | LBI (Lei 13.146/15 Art. 63) e WCAG 2.2 Nível AA | ✅ |
 | **L6** | — | Sprint 1–2: Cloudflare Web Analytics declarado na política (`legalContent.js` pt-BR/en/ja) antes do toggle; histórico de busca (`SE 4.3`) incluído em `clearAllLocalData()`; auditoria a11y (Lighthouse ≥ 95); teste WCAG 2.2 AA de contraste dos temas no CI | LGPD Arts. 6º/9º, LBI / WCAG 2.2 AA | ✅ |
+
+### 3.1 Auditoria Pós-Sprints 1–2 (`PB-1`, 12/12/2026)
+
+Auditoria executada com a skill `security-legal-audit` sobre o repositório completo, com foco especial nas entregas pós-S5 (Cloudflare Web Analytics, Modo Demo, Seletor de Temas/`public/theme-init.js` e `scripts/smoke-prod.mjs`).
+
+- **Resultado final pós-correções:** **0 achados críticos** e **0 achados altos pendentes**.
+- **Correções aplicadas em `PB-1`:**
+  1. **Google OAuth + consentimento 16+/Termos (Alto → ✅):** `AuthModal.jsx` passou a exigir a marcação do checkbox 16+/Termos na aba `signup` antes de iniciar `signInWithOAuth` (exibindo aviso na aba `login`), gravando aceite pendente em `sessionStorage` e sincronizando `accepted_terms_at` + `terms_version` via `AuthContext.jsx` / `session.js` (`updateUserMetadata`) após o retorno OAuth.
+  2. **Páginas legais unificadas e sem AdSense prematuro (Médio → ✅):** `scripts/build-legal-pages.mjs` passou a gerar `public/privacidade.html`, `public/termos.html` e `public/sobre.html` a partir da fonte única `src/locales/legalContent.js`, eliminando divergências e removendo menções prematuras ao Google AdSense até a fase `B3`.
+  3. **Transferência internacional LGPD Arts. 9º e 33 (Médio → ✅):** adicionada seção 11 em `src/locales/legalContent.js` (`pt-BR`, `en`, `ja`) e `public/privacidade.html` declarando processamento em infraestrutura externa da Cloudflare e do Supabase *(texto marcado para revisão jurídica eventual)*.
+  4. **Isolamento do Modo Demo (Médio → ✅):** `App.jsx` deixou de sobrescrever `STORAGE_KEYS.PROVIDER` ao iniciar o demo e passou `onLinkedUsernamesChange={undefined}`; `SettingsPage.jsx` desabilita gestão/vínculo de contas quando `isDemoMode` está ativo.
+  5. **Contraste & PWA (Baixo → ✅):** `offline-mode-badge` em `Dashboard.jsx` migrado de `#fbbf24` inline para tokens semânticos (`--color-warning`, `--match-tier-mid-*`); `public/manifest.json` alinhado ao `#0e1a2b` de `nautical-dark`.
+- **Itens informativos / conferências externas (não bloqueantes):**
+  - *Capas locais / OG Image:* `public/*-sample.*` na landing e `public/og-image.jpg` (avaliar com advogado substituição por URLs de CDN/arte autoral; mantidas por decisão de escopo).
+  - *Dados de teste em `scripts/`*: `scripts/kitsu_mal_export.xml(.gz)` contém export pessoal do autor no repositório público.
+  - *i18n pontual:* 4 `title`/mensagem de erro em PT-BR (`LoginScreen.jsx`, `Dashboard.jsx`, `App.jsx`) fora de `t()`.
+  - *Painéis externos (verificar no go-live B1):* Cloudflare Pages env vars de produção (`VITE_SUPABASE_*`, `VITE_SITE_URL`, `ALLOWED_ORIGINS`, `MAL_CLIENT_ID`), Web Analytics cookieless sem Zaraz/pixels extras, Supabase Auth (`Confirm email` + senha mín. 8 chars) e região do projeto Supabase.
 
 ---
 

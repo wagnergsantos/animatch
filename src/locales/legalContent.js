@@ -1,6 +1,7 @@
 export const legalContent = {
   'pt-BR': {
     about: {
+      title: 'Sobre o AniMatch',
       sections: [
         {
           title: '1. O que é o AniMatch',
@@ -32,7 +33,7 @@ export const legalContent = {
     },
     privacy: {
       title: 'Política de Privacidade',
-      lastUpdated: 'Última atualização: 10 de dezembro de 2026',
+      lastUpdated: 'Última atualização: 12 de dezembro de 2026',
       intro: 'Esta Política de Privacidade explica como o AniMatch coleta, consulta, utiliza, armazena e protege informações durante a utilização do serviço. O AniMatch busca limitar o tratamento de informações ao necessário para oferecer suas funcionalidades de análise de preferências e recomendação personalizada.',
       sections: [
         {
@@ -106,6 +107,12 @@ export const legalContent = {
             'Você pode limpar dados locais a qualquer momento pelo botão "Limpar dados locais". Contas na nuvem podem ser permanentemente excluídas na tela de Configurações ("Excluir minha conta e dados da nuvem").',
           ],
         },
+        {
+          title: '11. Transferência internacional de dados',
+          paragraphs: [
+            'Para operar a hospedagem, o proxy do MyAnimeList, a tradução sob demanda (Cloudflare Workers AI), as métricas cookieless (Cloudflare Web Analytics) e a sincronização em nuvem opcional (Supabase), dados técnicos de requisição e informações de contas autenticadas podem ser processados em servidores localizados fora do Brasil, sob as garantias contratuais e medidas de proteção adotadas pelos respectivos provedores.',
+          ],
+        },
       ],
     },
     terms: {
@@ -172,6 +179,7 @@ export const legalContent = {
   },
   en: {
     about: {
+      title: 'About AniMatch',
       sections: [
         {
           title: '1. What is AniMatch',
@@ -202,7 +210,7 @@ export const legalContent = {
     },
     privacy: {
       title: 'Privacy Policy',
-      lastUpdated: 'Last updated: December 10, 2026',
+      lastUpdated: 'Last updated: December 12, 2026',
       intro: 'This Privacy Policy explains how AniMatch collects, accesses, uses, stores, and protects information. AniMatch minimizes data collection strictly to what is required for personalized recommendation features.',
       sections: [
         {
@@ -276,6 +284,12 @@ export const legalContent = {
             'You can clear local data via the "Clear local data" button. Cloud accounts can be permanently deleted anytime in Settings ("Delete my account and cloud data").',
           ],
         },
+        {
+          title: '11. International Data Transfers',
+          paragraphs: [
+            'To operate hosting, the MyAnimeList proxy, on-demand translation (Cloudflare Workers AI), cookieless analytics (Cloudflare Web Analytics), and optional cloud synchronization (Supabase), technical request data and authenticated account data may be processed on servers outside Brazil, subject to the contractual safeguards and data protection standards of those providers.',
+          ],
+        },
       ],
     },
     terms: {
@@ -342,6 +356,7 @@ export const legalContent = {
   },
   ja: {
     about: {
+      title: 'AniMatchについて',
       sections: [
         {
           title: '1. AniMatchについて',
@@ -371,7 +386,7 @@ export const legalContent = {
     },
     privacy: {
       title: 'プライバシーポリシー',
-      lastUpdated: '最終更新日：2026年12月10日',
+      lastUpdated: '最終更新日：2026年12月12日',
       intro: '本プライバシーポリシーは、AniMatchにおける情報の収集、利用、保管、および保護方針を説明するものです。必要な最小限のデータのみを処理します。',
       sections: [
         {
@@ -443,6 +458,12 @@ export const legalContent = {
           title: '10. データの削除',
           paragraphs: [
             'ブラウザのローカルデータは「ローカルデータを消去」から即時削除できます。クラウドアカウントは設定画面の「アカウントとクラウドデータを削除」から完全に消去可能です。',
+          ],
+        },
+        {
+          title: '11. データの国際移転',
+          paragraphs: [
+            'ホスティング、MyAnimeListプロキシ、オンデマンド翻訳（Cloudflare Workers AI）、Cookie不使用のアクセス解析（Cloudflare Web Analytics）、および任意のクラウド同期（Supabase）を提供するため、技術的リクエストデータや認証済みアカウント情報がブラジル国外のサーバーで処理される場合があります。これらの処理は各プロバイダの契約上の保護措置およびプライバシー保護基準に従って行われます。',
           ],
         },
       ],

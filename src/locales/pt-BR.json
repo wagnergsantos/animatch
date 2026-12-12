@@ -128,7 +128,8 @@
     "terms_required": "Você precisa aceitar os Termos de Uso e Política de Privacidade para criar uma conta.",
     "forgot_password": "Esqueci minha senha",
     "reset_password_sent": "Enviamos um link de redefinição de senha para o seu email.",
-    "reset_email_required": "Informe seu email acima para receber o link de redefinição."
+    "reset_email_required": "Informe seu email acima para receber o link de redefinição.",
+    "oauth_terms_notice": "Ao continuar com o Google, você declara ter 16 anos ou mais e concorda com os Termos e Política de Privacidade."
   },
   "providers": {
     "anilist": "AniList",
@@ -637,6 +638,7 @@
     "tryFormButton": "Sem conta na mão? Veja como funciona",
     "bannerText": "Modo demonstração — explorando com uma lista de exemplo.",
     "useMyAccount": "Usar minha conta",
-    "headerBadge": "Demo"
+    "headerBadge": "Demo",
+    "linkedAccountsDisabled": "Modo demonstração ativo — saia do modo demo para gerenciar ou vincular suas próprias contas."
   }
 }

@@ -548,6 +548,14 @@ describe('SettingsPage', () => {
         expect(screen.getByText(/✓ Conectada • Sincronizado há 2 h/i)).toBeInTheDocument()
       })
     })
+
+    it('disables linked account management and shows demo notice when isDemoMode is true', () => {
+      render(<SettingsPage {...defaultProps} isDemoMode={true} />)
+
+      expect(screen.getByTestId('demo-linked-accounts-notice')).toBeInTheDocument()
+      expect(screen.queryByLabelText(/usuário/i)).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /desvincular/i })).not.toBeInTheDocument()
+    })
   })
 })
 

@@ -128,7 +128,8 @@
     "terms_required": "You must accept the Terms of Use and Privacy Policy to create an account.",
     "forgot_password": "Forgot password",
     "reset_password_sent": "We sent a password reset link to your email.",
-    "reset_email_required": "Enter your email above to receive the password reset link."
+    "reset_email_required": "Enter your email above to receive the password reset link.",
+    "oauth_terms_notice": "By continuing with Google, you confirm you are 16 or older and agree to the Terms and Privacy Policy."
   },
   "providers": {
     "anilist": "AniList",
@@ -637,6 +638,7 @@
     "tryFormButton": "No account handy? See how it works",
     "bannerText": "Demo mode — exploring with a sample anime list.",
     "useMyAccount": "Use my account",
-    "headerBadge": "Demo"
+    "headerBadge": "Demo",
+    "linkedAccountsDisabled": "Demo mode active — exit demo mode to manage or link your own accounts."
   }
 }
