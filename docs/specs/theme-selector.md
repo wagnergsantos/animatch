@@ -1,5 +1,7 @@
 # Roadmap: Seletor de Temas
 
+> **Status (12/12/2026):** Fases 1, 3, 4 e 5.1 (`abyss-dark`) ✅ concluídas na Sprint 2 (`2A-1`). **Pendentes (Trilha C, condicionais):** Fase 2 (tokenização das cores fixas) e Fase 5 (paletas não azuladas).
+
 ## 1. Objetivo
 
 Permitir que o usuário escolha entre múltiplos temas visuais (ex.: Náutica Escuro, Náutica Claro, Sakura, Cyberpunk). Cada tema é uma **unidade independente** com um único tipo (`dark` ou `light`); não é obrigatório que todo tema tenha versão clara e escura. O catálogo pode ter, por exemplo, 5 temas escuros e 3 claros.
@@ -15,14 +17,14 @@ Permitir que o usuário escolha entre múltiplos temas visuais (ex.: Náutica Es
 | Tema padrão (fallback) | `nautical-dark`, definido no bloco `:root` do `index.css`. |
 | Persistência | `settings.theme` (id do tema) em `useUserSettings`, sincronizado no Supabase via `user_settings.settings` (JSONB, **sem migração SQL**). |
 | `ThemeToggle` | Substituído por um **seletor compacto** (popover) na `LoginScreen`, reaproveitando o mesmo componente do seletor de Configurações. Usuários deslogados não acessam Configurações. |
-| Seletores CSS | Blocos de tema usam `[data-palette="<id>"]` **sem `html`**, para que cartões de prévia com `data-palette` local recebam os tokens. Tokens dependentes apenas de `kind` (`--match-tier-*`, `--indigo*`, `--subscription-badge*`, `--badge-*`) ficam em `[data-theme="dark"]` / `[data-theme="light"]` e são herdados por qualquer tema do mesmo tipo. |
+| Seletores CSS | Blocos de tema usam `[data-palette="<id>"(` **sem `html`**, para que cartões de prévia com `data-palette` local recebam os tokens. Tokens dependentes apenas de `kind` (`--match-tier-*`, `--indigo*`, `--subscription-badge*`, `--badge-*`) ficam em `[data-theme="dark"(` / `[data-theme="light"(` e são herdados por qualquer tema do mesmo tipo. |
 | Anti-flash | Script externo síncrono `public/theme-init.js`, compatível com a CSP atual (`script-src 'self'` em `index.html` e `public/_headers`). Sem script inline nem hash. |
 
 ## 3. Estado Atual (referência)
 
-- `src/lib/theme.js`: `THEME_COLORS` com `dark`/`light`; `resolveTheme()` trata `system`; `applyThemeToDocument()` aplica `data-theme` e `meta[name="theme-color"]`.
+- `src/lib/theme.js`: `THEME_COLORS` com `dark`/`light`; `resolveTheme()` trata `system`; `applyThemeToDocument()` aplica `data-theme` e `meta[name="theme-color"(`.
 - `src/hooks/useUserSettings.js:14`: `DEFAULT_SETTINGS.theme = 'dark'`.
-- **Estado duplicado:** além de `settings.theme`, `App.jsx:71`, `SettingsPage.jsx:200-211` e `ThemeToggle.jsx:9-21` leem/gravam `localStorage['animatch_theme']` (`STORAGE_KEYS.THEME`) de forma independente.
+- **Estado duplicado:** além de `settings.theme`, `App.jsx:71`, `SettingsPage.jsx:200-211` e `ThemeToggle.jsx:9-21` leem/gravam `localStorage['animatch_theme'(` (`STORAGE_KEYS.THEME`) de forma independente.
 - `src/components/SettingsPage.jsx:628-663`: controle segmentado Claro/Escuro/Sistema.
 - `src/components/ThemeToggle.jsx`: usado em `LoginScreen.jsx:163`, alterna claro/escuro.
 - `index.html`: sem script antes do React → *flash* do tema escuro para quem usa o claro.
@@ -58,9 +60,9 @@ Permitir que o usuário escolha entre múltiplos temas visuais (ex.: Náutica Es
    3. `prefers-color-scheme` (regra de primeiro acesso).
 
    Para usuários logados, o valor da nuvem prevalece após o login, como já acontece hoje. O valor migrado é gravado de volta (`animatch_settings` e `animatch_theme`) para não repetir a conversão.
-4. **CSS:** renomear os blocos de `index.css` para `:root, [data-palette="nautical-dark"]` e `[data-palette="nautical-light"]` (**sem `html`**, ver seção 2). Mover para `[data-theme="dark"]` / `[data-theme="light"]` os tokens que dependem apenas de `kind` (`--match-tier-*`, `--indigo*`, `--subscription-badge*`, `--badge-*`), mantendo o escuro também em `:root`.
+4. **CSS:** renomear os blocos de `index.css` para `:root, [data-palette="nautical-dark"(` e `[data-palette="nautical-light"(` (**sem `html`**, ver seção 2). Mover para `[data-theme="dark"(` / `[data-theme="light"(` os tokens que dependem apenas de `kind` (`--match-tier-*`, `--indigo*`, `--subscription-badge*`, `--badge-*`), mantendo o escuro também em `:root`.
 5. **Script anti-flash** em `public/theme-init.js`, carregado de forma **síncrona** no `<head>` de `index.html` com `<script src="/theme-init.js"></script>`, antes do CSS e do bundle. Passa na CSP `script-src 'self'` sem hash.
-   - Lê `localStorage['animatch_theme']`, aplica `data-palette`/`data-theme` e `theme-color`. Também converte `'dark'`/`'light'` legados; `'system'` resolve com `prefers-color-scheme`.
+   - Lê `localStorage['animatch_theme'(`, aplica `data-palette`/`data-theme` e `theme-color`. Também converte `'dark'`/`'light'` legados; `'system'` resolve com `prefers-color-scheme`.
    - Contém o mapa mínimo `id → kind/themeColor`, duplicado de `THEMES`. Um teste vitest deve garantir que os dois mapas fiquem sincronizados.
    - Envolver tudo em `try/catch` (localStorage bloqueado não pode quebrar a página).
 6. **Tokens de status em hex:** converter `--color-error`, `--color-success` e `--color-warning` dos temas náuticos (`index.css:30-32`, `148-150`) de `oklch()` para hex, pré-requisito do parser da Fase 3.
@@ -72,20 +74,20 @@ Permitir que o usuário escolha entre múltiplos temas visuais (ex.: Náutica Es
 1. Migrar cores fixas dos `*.module.css` para tokens de `index.css` (spec `docs/archive/spec-melhoria-sistema-cores.md`, seção 5.7), priorizando por volume: `AnimeDetailDrawer`, `AnimeCard`, `LoginScreen`, `AnimeRow`, `SettingsPage`.
 2. Criar tokens semânticos onde faltar (ex.: `--color-overlay`, `--color-scrim`, `--color-chart-*`, `--color-shadow`) em vez de reaproveitar tokens com papel diferente.
 3. **Consolidação cromática nos cards** (reduzir competição de famílias de cor sobre a paleta ativa):
-   - **Match tiers:** derivar uma única vez no `:root` a partir dos tokens semânticos do tema via `var()` + `color-mix(in srgb, ...)` (`--match-tier-top` → `--color-success`, `--match-tier-high` → `--color-primary`, `--match-tier-mid` → `--color-warning`), herdando automaticamente em qualquer tema novo sem repetir nos blocos `[data-palette]` (já blindados pelo teste de `error/success/warning` na Fase 3).
+   - **Match tiers:** derivar uma única vez no `:root` a partir dos tokens semânticos do tema via `var()` + `color-mix(in srgb, ...)` (`--match-tier-top` → `--color-success`, `--match-tier-high` → `--color-primary`, `--match-tier-mid` → `--color-warning`), herdando automaticamente em qualquer tema novo sem repetir nos blocos `[data-palette(` (já blindados pelo teste de `error/success/warning` na Fase 3).
    - **Provider pills (no card):** migrar de cores fixas de marca para `--color-primary-badge-bg` (ou `color-mix`) + texto `--color-primary` (hover `--color-primary` / `--color-primary-ink`).
    - **Subscription ("Na sua assinatura"):** substituir `--subscription-badge*` por `--color-primary-badge-bg` + texto `--color-primary` (preservando a proporção 60-30-10 sem inflacionar `--color-accent`).
    - **Franchise badge:** substituir `--indigo*` por tratamento neutro (`--color-surface` + `--color-border` + `--color-muted`/`--color-ink`), removendo `--indigo*` e `--subscription-badge*` de `index.css`.
 4. **Fora do escopo de tokenização:** logos de marca de terceiros (provedores/streamings) e, provisoriamente, os 4 badges de categoria (`--badge-acclaimed`, `--badge-personal-bet`, `--badge-consensus`, `--badge-discovery`) — decidir na revisão visual se ficam como exceção semântica documentada ou se também são reduzidos à paleta do tema.
-5. Remover overrides `[data-theme="light"]` que se tornarem redundantes.
+5. Remover overrides `[data-theme="light"(` que se tornarem redundantes.
 
-**Pronto quando:** a regex `#[0-9a-fA-F]{3,8}\b|rgba?\(\s*\d|oklch\(` nos `*.module.css` retorna apenas exceções documentadas.
+**Pronto quando:** a regex `#[0-9a-fA-F({3,8}\b|rgba?\(\s*\d|oklch\(` nos `*.module.css` retorna apenas exceções documentadas.
 
 ### Fase 3 — Contrato de tokens e teste de contraste
 
 1. Definir a **lista obrigatória de tokens** que todo tema precisa declarar (`--color-bg`, `--color-surface`, `--color-border`, `--color-border-strong`, `--color-ink`, `--color-muted`, `--color-primary(-hover|-active|-ink|-glow|-badge-bg)`, `--color-accent(-hover|-ink|-text)`, `--color-error|success|warning`, mais os criados na Fase 2).
 2. Teste vitest (`src/lib/theme.contrast.test.js`) que, para **cada tema** em `THEMES`:
-   - lê os valores do bloco `[data-palette="<id>"]` de `index.css`;
+   - lê os valores do bloco `[data-palette="<id>"(` de `index.css`;
    - falha se faltar algum token obrigatório;
    - valida os mínimos WCAG 2.2:
      | Par | Mínimo |
@@ -124,7 +126,7 @@ Permitir que o usuário escolha entre múltiplos temas visuais (ex.: Náutica Es
 
 Para cada tema novo:
 1. Adicionar entrada em `THEMES` e no mapa de `public/theme-init.js`.
-2. Adicionar bloco `[data-palette="<id>"]` em `index.css` com todos os tokens obrigatórios; os tokens de `kind` são herdados de `[data-theme="<kind>"]`.
+2. Adicionar bloco `[data-palette="<id>"(` em `index.css` com todos os tokens obrigatórios; os tokens de `kind` são herdados de `[data-theme="<kind>"(`.
 3. Adicionar `themes.<id>.name` nos três locales.
 4. Rodar o teste de contraste (Fase 3) e uma verificação visual (axe/Lighthouse) nas telas `login`, `dashboard`, `settings`, `statistics` e nos modais principais.
 

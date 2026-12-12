@@ -2,14 +2,14 @@
 
 * **Author:** wagnergsantos
 * **Date:** 2026-12-07 (revisado em 2026-12-08)
-* **Status:** ✅ Aplicada em [roadmap_ordem_execucao.md](../roadmap_ordem_execucao.md) em 2026-12-09 (registro histórico da decisão)
+* **Status:** ✅ Aplicada em [roadmap_ordem_execucao.md](../../roadmap_ordem_execucao.md) em 2026-12-09 (registro histórico da decisão)
 
 > [!IMPORTANT]
-> Até a aplicação desta RFC, [roadmap_ordem_execucao.md](../roadmap_ordem_execucao.md) continua sendo o documento mestre. Ao aplicar, o mestre passa a refletir as trilhas abaixo e esta RFC vira registro histórico da decisão (ver §6).
+> Até a aplicação desta RFC, [roadmap_ordem_execucao.md](../../roadmap_ordem_execucao.md) continua sendo o documento mestre. Ao aplicar, o mestre passa a refletir as trilhas abaixo e esta RFC vira registro histórico da decisão (ver §6).
 
 ## Overview
 
-Reestruturar [roadmap_ordem_execucao.md](../roadmap_ordem_execucao.md) e a organização dos documentos pendentes em `docs/` para um plano factível de **pré-lançamento em 30 dias**. O Animatch já está estável para uso, mas ainda não foi lançado oficialmente. O plano prioriza três pilares — **segurança pré-lançamento**, **melhorias de layout/UX** e **funcionalidades de engajamento** — com **domínio próprio internacional comprado antes do lançamento**, **analytics desde o primeiro dia** e eliminação de itens ativos perdidos sem especificação em `docs/archive/`.
+Reestruturar [roadmap_ordem_execucao.md](../../roadmap_ordem_execucao.md) e a organização dos documentos pendentes em `docs/` para um plano factível de **pré-lançamento em 30 dias**. O Animatch já está estável para uso, mas ainda não foi lançado oficialmente. O plano prioriza três pilares — **segurança pré-lançamento**, **melhorias de layout/UX** e **funcionalidades de engajamento** — com **domínio próprio internacional comprado antes do lançamento**, **analytics desde o primeiro dia** e eliminação de itens ativos perdidos sem especificação em `docs/archive/`.
 
 ### Calendário proposto
 
@@ -28,7 +28,7 @@ Reestruturar [roadmap_ordem_execucao.md](../roadmap_ordem_execucao.md) e a organ
 
 ### 1. Gaps de Segurança e Confiabilidade Pré-Lançamento (verificados no código em `1b953d7`)
 
-O documento atual declara [seguranca_privacidade.md](../archive/seguranca_privacidade.md) como "100% concluído". A inspeção do código encontrou estas lacunas:
+O documento atual declara [seguranca_privacidade.md](../seguranca_privacidade.md) como "100% concluído". A inspeção do código encontrou estas lacunas:
 
 1. **Proxy MAL de produção aberto (`functions/api/mal-proxy.ts`)**: Diferente da Edge Function do Supabase (`supabase/functions/mal-proxy/index.ts`), responde com `Access-Control-Allow-Origin: *` (linhas 173 e 185), não valida `Origin`/`Referer`/`Sec-Fetch-Site`, não define `AbortSignal.timeout` no `fetch()` (linha 138), expõe `"MAL_CLIENT_ID não configurado na Cloudflare."` no erro 500 (linha 214) e limita taxa apenas com um `Map` em memória por isolate (linha 13). Permite abuso externo da cota do `MAL_CLIENT_ID`.
 2. **Proxy de tradução abusável (`functions/api/translate.ts`)**: Consome cota de **Cloudflare Workers AI** (custo direto). Problemas:
@@ -53,7 +53,7 @@ Verificado e **sem problema**: `supabase/functions/.env` está no `.gitignore` e
 
 ### 2. Erros de Dependência e Lacunas no Roadmap Atual
 
-* **Onda 1 subespecificada**: Apenas `1.5 (TH F1+F3)` tem spec pronta ([roadmap-theme-selector.md](../roadmap-theme-selector.md)). `1.1 (CF5)` perdeu a seção original (§6) ao arquivar [roadmap_v2.md](../archive/roadmap_v2.md). `1.2 (SE 4.3)`, `1.3 (C2)` e `1.4 (C8)` têm 1–2 linhas sem critério de aceite.
+* **Onda 1 subespecificada**: Apenas `1.5 (TH F1+F3)` tem spec pronta ([roadmap-theme-selector.md](../../specs/theme-selector.md)). `1.1 (CF5)` perdeu a seção original (§6) ao arquivar [roadmap_v2.md](../roadmap_v2.md). `1.2 (SE 4.3)`, `1.3 (C2)` e `1.4 (C8)` têm 1–2 linhas sem critério de aceite.
 * **C2 (Export XML MAL) fora de ordem**: O importador do MAL exige `<series_animedb_id>` válido. Sem o `anime-map` (MAP P2), listas Kitsu/AniList sem `idMal` geram XML incompleto ou exigem fallback descartável.
 * **Onda 0 incompleta**: `0.1–0.4` concluídos; `0.5 (PF A0)` segue aberto.
 * **TMDB ainda listado como condicional**: Contraria a decisão de preservar AdSense (licença TMDB é não comercial).
@@ -84,14 +84,14 @@ Além disso, a regra de **Rate Limiting do WAF** da Cloudflare só existe em zon
 | 0.5 | **S5-e Service Worker**: `CACHE_NAME` versionado no build (ex.: hash/versão injetada pelo Vite); navegação (`index.html`) em **network-first** com fallback ao cache; `/assets/*` (com hash) em cache-first; `/api/*` **fora** do SW | Após novo deploy, recarregar carrega HTML novo; resposta de `/api/mal-proxy` nunca vem do cache do SW |
 | 0.6 | **S5-f `cors.ts`**: trocar `DEFAULT_ALLOWED_ORIGIN` pela origem de produção (via env) | Origem desconhecida recebe a origem de produção, não `github.io` |
 | 0.7 | **S5-g URL do site centralizada**: `VITE_SITE_URL` para o front (Vite substitui `%VITE_SITE_URL%` em `index.html`) e env equivalente nas Functions/Supabase; script de build gera `sitemap.xml` e `robots.txt` a partir dela; atualizar links fixos das páginas estáticas de `public/` | Busca por `animatch-app.pages.dev` no código-fonte retorna só o fallback de dev em `vite.config.js` e `synopsisTranslator.js` |
-| 0.8 | **PF A0**: medição baseline (~1h) em [roadmap_performance.md](../roadmap_performance.md); decidir G1/G2 | G1 e G2 marcados como aprovado ou descartado |
+| 0.8 | **PF A0**: medição baseline (~1h) em [roadmap_performance.md](../../specs/performance.md); decidir G1/G2 | G1 e G2 marcados como aprovado ou descartado |
 | 0.9 | **Saneamento documental**: aplicar §6 (governança), marcar MAP P3–P4 como `❌ Descartado`, criar `docs/backlog_ideias.md` e issues `label: idea` | Nenhum item pendente com descrição só em `docs/archive/` |
 
 **Sprint 1 — Primeira Impressão, UX, A11y e Analytics (13/12 – 21/12)**
 
 | # | Item | Critério de aceite |
 |---|---|---|
-| 1.1 | **TH F1 + F3** ([spec](../roadmap-theme-selector.md)): fonte única `settings.theme`, migração de legados, `public/theme-init.js`, teste WCAG 2.2 AA no CI | Critérios "Pronto quando" das Fases 1 e 3 da spec |
+| 1.1 | **TH F1 + F3** ([spec](../../specs/theme-selector.md)): fonte única `settings.theme`, migração de legados, `public/theme-init.js`, teste WCAG 2.2 AA no CI | Critérios "Pronto quando" das Fases 1 e 3 da spec |
 | 1.2 | **Cartão social**: `public/og-image.png` (1200×630), `twitter:card="summary_large_image"`, `og:image`/`twitter:image` absolutos via `%VITE_SITE_URL%` | Prévia correta no validador de cartões do X/LinkedIn e no Discord |
 | 1.3 | **Cloudflare Web Analytics** (detalhes em §5) | Painel mostra visitas do ambiente de produção; CSP sem violação; política de privacidade atualizada |
 | 1.4 | **SE 2.3 — fator dominante semântico** (promovido a spec aqui): `scoreRecommendations()` passa a expor `dominantFactor ∈ {taste, community, anchor, discovery}`; o Drawer mostra 1 linha traduzida explicando o fator | Teste unitário para os 4 fatores; i18n nos 3 idiomas |
@@ -102,7 +102,7 @@ Além disso, a regra de **Rate Limiting do WAF** da Cloudflare só existe em zon
 
 | # | Item | Critério de aceite |
 |---|---|---|
-| 2A-1 | **TH F4 + 5.1** ([spec](../roadmap-theme-selector.md)): `ThemePicker` em Configurações e na `LoginScreen` + tema `abyss-dark` | Critério "Pronto quando" da Fase 4 da spec |
+| 2A-1 | **TH F4 + 5.1** ([spec](../../specs/theme-selector.md)): `ThemePicker` em Configurações e na `LoginScreen` + tema `abyss-dark` | Critério "Pronto quando" da Fase 4 da spec |
 | 2A-2 | **Onboarding/demo para visitante** — `[IDEIA]` até ter spec. Pré-requisito: escrever spec curta (problema, fluxo, telas afetadas, critério de aceite) **antes de 22/12**; sem spec até lá, o item sai da Sprint 2 | Spec aprovada; critério definido nela |
 
 **Sprint 3 — Go-Live (03/01 – 07/01/2027)**
@@ -155,7 +155,7 @@ Além disso, a regra de **Rate Limiting do WAF** da Cloudflare só existe em zon
 
 1. **`docs/archive/` é imutável**: só histórico de itens 100% concluídos ou descartados. Nenhum item pendente pode ter sua única descrição em `archive/`.
 2. **Fonte de verdade por tipo:**
-   * **Plano e ordem**: [roadmap_ordem_execucao.md](../roadmap_ordem_execucao.md) (após aplicar esta RFC).
+   * **Plano e ordem**: [roadmap_ordem_execucao.md](../../roadmap_ordem_execucao.md) (após aplicar esta RFC).
    * **`[SPEC PRONTA]`**: documento ativo com arquitetura, arquivos afetados e critério de aceite (`roadmap-theme-selector.md`, `spec-anime-map-ponte.md`, `roadmap_performance.md`, `roadmap_monetizacao_adsense.md`). Itens promovidos dentro desta RFC (1.4, 1.5) contam como spec pronta pelo critério de aceite descrito na tabela.
    * **`[IDEIA]`**: GitHub Issue com `label: idea` e 4 campos (*Problema, Dependências, Esforço, Gatilho*). **A issue é a fonte primária.**
    * **`docs/backlog_ideias.md`**: espelho de leitura rápida, **gerado** a partir de `gh issue list --label idea` (script em `scripts/`), nunca editado à mão. Evita que issue e arquivo divirjam.
@@ -168,7 +168,7 @@ Além disso, a regra de **Rate Limiting do WAF** da Cloudflare só existe em zon
   * Comprar e configurar o domínio próprio antes do go-live, com Rate Limiting no WAF.
   * Ativar Cloudflare Web Analytics na Sprint 1 e definir métricas de sucesso.
   * Encerrar a Onda 0 executando `PF A0`.
-  * Reestruturar [roadmap_ordem_execucao.md](../roadmap_ordem_execucao.md) nas 3 trilhas.
+  * Reestruturar [roadmap_ordem_execucao.md](../../roadmap_ordem_execucao.md) nas 3 trilhas.
   * Descartar `MAP P3–P4 (TMDB)` em todos os docs ativos.
   * Entregar primeira impressão/UX: zero flash + WCAG no CI, cartão social, `SE 2.3`, `SE 4.3`, seletor de temas.
 * **Out-of-Scope Non-Goals:**
@@ -204,4 +204,4 @@ Além disso, a regra de **Rate Limiting do WAF** da Cloudflare só existe em zon
 * **CSP**: fonte única em `public/_headers`.
 * **Governança**: GitHub Issues (`label: idea`) como fonte primária; `docs/backlog_ideias.md` gerado por script.
 
-**Próximo passo:** aplicar esta RFC em [roadmap_ordem_execucao.md](../roadmap_ordem_execucao.md) e abrir as issues da Sprint 0 (`gh issue create`), ou detalhar com `/egm:egm-draft docs/designs/reestruturacao-roadmap-pre-lancamento.md`.
+**Próximo passo:** aplicar esta RFC em [roadmap_ordem_execucao.md](../../roadmap_ordem_execucao.md) e abrir as issues da Sprint 0 (`gh issue create`), ou detalhar com `/egm:egm-draft docs/designs/reestruturacao-roadmap-pre-lancamento.md`.

@@ -71,6 +71,7 @@ Para minimizar requisições a APIs externas e contornar rate limits:
   - Criar novos bugs ou features identificadas: `gh issue create`
   - Concluir tarefas: `gh issue close <id>`
 - **Commits**: Seguir Conventional Commits e referenciar a issue correspondente (`Fixes #X` ou `Ref #X`).
+- **Documentação**: plano mestre em `docs/roadmap_ordem_execucao.md`; specs pendentes em `docs/specs/`; RFCs ativas em `docs/designs/`; histórico imutável em `docs/archive/`.
 
 ---
 

@@ -1,5 +1,7 @@
 # Roadmap de Melhorias Técnicas: Animatch Web
 
+> **Status (12/12/2026):** Sprint A ✅ concluída; `SE 4.3` ✅ (Sprint 1). Restam apenas itens ⏸️ suspensos (`1.5` decaimento temporal, `5.1` Genre Mixer) e `4.2` parcial — nenhum agendado. Documento serve como referência do motor atual.
+
 Este documento consolida todas as melhorias técnicas, matemáticas e de interface mapeadas a partir de três bases de código de referência analisadas e das revisões técnicas de produto. Cada item possui sua **Origem**, **Racional de Decisão**, **Ação Técnica**, **Status de Implementação** e **Arquivos Afetados** para garantir rastreabilidade contínua.
 
 ---
@@ -19,7 +21,7 @@ Este documento consolida todas as melhorias técnicas, matemáticas e de interfa
 
 > Evolui a inferência de gosto estática para um modelo sensível à confiança estatística, imune a outliers de poucos votos, tolerante a listas sem notas e organizado por franquias.
 
-### 1.0 Algoritmo Atual (`scoreRecommendations` — resumo consolidado de `docs/DESIGN.md`)
+### 1.0 Algoritmo Atual (`scoreRecommendations` — resumo consolidado de `DESIGN.md` na raiz)
 - **Base de gosto (`BaseTasteScore`)**: média ponderada do `adjustedAverage` (média Bayesiana por gênero no `tasteProfile`) sobre os gêneros coincidentes do anime (`matchingGenres`).
 - **Combinação híbrida com confiança contínua** *(substitui a fórmula estática 85/15 e o fallback binário de 100% comunidade)*:
   - $c = \frac{n_{\text{eff}}}{n_{\text{eff}} + 10}$, $\text{pesoGosto} = 0.85 \cdot c$, $\text{pesoComunidade} = 1.0 - \text{pesoGosto}$.
@@ -112,7 +114,7 @@ Este documento consolida todas as melhorias técnicas, matemáticas e de interfa
 
 ### 2.2 Runner-ups / Top 3 Alternativas no Modal de Decisão
 - **Origem**: [Fonte A] `anime_repository.dart` (`alts = ranked.skip(1).take(3)`).
-- **Status**: ✅ **Removido** (Onda 0, 07/12/2026). Código morto eliminado: `DecisionModal`/`decision.js`/`FloatingRandomizerButton` removidos. Decisão registrada em [roadmap_ordem_execucao.md](./roadmap_ordem_execucao.md#onda-0---saneamento-pré-requisito-de-tudo) (B2 × SE 2.2: remover — `AssistantBox` substitui).
+- **Status**: ✅ **Removido** (Onda 0, 07/12/2026). Código morto eliminado: `DecisionModal`/`decision.js`/`FloatingRandomizerButton` removidos. Decisão registrada em [roadmap_ordem_execucao.md](../roadmap_ordem_execucao.md) (B2 × SE 2.2: remover — `AssistantBox` substitui).
 - **Racional**: O botão de acionamento ("Escolha pra mim" / `FloatingRandomizerButton`) foi desativado no `Dashboard.jsx`. O modal e a lógica de decisão tornaram-se código inerte. O `AssistantBox` na `FilterBar` (botão 🎯 "O que assistir hoje?") já cobre o caso de uso com filtros de tempo + vibe e contagem de matches.
 - **Arquivos removidos**: `src/components/DecisionModal.jsx`, `src/components/DecisionModal.module.css`, `src/components/DecisionModal.test.jsx`, `src/components/FloatingRandomizerButton.jsx`, `src/components/FloatingRandomizerButton.module.css`, `src/components/FloatingRandomizerButton.test.jsx`, `src/logic/decision.js`, `src/logic/decision.test.js`.
 
@@ -172,7 +174,7 @@ Este documento consolida todas as melhorias técnicas, matemáticas e de interfa
 
 ### 4.2 Pipeline Progressivo & SWR
 - **Status**: ✅ **Parcialmente Implementado** (`useProgressiveRecommendationPipeline.js` com Fase 1 rápida em lote inicial de 30 e Fase 2 assíncrona).
-- **Melhoria Futura**: Persistência do ranking calculado em IndexedDB para render instantâneo de re-visita — especificação completa e gate de decisão (A3 / Gate G1) em [roadmap_performance.md](./roadmap_performance.md).
+- **Melhoria Futura**: Persistência do ranking calculado em IndexedDB para render instantâneo de re-visita — especificação completa e gate de decisão (A3 / Gate G1) em [roadmap_performance.md](./performance.md).
 
 ### 4.3 Histórico de Busca Recente Persistido
 - **Origem**: [Fonte A] `watchlist_repository.dart`.
@@ -202,7 +204,7 @@ Este documento consolida todas as melhorias técnicas, matemáticas e de interfa
 
 ## Plano de Execução
 
-> Pendências deste documento (~~2.2 remoção de código morto~~ ✅ Concluída 07/12/2026, 2.3 fator dominante semântico, 4.2/A3 cache de recomendações e 4.3 histórico de busca) foram consolidadas, com ordem e dependências, em [roadmap_ordem_execucao.md](./roadmap_ordem_execucao.md).
+> Pendências deste documento (~~2.2 remoção de código morto~~ ✅ Concluída 07/12/2026, 2.3 fator dominante semântico, 4.2/A3 cache de recomendações e 4.3 histórico de busca) foram consolidadas, com ordem e dependências, em [roadmap_ordem_execucao.md](../roadmap_ordem_execucao.md).
 
 | Sprint | Conteúdo | Status |
 | :--- | :--- | :--- |

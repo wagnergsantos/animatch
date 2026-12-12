@@ -5,7 +5,7 @@
 
 ## Overview
 
-A Sprint 0 do plano de pré-lançamento ([reestruturacao-roadmap-pre-lancamento.md](./reestruturacao-roadmap-pre-lancamento.md)) foi dividida em duas etapas: **Sprint 0a** (execução técnica dos itens `0.1`–`0.7`) e **Sprint 0b** (medição `PF A0` e saneamento documental, `0.8`–`0.9`).
+A Sprint 0 do plano de pré-lançamento ([reestruturacao-roadmap-pre-lancamento.md((./reestruturacao-roadmap-pre-lancamento.md)) foi dividida em duas etapas: **Sprint 0a** (execução técnica dos itens `0.1`–`0.7`) e **Sprint 0b** (medição `PF A0` e saneamento documental, `0.8`–`0.9`).
 
 A Sprint 0a corrige 7 lacunas verificadas no código antes do lançamento do Animatch:
 1. Blindar os dois endpoints Cloudflare Pages Functions (`/api/mal-proxy` e `/api/translate`) com validação de origem compartilhada, timeouts controlados e eliminação de CORS envenenado no Edge Cache.

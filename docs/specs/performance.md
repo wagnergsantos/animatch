@@ -1,8 +1,8 @@
 # Roadmap — Performance & Rendering Progressivo (AniMatch)
 
 **Repositório:** wagnergsantos/animatch
-**Atualizado em:** 09/12/2026 (baseline A0 concluído em `vite preview` — Gates G1 e G2 aprovados)
-**Status:** Fases A0, A1, A2, A4, B2 e B4 concluídas — G1 (A3) e G2 (C1) **aprovados** para a Trilha C pós-lançamento.
+**Atualizado em:** 12/12/2026 (baseline A0 concluído em `vite preview` — Gates G1 e G2 aprovados)
+**Status:** Fases A0, A1, A2, A4, B2 e B4 concluídas — **G1 (`A3`)** promovido para a **Janela pré-B1** em [roadmap_ordem_execucao.md](../roadmap_ordem_execucao.md); **G2 (`C1` Web Worker)** mantido na **Trilha C pós-lançamento**.
 
 ---
 
@@ -16,7 +16,7 @@
 | **A4** Priorização de imagens (`preconnect` + `fetchPriority="high"`) | perf | ✅ Concluído | `AnimeCard`, `AnimeRow`, `index.html` |
 | **B2** Motion e `:focus-visible` no card (`prefers-reduced-motion`) | a11y/ui | ✅ Concluído | `AnimeCard.module.css` |
 | **B4** Acessibilidade nos filtros + `aria-live` de resultados | a11y | ✅ Concluído | `FilterBar.jsx`, `RecommendationGrid.jsx` |
-| **A3** Cache de recomendações pontuadas em IndexedDB | perf | ✅ Gate G1 Aprovado | Mediana `phase2`: 781–1720ms (> 100ms); entra na Trilha C pós-lançamento |
+| **A3** Cache de recomendações pontuadas em IndexedDB | perf | ✅ Gate G1 Aprovado | Mediana `phase2`: 781–1720ms (> 100ms); promovido para a Janela pré-B1 (`PB-3`) |
 | **C1** Web Worker para scoring (Phase 2) | perf | ✅ Gate G2 Aprovado | Mediana `phase1`: 232–402ms (> 200ms) + 4–7 Long Tasks > 50ms; entra na Trilha C |
 | ~~B1~~ Destaque "Top Match" para scores ≥ 8.5 | ui | ❌ Descartado | Selo removido intencionalmente; substituído pelos tiers de Match da repaginada v3 |
 | ~~B3~~ Letter-spacing `-0.05em` em headings | ui | ❌ Descartado | Premissa não conferia com o código |
@@ -153,6 +153,6 @@ Somente se A0 comprovar `phase1` > 200ms ou long tasks > 50ms em mobile throttle
 ---
 
 ## 5. Referências
-- Ordem de execução consolidada: [roadmap_ordem_execucao.md](./roadmap_ordem_execucao.md)
-- Motor de recomendação (item 4.2): [ROADMAP_SCORING_ENGINE.md](./ROADMAP_SCORING_ENGINE.md)
-- Spec arquivada A1/A2: [archive/PHASE_A1_A2_SPEC.md](./archive/PHASE_A1_A2_SPEC.md)
+- Ordem de execução consolidada: [roadmap_ordem_execucao.md](../roadmap_ordem_execucao.md)
+- Motor de recomendação (item 4.2): [ROADMAP_SCORING_ENGINE.md](./scoring-engine.md)
+- Spec arquivada A1/A2: [archive/PHASE_A1_A2_SPEC.md](../archive/PHASE_A1_A2_SPEC.md)

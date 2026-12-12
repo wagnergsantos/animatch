@@ -2,7 +2,7 @@
 
 *Identidade, franquias, enriquecimento TMDB e integração Simkl · 01/12/2026 · Projeto `wagnergsantos/animatch`*
 
-**Status.** Especificação para implementação. Itens marcados como “confirmar” dependem de verificação na fonte oficial e não devem ser tratados como fatos. A v2.1 integra as correções da revisão da v2; a seção 11 lista o que mudou.
+**Status.** Especificação para implementação (`[SPEC PRONTA]`). Fases 1+2 (`MAP P1+P2`) = primeiro item da Trilha C; Fase 3 (TMDB) ❌ descartada; Fase 4 (Simkl, `#57`) condicional. Itens marcados como “confirmar” dependem de verificação na fonte oficial e não devem ser tratados como fatos. A v2.1 integra as correções da revisão da v2; a seção 11 lista o que mudou.
 
 ## 1. Objetivo e fases
 
@@ -10,7 +10,7 @@ O AniMatch ganha quatro capacidades, de forma incremental:
 
 1. **Identidade entre provedores:** reconhecer a mesma obra em AniList, MyAnimeList (MAL) e Kitsu.
 2. **Franquias:** agrupar obras relacionadas no grid sem confundir identidade de obra com pertencimento a uma franquia.
-3. **~~Enriquecimento TMDB~~ (`❌ Descartado`):** descartado em 08/12/2026 por conflito da licença não comercial do TMDB com monetização futura via AdSense (ver [roadmap_ordem_execucao.md](./roadmap_ordem_execucao.md)).
+3. **~~Enriquecimento TMDB~~ (`❌ Descartado`):** descartado em 08/12/2026 por conflito da licença não comercial do TMDB com monetização futura via AdSense (ver [roadmap_ordem_execucao.md((./roadmap_ordem_execucao.md)).
 4. **Simkl:** importar, somente leitura, a lista de anime do usuário.
 
 **Fases são capacidades; patches são entregas** (seção 7). As fases 1 e 2 compartilham o mesmo ETL e o mesmo arquivo. A Fase 2 pode ficar desligada com `franchiseEnabled: false`: o ETL grava `franchise = null`, o grid segue no regex e só a Fase 1 está ativa. A Fase 3 não depende do Simkl. A Fase 4 só começa se houver demanda real.
@@ -78,11 +78,11 @@ Caminho: `public/data/anime-map.json`. Na Fase 1 são quatro colunas; `tmdb` e `
   "generatedAt": "2026-12-01T06:17:00Z",
   "etlVersion": "2.1.0",
   "source": { "name": "Fribb/anime-lists", "revision": "<sha>", "sha256": "..." },
-  "cols": ["anilist", "mal", "kitsu", "franchise"],
+  "cols": ["anilist", "mal", "kitsu", "franchise"(,
   "rows": [
-    [290, 290, 265, 290],
-    [null, 5114, null, null]
-  ]
+    [290, 290, 265, 290(,
+    [null, 5114, null, null(
+  (
 }
 ```
 
@@ -147,8 +147,8 @@ Implementar com resolução determinística e testes de conflito.
 Union-Find sobre as linhas, com as relações do AniList:
 
 ```js
-const EDGE_TYPES    = ['PREQUEL', 'SEQUEL', 'PARENT', 'SIDE_STORY', 'SUMMARY'];
-const STRICT_TYPES  = ['PREQUEL', 'SEQUEL', 'PARENT'];
+const EDGE_TYPES    = ['PREQUEL', 'SEQUEL', 'PARENT', 'SIDE_STORY', 'SUMMARY'(;
+const STRICT_TYPES  = ['PREQUEL', 'SEQUEL', 'PARENT'(;
 const MAX_COMPONENT = 200;
 ```
 
@@ -175,14 +175,14 @@ Caminho: `data/anime-map.overrides.json`. O Fribb não aceita correções, entã
 {
   "franchiseEnabled": true,
   "link": [
-    { "ids": [{ "anilist": 1 }, { "mal": 5 }], "note": "Mesma obra; vínculo ausente na fonte" }
-  ],
+    { "ids": [{ "anilist": 1 }, { "mal": 5 }(, "note": "Mesma obra; vínculo ausente na fonte" }
+  (,
   "sameFranchise": [
-    { "anilist": [10, 20], "note": "Relação confirmada manualmente" }
-  ],
+    { "anilist": [10, 20(, "note": "Relação confirmada manualmente" }
+  (,
   "notSameFranchise": [
-    { "anilist": [30, 40], "note": "Crossover que não deve unir os grupos" }
-  ]
+    { "anilist": [30, 40(, "note": "Crossover que não deve unir os grupos" }
+  (
 }
 ```
 
@@ -243,7 +243,7 @@ O retorno traz `key`, `franchise`, `via` (`map` ou `fallback`) e, quando houver,
 
 **Cobertura e conflitos.** `resolveBatch` conta `total`, `byFallback` e `conflicts`, e guarda até 20 amostras de conflito (`conflictSamples`, com os IDs envolvidos). A métrica é local: mede só as listas carregadas naquela execução, serve para testes e avaliação com as suas contas e contas de teste, e não representa a experiência agregada dos usuários. Sozinha, não justifica a frequência do ETL. As amostras são o caminho para corrigir um vínculo errado do Fribb: ver o conflito em desenvolvimento e criar o override `link` no ETL. Tudo fica em memória e pode ser lido em desenvolvimento. Nada é enviado a lugar nenhum.
 
-**Kitsu (spike de 30 minutos antes do patch do cliente).** Confirmar se `include=anime.mappings` devolve `anilist/anime` e `myanimelist/anime` com `externalId`, e validar tempo de resposta/estabilidade mantendo `page[limit]=500` (reduzir se o payload de `included` ficar pesado). Se só um existir, usar o que existir. Se nenhum existir, preservar o fallback atual. Documentar a resposta real usada no adaptador.
+**Kitsu (spike de 30 minutos antes do patch do cliente).** Confirmar se `include=anime.mappings` devolve `anilist/anime` e `myanimelist/anime` com `externalId`, e validar tempo de resposta/estabilidade mantendo `page[limit(=500` (reduzir se o payload de `included` ficar pesado). Se só um existir, usar o que existir. Se nenhum existir, preservar o fallback atual. Documentar a resposta real usada no adaptador.
 
 **Consolidação de contas.** Status, progresso e nota pertencem à obra na lista, não à franquia. Quando duas entradas resolvem para a mesma obra:
 
@@ -267,8 +267,8 @@ O retorno traz `key`, `franchise`, `via` (`map` ou `fallback`) e, quando houver,
 
 ## 5. Fase 3: enriquecimento com TMDB (`❌ Descartado`)
 
-> [!WARNING]
-> **Descartado (Patches 3 e 4):** mantido abaixo apenas como registro histórico da spec. A licença gratuita do TMDB é não comercial e conflita com a monetização futura via AdSense (decisão registrada em [roadmap_ordem_execucao.md](./roadmap_ordem_execucao.md)).
+> [!WARNING(
+> **Descartado (Patches 3 e 4):** mantido abaixo apenas como registro histórico da spec. A licença gratuita do TMDB é não comercial e conflita com a monetização futura via AdSense (decisão registrada em [roadmap_ordem_execucao.md((./roadmap_ordem_execucao.md)).
 
 ### 5.1 Escopo
 
@@ -290,7 +290,7 @@ Referência inválida vira `null` e vai ao relatório; nunca aborta a geração.
 
 **Cobertura medida em 01/12/2026**, nas linhas com AniList: 40% (8.294 de 20.942). Por tipo: TV 72%, OVA 60%, filme 39%, ONA 14%, especial 6%. Só 77 das 13.197 linhas sem AniList têm TMDB. “Sem TMDB” é um caso normal na UI, não um erro.
 
-### 5.3 Proxy: `functions/api/tmdb/[[path]].ts`
+### 5.3 Proxy: `functions/api/tmdb/[[path((.ts`
 
 - Segredo `TMDB_READ_TOKEN` (o “API Read Access Token”) como variável de ambiente do Pages. Nunca no bundle.
 - Só `GET`. Outros métodos devolvem 405. Host de origem fixo.
@@ -338,7 +338,7 @@ Importar, **somente leitura**, a lista de anime do usuário (status, nota e prog
 - O token fica em `localStorage`, nunca no Supabase, em logs ou no bundle. “Desconectar” apaga. Um 401 apaga o token e volta ao estado “Conectar Simkl”.
 - **Risco:** qualquer XSS no domínio lê o token. Mitigações: Content-Security-Policy restritiva, nenhum script de terceiros no domínio do app, nenhum HTML vindo de dados externos sem sanitização, e o token nunca em log. Tratar o token como credencial sensível.
 
-### 6.3 Proxy: `functions/api/simkl/[[path]].ts`
+### 6.3 Proxy: `functions/api/simkl/[[path((.ts`
 
 - Rotas permitidas: as do PIN, `GET /sync/all-items/anime/` e `GET /sync/activities` (confirmar caminhos na documentação). O resto devolve 404.
 - Só `GET`, ou `POST` onde o PIN exigir. Acrescenta `simkl-api-key` (o `client_id`, que pode ser variável pública), `app-name`, `app-version` e `User-Agent`, se as regras exigirem.
@@ -444,25 +444,25 @@ Se os patches 3 e 4 ficarem pequenos, juntar em um só. Commits no padrão do pr
  * @typedef {Object} ProviderEntry
  * @property {'anilist'|'mal'|'kitsu'|'simkl'} provider
  * @property {string|number} id               id do próprio provedor
- * @property {number|null} [anilistId]
- * @property {number|null} [malId]
- * @property {number|null} [kitsuId]
- * @property {number|null} [simklId]
+ * @property {number|null} [anilistId(
+ * @property {number|null} [malId(
+ * @property {number|null} [kitsuId(
+ * @property {number|null} [simklId(
  * @property {string} title
- * @property {number|null} [year]
- * @property {string|null} [updatedAt]        ISO; null sem data de modificação da lista
- * @property {string} [format]                TV, MOVIE, OVA..., para o grid
+ * @property {number|null} [year(
+ * @property {string|null} [updatedAt(        ISO; null sem data de modificação da lista
+ * @property {string} [format(                TV, MOVIE, OVA..., para o grid
  */
 
-const PROVIDERS = ['anilist', 'mal', 'kitsu', 'simkl'];
+const PROVIDERS = ['anilist', 'mal', 'kitsu', 'simkl'(;
 
 // Devolve null se o mapa for inválido; o app segue com o comportamento atual.
 export function buildIndex(map) {
-  const col = Object.fromEntries(map.cols.map((c, i) => [c, i]));
+  const col = Object.fromEntries(map.cols.map((c, i) => [c, i());
   const idx = new Map();
   for (let i = 0; i < map.rows.length; i++) {
     for (const p of PROVIDERS) {
-      const v = col[p] === undefined ? null : map.rows[i][col[p]];
+      const v = col[p( === undefined ? null : map.rows[i([col[p((;
       if (v == null) continue;
       if (!Number.isInteger(v) || v <= 0) return null;   // ID inválido
       const k = p + ':' + v;
@@ -480,12 +480,12 @@ export function resolveEntry(entry, map, index) {
     mal: entry.malId,
     kitsu: entry.kitsuId,
     simkl: entry.simklId,
-    [provider]: id,
+    [provider(: id,
   };
-  const rowOf = (p) => (ids[p] != null ? index?.idx.get(p + ':' + ids[p]) : undefined);
+  const rowOf = (p) => (ids[p( != null ? index?.idx.get(p + ':' + ids[p() : undefined);
   const hit = (i, conflict) => ({
     key: 'row:' + i,
-    franchise: map.rows[i][index.col.franchise] ?? null,
+    franchise: map.rows[i([index.col.franchise( ?? null,
     via: 'map',
     ...(conflict && { conflict }),
   });
@@ -493,7 +493,7 @@ export function resolveEntry(entry, map, index) {
   const native = rowOf(provider);
   const others = [
     ...new Set(PROVIDERS.filter((p) => p !== provider).map(rowOf).filter((i) => i != null)),
-  ];
+  (;
 
   // 1. ID nativo prevalece; secundários divergentes viram conflito visível
   if (native != null) {
@@ -501,7 +501,7 @@ export function resolveEntry(entry, map, index) {
     return hit(native, diverge ? { provider, id, native, others } : undefined);
   }
   // 2. Secundários: todos na mesma linha vale; linhas diferentes é conflito isolado
-  if (others.length === 1) return hit(others[0]);
+  if (others.length === 1) return hit(others[0();
   if (others.length > 1) {
     return { key: provider + ':' + id, franchise: null, via: 'fallback', conflict: { provider, id, others } };
   }

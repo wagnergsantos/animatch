@@ -212,10 +212,10 @@ Para manter o histórico síncrono, sem migração de IndexedDB e sem risco de e
 
 ## Additional Resources
 
-*   [roadmap_ordem_execucao.md](../roadmap_ordem_execucao.md) — Roadmap consolidado pré-lançamento.
-*   [reestruturacao-roadmap-pre-lancamento.md](./reestruturacao-roadmap-pre-lancamento.md) — RFC da reestruturação em 3 trilhas (§4 e §5).
-*   [roadmap-theme-selector.md](../roadmap-theme-selector.md) — Especificação de `TH F1–F5` (adiada para Sprint 2).
-*   [ROADMAP_SCORING_ENGINE.md](../ROADMAP_SCORING_ENGINE.md) — Referência original de `SE 2.3` e `SE 4.3`.
+*   [roadmap_ordem_execucao.md](../../roadmap_ordem_execucao.md) — Roadmap consolidado pré-lançamento.
+*   [reestruturacao-roadmap-pre-lancamento.md](./rfc-reestruturacao-roadmap.md) — RFC da reestruturação em 3 trilhas (§4 e §5).
+*   [roadmap-theme-selector.md](../../specs/theme-selector.md) — Especificação de `TH F1–F5` (adiada para Sprint 2).
+*   [ROADMAP_SCORING_ENGINE.md](../../specs/scoring-engine.md) — Referência original de `SE 2.3` e `SE 4.3`.
 
 ## Future Improvements
 
