@@ -17,6 +17,7 @@
     "check:i18n": "node scripts/check-i18n.mjs",
     "sync:ideas": "node scripts/sync-backlog-ideias.mjs",
     "generate:og": "node scripts/generate-og-image.mjs",
+    "smoke:prod": "node scripts/smoke-prod.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
