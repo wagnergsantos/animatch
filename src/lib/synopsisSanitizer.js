@@ -9,6 +9,7 @@
 const HTML_ENTITIES = {
   '&quot;': '"',
   '&#039;': "'",
+  '&#39;': "'",
   '&apos;': "'",
   '&amp;': '&',
   '&lt;': '<',
@@ -18,6 +19,9 @@ const HTML_ENTITIES = {
   '&hellip;': '…',
   '&nbsp;': ' ',
 }
+
+const HTML_TAG_OR_COMMENT_RE = /<!--[\s\S]*?-->|<\/?[a-z][a-z0-9-]*(?:[\s/](?:[^<>"']|"[^"]*"|'[^']*')*)?>/gi
+const HTML_ENTITY_RE = /&(?:quot|#039|#39|apos|amp|lt|gt|mdash|ndash|hellip|nbsp);/gi
 
 const COMMON_EN_WORDS = new Set([
   'the', 'and', 'is', 'are', 'was', 'were', 'in', 'on', 'at', 'to', 'for', 'with',
@@ -42,13 +46,18 @@ export function sanitizeSynopsis(rawText) {
   // 1. Converter quebras de linha HTML
   let processed = rawText.replace(/<br\s*\/?>/gi, '\n')
 
-  // 2. Decodificar entidades HTML comuns
-  for (const [entity, replacement] of Object.entries(HTML_ENTITIES)) {
-    processed = processed.replaceAll(entity, replacement)
-  }
+  // 2. Remover tags e comentários HTML ANTES de decodificar entidades (preserva '<3' e evita reconstrução de tags)
+  let prev
+  do {
+    prev = processed
+    processed = processed.replace(HTML_TAG_OR_COMMENT_RE, '')
+  } while (processed !== prev)
 
-  // 3. Remover tags HTML remanescentes
-  processed = processed.replace(/<[^>]+>/g, '')
+  // 3. Decodificar entidades HTML comuns em passagem única (sem double-decode)
+  processed = processed.replace(
+    HTML_ENTITY_RE,
+    (entity) => HTML_ENTITIES[entity.toLowerCase()] ?? entity,
+  )
 
   // 4. Limpar marcas de citação soltas no início de linhas (ex: "> Texto" ou ">")
   processed = processed
