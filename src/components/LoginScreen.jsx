@@ -28,6 +28,7 @@ export default function LoginScreen({
   onLanguageChange,
   theme,
   onThemeChange,
+  onStartDemo,
 }) {
   const { t, i18n } = useTranslation()
   const [provider, setProvider] = useLocalStorage(STORAGE_KEYS.PROVIDER, 'anilist')
@@ -182,13 +183,26 @@ export default function LoginScreen({
               {t('landing.hero_cta_dashboard')}
             </button>
           ) : (
-            <button
-              type="button"
-              className={styles['hero-cta-btn']}
-              onClick={scrollToExperiment}
-            >
-              {t('landing.hero_cta_try')}
-            </button>
+            <>
+              <button
+                type="button"
+                className={styles['hero-cta-btn']}
+                onClick={scrollToExperiment}
+              >
+                {t('landing.hero_cta_try')}
+              </button>
+              {onStartDemo && (
+                <button
+                  type="button"
+                  data-testid="hero-demo-btn"
+                  className={styles['hero-demo-btn']}
+                  onClick={onStartDemo}
+                  disabled={isLoading}
+                >
+                  {t('demo.tryButton', 'Veja como funciona')}
+                </button>
+              )}
+            </>
           )}
         </div>
         <div className={styles['hero-divider']} aria-hidden="true" />
@@ -531,7 +545,10 @@ export default function LoginScreen({
             </div>
 
             <p id="username-public-hint" className={styles['input-hint']}>
-              <span aria-hidden="true">🔒</span> {t('login.publicListHint', 'Sua lista precisa estar configurada como pública no provedor')}
+              <span aria-hidden="true">🔒</span>{' '}
+              {t(`login.providerHint_${provider}`, {
+                defaultValue: t('login.publicListHint', 'Sua lista precisa estar configurada como pública no provedor'),
+              })}
             </p>
 
             {error && (
@@ -554,6 +571,20 @@ export default function LoginScreen({
                 t('login.submit')
               )}
             </button>
+
+            {onStartDemo && (
+              <div className={styles['demo-cta-row']}>
+                <button
+                  type="button"
+                  data-testid="try-demo-btn"
+                  className={styles['demo-button']}
+                  onClick={onStartDemo}
+                  disabled={isLoading}
+                >
+                  {t('demo.tryFormButton', 'Sem conta na mão? Veja como funciona')}
+                </button>
+              </div>
+            )}
           </form>
 
           {recentUsers.length > 0 && (

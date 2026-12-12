@@ -227,4 +227,17 @@ test.describe('Fluxos críticos do Animatch', () => {
     await expect(page.locator('html')).toHaveAttribute('data-palette', 'nautical-light')
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
   })
+
+  test('visitante explora modo demonstração em 1 clique e sai para usar conta própria', async ({ page }) => {
+    await page.goto('/')
+
+    await page.getByTestId('try-demo-btn').click()
+
+    await expect(page.getByTestId('demo-mode-banner')).toBeVisible()
+    await expect(page.getByText("Frieren: Beyond Journey's End").first()).toBeVisible()
+    expect(page.url()).not.toContain('user=')
+
+    await page.getByTestId('exit-demo-btn').click()
+    await expect(page.getByLabel('Username do AniList')).toBeVisible()
+  })
 })

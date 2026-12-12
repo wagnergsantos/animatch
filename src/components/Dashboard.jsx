@@ -81,6 +81,8 @@ export default function Dashboard({
   onLinkedUsernamesChange,
   theme,
   onThemeChange,
+  isDemoMode = false,
+  onExitDemo,
 }) {
   const { t } = useTranslation()
   const [activeTab, setActiveTab] = useState('recommendations')
@@ -401,6 +403,26 @@ export default function Dashboard({
 
   return (
     <div className={styles.dashboard}>
+      {isDemoMode && (
+        <div
+          data-testid="demo-mode-banner"
+          className={styles['dashboard__demo-banner']}
+          role="status"
+        >
+          <span className={styles['dashboard__demo-banner-text']}>
+            <span aria-hidden="true">🧪</span>{' '}
+            {t('demo.bannerText', 'Modo demonstração — explorando com uma lista de exemplo.')}
+          </span>
+          <button
+            type="button"
+            data-testid="exit-demo-btn"
+            className={styles['dashboard__demo-banner-btn']}
+            onClick={() => (onExitDemo ? onExitDemo() : onLogout?.())}
+          >
+            {t('demo.useMyAccount', 'Usar minha conta')}
+          </button>
+        </div>
+      )}
       <header className={styles.dashboard__header}>
         <div className={styles['dashboard__header-left']}>
           <a
@@ -420,7 +442,11 @@ export default function Dashboard({
 
           <div className={styles['dashboard__brand-divider']} aria-hidden="true" />
 
-          {hasMultiAccounts && activeScope === 'ensemble' ? (
+          {isDemoMode ? (
+            <span className={styles['dashboard__demo-badge']} data-testid="demo-header-badge">
+              {t('demo.headerBadge', 'Demo')}
+            </span>
+          ) : hasMultiAccounts && activeScope === 'ensemble' ? (
             <span
               className={styles['dashboard__username-link']}
               title={t('ensemble.accounts_active', {
@@ -468,7 +494,7 @@ export default function Dashboard({
           </nav>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
-          {isUnlinkedCurrentAccount && (
+          {!isDemoMode && isUnlinkedCurrentAccount && (
             <div
               data-testid="link-account-banner"
               style={{

@@ -391,6 +391,34 @@ describe('App', () => {
     })
     expect(fetchUserEntries).toHaveBeenCalledWith('guest_ani', 'anilist', {})
   })
+
+  it('enters demo mode without API calls, isolates storage/URL, and exits cleanly back to login', async () => {
+    renderApp()
+
+    const demoBtn = await screen.findByTestId('try-demo-btn', {}, { timeout: 10000 })
+    fireEvent.click(demoBtn)
+
+    await waitFor(() => {
+      expect(screen.getByTestId('demo-mode-banner')).toBeInTheDocument()
+    })
+
+    // Zero API calls triggered
+    expect(fetchUserEntries).not.toHaveBeenCalled()
+    expect(screen.getByTestId('demo-header-badge')).toBeInTheDocument()
+    expect(screen.getByText(/Frieren: Beyond Journey's End/i)).toBeInTheDocument()
+
+    // Does not pollute persistent storage or URL
+    expect(localStorage.getItem('animatch_username')).toBeNull()
+    expect(localStorage.getItem('animatch_recent_users')).toBeNull()
+    expect(window.location.search).not.toContain('user=')
+
+    // Exit demo returns cleanly to LoginScreen
+    fireEvent.click(screen.getByTestId('exit-demo-btn'))
+    await waitFor(() => {
+      expect(screen.getByLabelText('Username do AniList')).toBeInTheDocument()
+    })
+    expect(screen.queryByTestId('demo-mode-banner')).not.toBeInTheDocument()
+  })
 })
 
 

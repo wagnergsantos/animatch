@@ -345,6 +345,9 @@
     "usernameLabel": "{{provider}} のユーザー名",
     "usernamePlaceholder": "{{provider}} のユーザー名...",
     "publicListHint": "プロバイダ側でリストが公開設定かつ「視聴予定」に作品が登録されている必要があります",
+    "providerHint_anilist": "anilist.co/user/ユーザー名 のIDを入力してください（公開リスト・Planning登録が必要）。",
+    "providerHint_kitsu": "kitsu.app/users/ユーザー名 のスラッグを入力してください（公開リスト・視聴予定が必要）。",
+    "providerHint_mal": "myanimelist.net/profile/ユーザー名 のIDを入力してください（設定でリストを公開・Plan to Watch登録が必要）。",
     "submit": "おすすめを生成",
     "loading": "読み込み中…",
     "recentQueries": "最近のクエリ：",
@@ -640,5 +643,12 @@
     "abyss-dark": {
       "name": "アビス（OLED）"
     }
+  },
+  "demo": {
+    "tryButton": "実際の画面を見る",
+    "tryFormButton": "アカウントなしでもOK・実際の画面を見る",
+    "bannerText": "デモモード — サンプルリストで体験中です。",
+    "useMyAccount": "自分のアカウントを使う",
+    "headerBadge": "デモ"
   }
 }

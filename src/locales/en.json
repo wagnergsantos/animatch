@@ -345,6 +345,9 @@
     "usernameLabel": "{{provider}} username",
     "usernamePlaceholder": "Your {{provider}} username...",
     "publicListHint": "Your list must be set to public on the provider and contain Planned titles",
+    "providerHint_anilist": "Use the handle from anilist.co/user/YOUR_NAME (public list with titles in Planning).",
+    "providerHint_kitsu": "Use your profile slug from kitsu.app/users/YOUR_NAME (public list with titles in Want to Watch).",
+    "providerHint_mal": "Use your handle from myanimelist.net/profile/YOUR_NAME (public list in Settings → List with titles in Plan to Watch).",
     "submit": "Generate Recommendations",
     "loading": "Loading…",
     "recentQueries": "Recent queries:",
@@ -628,5 +631,12 @@
     "abyss-dark": {
       "name": "Abyss (OLED)"
     }
+  },
+  "demo": {
+    "tryButton": "See how it works",
+    "tryFormButton": "No account handy? See how it works",
+    "bannerText": "Demo mode — exploring with a sample anime list.",
+    "useMyAccount": "Use my account",
+    "headerBadge": "Demo"
   }
 }

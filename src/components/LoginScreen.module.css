@@ -169,6 +169,34 @@
   margin-top: var(--space-6);
   display: flex;
   justify-content: center;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.hero-demo-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.72rem 1.35rem;
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: border-color var(--transition-default), color var(--transition-default), transform var(--transition-default);
+}
+
+.hero-demo-btn:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  transform: translateY(-2px);
+}
+
+.hero-demo-btn:active:not(:disabled) {
+  transform: translateY(0);
 }
 
 .hero-cta-btn {
@@ -737,11 +765,12 @@
 
 .input-hint {
   font-size: 0.75rem;
-  color: oklch(0.70 0.005 240);
+  color: var(--color-muted);
   margin: -4px 0 var(--space-3) 0;
   display: flex;
   align-items: center;
   gap: 5px;
+  line-height: 1.4;
 }
 
 .login-error {
@@ -789,6 +818,35 @@
   opacity: 0.65;
   cursor: not-allowed;
   transform: none;
+}
+
+.demo-cta-row {
+  margin-top: var(--space-3);
+  display: flex;
+  justify-content: center;
+}
+
+.demo-button {
+  width: 100%;
+  padding: 0.65rem var(--space-4);
+  font-family: var(--font-family);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-primary);
+  background: var(--color-primary-badge-bg);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: border-color var(--transition-default), background-color var(--transition-default), transform var(--transition-default);
+}
+
+.demo-button:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  transform: translateY(-1px);
+}
+
+.demo-button:active:not(:disabled) {
+  transform: translateY(0);
 }
 
 .login-spinner {

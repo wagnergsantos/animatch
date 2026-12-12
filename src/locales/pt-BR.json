@@ -345,6 +345,9 @@
     "usernameLabel": "Username do {{provider}}",
     "usernamePlaceholder": "Seu usuário no {{provider}}...",
     "publicListHint": "Sua lista precisa estar pública no provedor e ter títulos em Planejados",
+    "providerHint_anilist": "Use o nome que aparece na URL anilist.co/user/SEU_NOME (lista pública e títulos em Planejados).",
+    "providerHint_kitsu": "Use o slug do seu perfil em kitsu.app/users/SEU_NOME (lista pública e títulos em Planejados).",
+    "providerHint_mal": "Use seu username de myanimelist.net/profile/SEU_NOME (lista pública em Settings → List e títulos em Plan to Watch).",
     "submit": "Gerar Recomendações",
     "loading": "Carregando…",
     "recentQueries": "Consultas recentes:",
@@ -628,5 +631,12 @@
     "abyss-dark": {
       "name": "Abissal (OLED)"
     }
+  },
+  "demo": {
+    "tryButton": "Veja como funciona",
+    "tryFormButton": "Sem conta na mão? Veja como funciona",
+    "bannerText": "Modo demonstração — explorando com uma lista de exemplo.",
+    "useMyAccount": "Usar minha conta",
+    "headerBadge": "Demo"
   }
 }

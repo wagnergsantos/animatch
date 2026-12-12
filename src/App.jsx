@@ -6,6 +6,7 @@ import { useAsyncAction } from './hooks/useAsyncAction.js'
 import { AuthContext, AuthProvider, useAuth } from './auth/AuthContext.jsx'
 import useUserSettings from './hooks/useUserSettings.js'
 import { STORAGE_KEYS } from './lib/storageKeys.js'
+import { DEMO_ENTRIES, DEMO_USERNAME } from './data/demoDataset.js'
 import { applyThemeToDocument, writeThemeMirror } from './lib/theme.js'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 
@@ -67,6 +68,7 @@ export function AppContent() {
   const [username, setUsername] = useState('')
   const [provider, setProvider] = useLocalStorage(STORAGE_KEYS.PROVIDER, settings?.default_provider || 'anilist')
   const [allEntries, setAllEntries] = useState([])
+  const [isDemoMode, setIsDemoMode] = useState(false)
   const [recentUsers, setRecentUsers] = useLocalStorage(STORAGE_KEYS.RECENT_USERS, [])
 
   // Sync theme to DOM
@@ -131,6 +133,7 @@ export function AppContent() {
         throw new Error(`Adicione animes à sua lista 'Plan to Watch' no ${providerName}.`)
       }
 
+      setIsDemoMode(false)
       setUsername(inputUsername)
       setProvider(inputProvider)
       setStoredUsername(inputUsername)
@@ -229,11 +232,36 @@ export function AppContent() {
     }
   }, [user, settings?.linked_usernames, settings?.default_provider, screen, provider, storedUsername, username, handleLogin])
 
+  function handleStartDemo() {
+    setIsDemoMode(true)
+    setUsername(DEMO_USERNAME)
+    setProvider('anilist')
+    setAllEntries(DEMO_ENTRIES)
+    setError(null)
+    setScreen('dashboard')
+    if (typeof window !== 'undefined') {
+      window.scrollTo(0, 0)
+    }
+  }
+
+  function handleExitDemo() {
+    setIsDemoMode(false)
+    setScreen('login')
+    setUsername('')
+    setAllEntries([])
+    setError(null)
+    if (typeof window !== 'undefined') {
+      window.scrollTo(0, 0)
+    }
+  }
+
   function handleRefresh() {
+    if (isDemoMode) return
     handleLogin(username, provider, { forceRefresh: true })
   }
 
   function handleLogout() {
+    setIsDemoMode(false)
     setScreen('login')
     setUsername('')
     setStoredUsername(null)
@@ -335,6 +363,7 @@ export function AppContent() {
               onLanguageChange={(newLang) => updateSetting('language', newLang)}
               theme={settings?.theme}
               onThemeChange={(newTheme) => updateSetting('theme', newTheme)}
+              onStartDemo={handleStartDemo}
             />
           </Suspense>
         )}
@@ -359,11 +388,13 @@ export function AppContent() {
               onOpenLegalModal={handleOpenLegalModal}
               onSignOut={handleSignOut}
               onDeleteAccount={deleteAccount}
-              linkedUsernames={settings.linked_usernames}
+              linkedUsernames={isDemoMode ? { anilist: '', kitsu: '', mal: '' } : settings.linked_usernames}
               onLinkedUsernamesChange={(newUsernames) => updateSetting('linked_usernames', newUsernames)}
               theme={settings.theme}
               onThemeChange={(newTheme) => updateSetting('theme', newTheme)}
-              onLogout={handleLogout}
+              isDemoMode={isDemoMode}
+              onExitDemo={handleExitDemo}
+              onLogout={isDemoMode ? handleExitDemo : handleLogout}
               onClearLocalData={handleClearLocalData}
               onRefresh={handleRefresh}
               onSwitchAccount={(nextUser, nextProvider) => handleLogin(nextUser, nextProvider)}
