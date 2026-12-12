@@ -1,3 +1,5 @@
+import fs from 'node:fs'
+import path from 'node:path'
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent, within } from '@testing-library/react'
 import AnimeCard from './AnimeCard.jsx'
@@ -581,6 +583,33 @@ describe('AnimeCard', () => {
     }
     render(<AnimeCard anime={anime} />)
     expect(screen.getByText(/Porque você amou Demon Slayer \(★ 10\.0\) · 3 obras/i)).toBeInTheDocument()
+  })
+
+  it('uses theme tokens without hardcoded oklch colors or light-theme overrides in AnimeCard.module.css', () => {
+    const css = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/components/AnimeCard.module.css'),
+      'utf8'
+    )
+
+    expect(css).not.toMatch(/oklch\(/)
+    expect(css).not.toMatch(/\[data-theme="light"\]/)
+
+    const selectors = [
+      '\\.anime-card__subtitle',
+      '\\.anime-card__meta',
+      '\\.anime-card__genre-pill',
+      '\\.anime-card__reason-text',
+      '\\.franchise-pill-btn',
+      '\\.anime-card__similar-btn',
+      '\\.anime-card__similarity-badge',
+    ]
+
+    for (const selector of selectors) {
+      const match = css.match(new RegExp(`${selector}\\s*\\{([^}]*)\\}`))
+      expect(match, `Missing selector ${selector}`).not.toBeNull()
+      expect(match[1]).toContain('var(--')
+      expect(match[1]).not.toMatch(/#[0-9a-fA-F]{3,8}|oklch\(/)
+    }
   })
 })
 

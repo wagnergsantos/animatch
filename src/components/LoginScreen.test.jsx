@@ -1,3 +1,5 @@
+import fs from 'node:fs'
+import path from 'node:path'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import LoginScreen from './LoginScreen.jsx'
@@ -269,6 +271,26 @@ describe('LoginScreen', () => {
     fireEvent.change(select, { target: { value: 'en' } })
     expect(onLanguageChange).toHaveBeenCalledWith('en')
     expect(localStorage.getItem('animatch_lang')).toBe('en')
+  })
+
+  it('uses theme tokens without hardcoded oklch colors in LoginScreen.module.css FAQ and landing styles', () => {
+    const css = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/components/LoginScreen.module.css'),
+      'utf8'
+    )
+
+    expect(css).not.toMatch(/oklch\(/)
+
+    const faqOpenMatch = css.match(/\.faq-item\[open\]\s*\{([^}]*)\}/)
+    expect(faqOpenMatch).not.toBeNull()
+    expect(faqOpenMatch[1]).toContain('var(--surface-2)')
+    expect(faqOpenMatch[1]).toContain('var(--color-primary)')
+    expect(faqOpenMatch[1]).not.toMatch(/#[0-9a-fA-F]{3,8}|oklch\(/)
+
+    const faqAnswerMatch = css.match(/\.faq-answer\s*\{([^}]*)\}/)
+    expect(faqAnswerMatch).not.toBeNull()
+    expect(faqAnswerMatch[1]).toContain('var(--color-muted)')
+    expect(faqAnswerMatch[1]).not.toMatch(/#[0-9a-fA-F]{3,8}|oklch\(/)
   })
 })
 
