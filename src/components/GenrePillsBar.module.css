@@ -37,7 +37,7 @@
 }
 
 .genre-pill-tab:hover {
-  color: var(--color-text, #f1f5f9);
+  color: var(--color-ink);
   border-color: var(--color-primary, #0ea5e9);
   background: var(--surface-2, #181d26);
 }

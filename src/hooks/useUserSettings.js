@@ -2,6 +2,13 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { supabaseClient } from '../supabase'
 import { STORAGE_KEYS } from '../lib/storageKeys.js'
+import {
+  DEFAULT_THEME,
+  getSystemDefaultTheme,
+  isKnownOrLegacyTheme,
+  resolveThemeId,
+  writeThemeMirror,
+} from '../lib/theme.js'
 
 export const DEFAULT_SETTINGS = {
   default_provider: 'anilist',
@@ -11,7 +18,7 @@ export const DEFAULT_SETTINGS = {
     mal: '',
   },
   language: 'pt-BR',
-  theme: 'dark',
+  theme: DEFAULT_THEME,
   title_pref: 'english',
   subscriptions: ['Crunchyroll', 'Netflix'],
   streaming_boost: false,
@@ -23,9 +30,13 @@ export const MAX_SETTINGS_PAYLOAD_BYTES = 65536 // 64 KB
 
 function mergeSettings(base, incoming) {
   if (!incoming) return { ...base }
+  const normalizedIncoming =
+    Object.prototype.hasOwnProperty.call(incoming, 'theme')
+      ? { ...incoming, theme: resolveThemeId(incoming.theme) }
+      : incoming
   return {
     ...base,
-    ...incoming,
+    ...normalizedIncoming,
     linked_usernames: {
       ...(base?.linked_usernames || {}),
       ...(incoming?.linked_usernames || {}),
@@ -39,11 +50,35 @@ function loadInitialSettings() {
     return DEFAULT_SETTINGS
   }
   try {
-    const raw = window.localStorage.getItem(SETTINGS_STORAGE_KEY)
-    if (raw) {
-      const parsed = JSON.parse(raw)
-      return mergeSettings(DEFAULT_SETTINGS, parsed)
+    const rawSettings = window.localStorage.getItem(SETTINGS_STORAGE_KEY)
+    const rawThemeMirror = window.localStorage.getItem(STORAGE_KEYS.THEME)
+    const parsed = rawSettings ? JSON.parse(rawSettings) : null
+
+    let resolvedTheme
+    if (isKnownOrLegacyTheme(rawThemeMirror)) {
+      resolvedTheme = resolveThemeId(rawThemeMirror)
+    } else if (isKnownOrLegacyTheme(parsed?.theme)) {
+      resolvedTheme = resolveThemeId(parsed.theme)
+    } else {
+      resolvedTheme = getSystemDefaultTheme()
     }
+
+    const merged = {
+      ...mergeSettings(DEFAULT_SETTINGS, parsed),
+      theme: resolvedTheme,
+    }
+
+    const needsPersist =
+      !parsed ||
+      parsed.theme !== resolvedTheme ||
+      rawThemeMirror !== resolvedTheme
+
+    if (needsPersist) {
+      saveToLocalStorage(merged)
+      writeThemeMirror(resolvedTheme)
+    }
+
+    return merged
   } catch (err) {
     console.warn('[useUserSettings] Error loading settings from localStorage:', err)
   }

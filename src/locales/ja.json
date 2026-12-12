@@ -74,9 +74,8 @@
       "ja": "日本語"
     },
     "theme": "テーマ",
-    "theme_light": "ライト",
-    "theme_dark": "ダーク",
-    "theme_system": "システム",
+    "theme_group_dark": "ダーク",
+    "theme_group_light": "ライト",
     "titleLanguage": "アニメタイトル表示",
     "titleLanguage_english": "英語（サブ：ローマ字）",
     "titleLanguage_romaji": "ローマ字（サブ：英語）",
@@ -630,5 +629,16 @@
     "message": "予期しないエラーが発生しました。ページを再読み込みしてみてください。",
     "details": "技術的詳細",
     "reload": "ページを再読み込み"
+  },
+  "themes": {
+    "nautical-dark": {
+      "name": "ノーティカル（ダーク）"
+    },
+    "nautical-light": {
+      "name": "ノーティカル（ライト）"
+    },
+    "abyss-dark": {
+      "name": "アビス（OLED）"
+    }
   }
 }

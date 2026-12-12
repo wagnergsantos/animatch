@@ -2,6 +2,7 @@ import React from 'react'
 import { renderHook, act, waitFor } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { useUserSettings, DEFAULT_SETTINGS, SETTINGS_STORAGE_KEY } from './useUserSettings'
+import { STORAGE_KEYS } from '../lib/storageKeys.js'
 import * as authModule from '../auth/AuthContext'
 import { supabaseClient } from '../supabase'
 
@@ -69,22 +70,55 @@ describe('useUserSettings', () => {
       const { result } = renderHook(() => useUserSettings())
 
       expect(result.current.settings.default_provider).toBe('kitsu')
-      expect(result.current.settings.theme).toBe('light')
+      expect(result.current.settings.theme).toBe('nautical-light')
       expect(result.current.settings.linked_usernames.kitsu).toBe('kitsuUser')
       expect(result.current.settings.linked_usernames.anilist).toBe('')
       expect(result.current.settings.language).toBe('pt-BR')
+    })
+
+    it('migrates legacy dark, light and system themes and persists canonical id', () => {
+      window.localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ theme: 'dark' }))
+      const { result: darkRes } = renderHook(() => useUserSettings())
+      expect(darkRes.current.settings.theme).toBe('nautical-dark')
+      expect(window.localStorage.getItem(STORAGE_KEYS.THEME)).toBe('nautical-dark')
+
+      window.localStorage.clear()
+      window.localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ theme: 'light' }))
+      const { result: lightRes } = renderHook(() => useUserSettings())
+      expect(lightRes.current.settings.theme).toBe('nautical-light')
+      expect(window.localStorage.getItem(STORAGE_KEYS.THEME)).toBe('nautical-light')
+
+      window.localStorage.clear()
+      const origMatchMedia = window.matchMedia
+      window.matchMedia = vi.fn().mockReturnValue({ matches: true })
+      window.localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ theme: 'system' }))
+      const { result: sysRes } = renderHook(() => useUserSettings())
+      expect(sysRes.current.settings.theme).toBe('nautical-light')
+      expect(window.localStorage.getItem(STORAGE_KEYS.THEME)).toBe('nautical-light')
+      window.matchMedia = origMatchMedia
+    })
+
+    it('gives precedence to animatch_theme for visitors who only have legacy mirror saved', () => {
+      window.localStorage.setItem(STORAGE_KEYS.THEME, 'light')
+      window.localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ theme: 'dark' }))
+
+      const { result } = renderHook(() => useUserSettings())
+      expect(result.current.settings.theme).toBe('nautical-light')
+      const stored = JSON.parse(window.localStorage.getItem(SETTINGS_STORAGE_KEY))
+      expect(stored.theme).toBe('nautical-light')
+      expect(window.localStorage.getItem(STORAGE_KEYS.THEME)).toBe('nautical-light')
     })
 
     it('updates single setting and persists immediately to localStorage', () => {
       const { result } = renderHook(() => useUserSettings())
 
       act(() => {
-        result.current.updateSetting('theme', 'light')
+        result.current.updateSetting('theme', 'nautical-light')
       })
 
-      expect(result.current.settings.theme).toBe('light')
+      expect(result.current.settings.theme).toBe('nautical-light')
       const stored = JSON.parse(window.localStorage.getItem(SETTINGS_STORAGE_KEY))
-      expect(stored.theme).toBe('light')
+      expect(stored.theme).toBe('nautical-light')
       expect(result.current.syncStatus).toBe('idle')
       expect(supabaseClient.from).not.toHaveBeenCalled()
     })
@@ -128,7 +162,7 @@ describe('useUserSettings', () => {
       })
 
       expect(result.current.settings.default_provider).toBe('mal')
-      expect(result.current.settings.theme).toBe('light')
+      expect(result.current.settings.theme).toBe('nautical-light')
       expect(result.current.settings.linked_usernames.mal).toBe('malMaster')
       expect(result.current.isLoggedIn).toBe(true)
 
@@ -192,10 +226,10 @@ describe('useUserSettings', () => {
       })
 
       act(() => {
-        result.current.updateSetting('theme', 'light')
+        result.current.updateSetting('theme', 'nautical-light')
       })
 
-      expect(result.current.settings.theme).toBe('light')
+      expect(result.current.settings.theme).toBe('nautical-light')
       expect(result.current.syncStatus).toBe('syncing')
       expect(mockSupabaseUpsert).not.toHaveBeenCalled()
 
@@ -207,7 +241,7 @@ describe('useUserSettings', () => {
       expect(mockSupabaseUpsert).toHaveBeenCalledWith(
         expect.objectContaining({
           user_id: 'user-debounce',
-          settings: expect.objectContaining({ theme: 'light' }),
+          settings: expect.objectContaining({ theme: 'nautical-light' }),
         })
       )
     })
@@ -227,7 +261,7 @@ describe('useUserSettings', () => {
       })
 
       act(() => {
-        result.current.updateSetting('theme', 'light')
+        result.current.updateSetting('theme', 'nautical-light')
         result.current.updateSetting('language', 'ja')
         result.current.updateSetting('streaming_boost', true)
       })
@@ -241,7 +275,7 @@ describe('useUserSettings', () => {
         expect.objectContaining({
           user_id: 'user-rapid',
           settings: expect.objectContaining({
-            theme: 'light',
+            theme: 'nautical-light',
             language: 'ja',
             streaming_boost: true,
           }),
@@ -264,7 +298,7 @@ describe('useUserSettings', () => {
       })
 
       act(() => {
-        result.current.updateSetting('theme', 'light')
+        result.current.updateSetting('theme', 'nautical-light')
       })
 
       await waitFor(() => {
@@ -272,7 +306,7 @@ describe('useUserSettings', () => {
       })
 
       // Local state is preserved
-      expect(result.current.settings.theme).toBe('light')
+      expect(result.current.settings.theme).toBe('nautical-light')
     })
 
     it('sets syncStatus to offline if navigator is offline', async () => {
@@ -288,11 +322,11 @@ describe('useUserSettings', () => {
       })
 
       act(() => {
-        result.current.updateSetting('theme', 'light')
+        result.current.updateSetting('theme', 'nautical-light')
       })
 
       expect(result.current.syncStatus).toBe('offline')
-      expect(result.current.settings.theme).toBe('light')
+      expect(result.current.settings.theme).toBe('nautical-light')
 
       Object.defineProperty(navigator, 'onLine', { value: originalOnLine, configurable: true })
     })

@@ -47,7 +47,7 @@
 .as-pill-btn {
   background: var(--surface-2, #181d26);
   border: 1px solid var(--color-border, #262c38);
-  color: var(--color-text, #f1f5f9);
+  color: var(--color-ink);
   border-radius: 999px;
   padding: 5px 12px;
   font-size: 12px;
@@ -100,7 +100,7 @@
 }
 
 .as-reset-btn:hover {
-  color: var(--color-danger, #ef4444);
+  color: var(--color-error);
 }
 
 @media (hover: none), (pointer: coarse) {

@@ -6,7 +6,8 @@ import { deleteCloudAnimeList } from '../cache/cloudListSync.js'
 import { clearAllLocalData, readIdbCache, buildProviderCacheKey } from '../cache/idbCache.js'
 import { deleteOwnAccount } from '../auth/session.js'
 import { STORAGE_KEYS } from '../lib/storageKeys.js'
-import { applyThemeToDocument } from '../lib/theme.js'
+import { DEFAULT_THEME } from '../lib/theme.js'
+import ThemePicker from './ThemePicker.jsx'
 import styles from './SettingsPage.module.css'
 
 const LANG_OPTIONS = [
@@ -36,33 +37,6 @@ function SpinnerIcon({ size = 14 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ verticalAlign: 'middle', marginRight: '5px' }}>
       <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
-    </svg>
-  )
-}
-
-function SunIcon({ size = 14 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ verticalAlign: 'middle', marginRight: '5px' }}>
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-    </svg>
-  )
-}
-
-function MoonIcon({ size = 14 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ verticalAlign: 'middle', marginRight: '5px' }}>
-      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-    </svg>
-  )
-}
-
-function MonitorIcon({ size = 14 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ verticalAlign: 'middle', marginRight: '5px' }}>
-      <rect width="20" height="14" x="2" y="3" rx="2" />
-      <line x1="8" x2="16" y1="21" y2="21" />
-      <line x1="12" x2="12" y1="17" y2="21" />
     </svg>
   )
 }
@@ -145,6 +119,8 @@ export default function SettingsPage({
   onClearLocalData,
   username = '',
   provider = 'anilist',
+  theme = DEFAULT_THEME,
+  onThemeChange,
 }) {
   const { t, i18n } = useTranslation()
   const [confirmingDeleteAccount, setConfirmingDeleteAccount] = useState(false)
@@ -196,29 +172,7 @@ export default function SettingsPage({
     }
   }, [linkedUsernames, loadingProviders])
 
-  const [themeMode, setThemeMode] = useState(() => {
-    if (typeof window !== 'undefined' && window.localStorage) {
-      const saved = localStorage.getItem(STORAGE_KEYS.THEME)
-      if (saved) return saved
-    }
-    return 'dark'
-  })
-
   const currentLang = i18n.language || 'pt-BR'
-
-  useEffect(() => {
-    applyThemeToDocument(themeMode)
-    if (typeof window !== 'undefined' && window.localStorage) {
-      localStorage.setItem(STORAGE_KEYS.THEME, themeMode)
-    }
-
-    if (themeMode === 'system' && typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
-      const mq = window.matchMedia('(prefers-color-scheme: light)')
-      const handler = () => applyThemeToDocument('system')
-      mq.addEventListener('change', handler)
-      return () => mq.removeEventListener('change', handler)
-    }
-  }, [themeMode])
 
   const changeLanguage = (lng) => {
     i18n.changeLanguage(lng)
@@ -636,42 +590,15 @@ export default function SettingsPage({
         </div>
 
         <div className={styles['settings-page__ui-grid']}>
-          <div className={styles['settings-page__field']}>
-            <label className={styles['settings-page__field-label']}>
+          <div className={`${styles['settings-page__field']} ${styles['settings-page__field--full']}`}>
+            <span className={styles['settings-page__field-label']}>
               {t('settings.theme', { defaultValue: 'Tema' })}
-            </label>
-            <div className={styles['settings-page__segmented-control']} role="radiogroup" aria-label={t('settings.theme', 'Tema')}>
-              <button
-                type="button"
-                role="radio"
-                aria-checked={themeMode === 'light'}
-                className={`${styles['settings-page__segment-btn']} ${themeMode === 'light' ? styles['settings-page__segment-btn--active'] : ''}`}
-                onClick={() => setThemeMode('light')}
-              >
-                <SunIcon />
-                {t('settings.theme_light', 'Claro')}
-              </button>
-              <button
-                type="button"
-                role="radio"
-                aria-checked={themeMode === 'dark'}
-                className={`${styles['settings-page__segment-btn']} ${themeMode === 'dark' ? styles['settings-page__segment-btn--active'] : ''}`}
-                onClick={() => setThemeMode('dark')}
-              >
-                <MoonIcon />
-                {t('settings.theme_dark', 'Escuro')}
-              </button>
-              <button
-                type="button"
-                role="radio"
-                aria-checked={themeMode === 'system'}
-                className={`${styles['settings-page__segment-btn']} ${themeMode === 'system' ? styles['settings-page__segment-btn--active'] : ''}`}
-                onClick={() => setThemeMode('system')}
-              >
-                <MonitorIcon />
-                {t('settings.theme_system', 'Sistema')}
-              </button>
-            </div>
+            </span>
+            <ThemePicker
+              value={theme}
+              onChange={(nextTheme) => onThemeChange?.(nextTheme)}
+              variant="grid"
+            />
           </div>
 
           <div className={styles['settings-page__field']}>
@@ -780,7 +707,7 @@ export default function SettingsPage({
       {/* Seção 6: Zona de risco */}
       <section className={`${styles['settings-page__card']} ${styles['settings-page__card--danger']}`} aria-labelledby="settings-danger-title">
         <div className={styles['settings-page__card-header']}>
-          <h2 id="settings-danger-title" className={styles['settings-page__card-title']} style={{ color: 'var(--color-danger, #ef4444)' }}>
+          <h2 id="settings-danger-title" className={styles['settings-page__card-title']} style={{ color: 'var(--color-error)' }}>
             <span aria-hidden="true" style={{ display: 'inline-flex', verticalAlign: 'middle', marginRight: '6px' }}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
@@ -819,7 +746,7 @@ export default function SettingsPage({
           <div className={styles['settings-page__danger-item']} style={{ flexDirection: 'column', alignItems: 'stretch' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--space-4)', flexWrap: 'wrap' }}>
               <div className={styles['settings-page__danger-info']}>
-                <span className={styles['settings-page__danger-title']} style={{ color: 'var(--color-danger, #ef4444)' }}>
+                <span className={styles['settings-page__danger-title']} style={{ color: 'var(--color-error)' }}>
                   {t('settings.deleteCloudAccount', { defaultValue: 'Excluir minha conta e dados da nuvem' })}
                 </span>
                 <span className={styles['settings-page__danger-desc']}>
@@ -850,7 +777,7 @@ export default function SettingsPage({
                     {t('settings.deleteAccountFailed', { defaultValue: 'Não foi possível excluir a conta. Tente novamente.' })}
                   </div>
                 )}
-                <span style={{ fontSize: 'var(--text-xs)', color: 'var(--color-danger, #ef4444)', fontWeight: 600 }}>
+                <span style={{ fontSize: 'var(--text-xs)', color: 'var(--color-error)', fontWeight: 600 }}>
                   {t('settings.deleteCloudAccountConfirmPrompt', { defaultValue: 'Tem certeza? Esta ação é irreversível.' })}
                 </span>
                 <label style={{ fontSize: 'var(--text-xs)', color: 'var(--text-2)' }} htmlFor="delete-account-input">

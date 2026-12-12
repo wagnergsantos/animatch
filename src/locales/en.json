@@ -74,9 +74,8 @@
       "ja": "日本語"
     },
     "theme": "Theme",
-    "theme_light": "Light",
-    "theme_dark": "Dark",
-    "theme_system": "System",
+    "theme_group_dark": "Dark",
+    "theme_group_light": "Light",
     "titleLanguage": "Anime Titles",
     "titleLanguage_english": "English (Romaji secondary)",
     "titleLanguage_romaji": "Romaji (English secondary)",
@@ -618,5 +617,16 @@
     "message": "An unexpected error occurred. Please try reloading the page.",
     "details": "Technical details",
     "reload": "Reload page"
+  },
+  "themes": {
+    "nautical-dark": {
+      "name": "Nautical Dark"
+    },
+    "nautical-light": {
+      "name": "Nautical Light"
+    },
+    "abyss-dark": {
+      "name": "Abyss (OLED)"
+    }
   }
 }

@@ -7,9 +7,7 @@
 }
 
 :root,
-html[data-theme="dark"] {
-  color-scheme: dark;
-
+[data-palette="nautical-dark"] {
   /* 60% — Superfícies e estrutura */
   --color-bg: #0e1a2b;
   --color-surface: #16253b;
@@ -27,45 +25,9 @@ html[data-theme="dark"] {
   --color-accent-text: #ffc83d;
 
   /* Semânticas */
-  --color-error: oklch(0.63 0.20 25);
-  --color-success: oklch(0.72 0.17 155);
-  --color-warning: oklch(0.80 0.15 85);
-
-  /* Match Tier Tokens (WCAG AA) */
-  --match-tier-top: #10b981;
-  --match-tier-top-bg: rgba(16, 185, 129, 0.14);
-  --match-tier-top-border: rgba(16, 185, 129, 0.35);
-  --match-tier-high: #0ea5e9;
-  --match-tier-high-bg: rgba(14, 165, 233, 0.14);
-  --match-tier-high-border: rgba(14, 165, 233, 0.35);
-  --match-tier-mid: #f59e0b;
-  --match-tier-mid-bg: rgba(245, 158, 11, 0.14);
-  --match-tier-mid-border: rgba(245, 158, 11, 0.35);
-
-  /* Franchise & Indigo Tokens */
-  --indigo: #818cf8;
-  --indigo-bg: rgba(99, 102, 241, 0.14);
-  --indigo-border: rgba(99, 102, 241, 0.4);
-
-  /* Subscription / Streaming Tokens */
-  --subscription-badge: #a5b4fc;
-  --subscription-badge-bg: rgba(99, 102, 241, 0.16);
-  --subscription-badge-border: rgba(165, 180, 252, 0.4);
-  --subscription-badge-solid: #4338ca;
-
-  /* Floating & Example Badge Tokens (WCAG AA opaque backgrounds) */
-  --badge-acclaimed-bg: #eab308;
-  --badge-acclaimed-border: #facc15;
-  --badge-acclaimed-fg: #1c1917;
-  --badge-personal-bet-bg: #db2777;
-  --badge-personal-bet-border: #f472b6;
-  --badge-personal-bet-fg: #ffffff;
-  --badge-consensus-bg: #dc2626;
-  --badge-consensus-border: #f87171;
-  --badge-consensus-fg: #ffffff;
-  --badge-discovery-bg: #0f766e;
-  --badge-discovery-border: #2dd4bf;
-  --badge-discovery-fg: #ffffff;
+  --color-error: #f26b6b;
+  --color-success: #2ec47a;
+  --color-warning: #e8b931;
 
   /* Derived */
   --color-border: #243854;
@@ -125,9 +87,89 @@ html[data-theme="dark"] {
   --z-toast: 500;
 }
 
-html[data-theme="light"] {
-  color-scheme: light;
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
 
+  /* Match Tier Tokens (WCAG AA) */
+  --match-tier-top: #10b981;
+  --match-tier-top-bg: rgba(16, 185, 129, 0.14);
+  --match-tier-top-border: rgba(16, 185, 129, 0.35);
+  --match-tier-high: #0ea5e9;
+  --match-tier-high-bg: rgba(14, 165, 233, 0.14);
+  --match-tier-high-border: rgba(14, 165, 233, 0.35);
+  --match-tier-mid: #f59e0b;
+  --match-tier-mid-bg: rgba(245, 158, 11, 0.14);
+  --match-tier-mid-border: rgba(245, 158, 11, 0.35);
+
+  /* Franchise & Indigo Tokens */
+  --indigo: #818cf8;
+  --indigo-bg: rgba(99, 102, 241, 0.14);
+  --indigo-border: rgba(99, 102, 241, 0.4);
+
+  /* Subscription / Streaming Tokens */
+  --subscription-badge: #a5b4fc;
+  --subscription-badge-bg: rgba(99, 102, 241, 0.16);
+  --subscription-badge-border: rgba(165, 180, 252, 0.4);
+  --subscription-badge-solid: #4338ca;
+
+  /* Floating & Example Badge Tokens (WCAG AA opaque backgrounds) */
+  --badge-acclaimed-bg: #eab308;
+  --badge-acclaimed-border: #facc15;
+  --badge-acclaimed-fg: #1c1917;
+  --badge-personal-bet-bg: #db2777;
+  --badge-personal-bet-border: #f472b6;
+  --badge-personal-bet-fg: #ffffff;
+  --badge-consensus-bg: #dc2626;
+  --badge-consensus-border: #f87171;
+  --badge-consensus-fg: #ffffff;
+  --badge-discovery-bg: #0f766e;
+  --badge-discovery-border: #2dd4bf;
+  --badge-discovery-fg: #ffffff;
+}
+
+[data-palette="abyss-dark"] {
+  /* 60% — Superfícies e estrutura (OLED) */
+  --color-bg: #020202;
+  --color-surface: #07090b;
+
+  /* 30% — Tipografia e navegação */
+  --color-primary: #00bcbc;
+  --color-primary-ink: #020202;
+  --color-ink: #e5e8eb;
+  --color-muted: #7e8183;
+
+  /* 10% — Acentos */
+  --color-accent: #d79628;
+  --color-accent-hover: #eba941;
+  --color-accent-ink: #020202;
+  --color-accent-text: #d79628;
+
+  /* Semânticas */
+  --color-error: #e94646;
+  --color-success: #22c373;
+  --color-warning: #eab532;
+
+  /* Derived */
+  --color-border: #141618;
+  --color-border-strong: #5b5e60;
+  --color-primary-hover: #00d1d2;
+  --color-primary-active: #00a7a7;
+  --color-primary-glow: rgb(0 188 188 / 0.15);
+  --color-primary-badge-bg: rgb(0 188 188 / 0.12);
+
+  /* Aliases */
+  --surface-1: var(--color-bg);
+  --surface-2: var(--color-surface);
+  --surface-3: var(--color-border);
+  --text-1: var(--color-ink);
+  --text-2: var(--color-muted);
+  --text-primary: var(--color-ink);
+  --text-secondary: var(--color-muted);
+  --accent: var(--color-accent);
+}
+
+[data-palette="nautical-light"] {
   /* 60% — Superfícies e estrutura */
   --color-bg: #e9f1f5;
   --color-surface: #ffffff;
@@ -145,9 +187,31 @@ html[data-theme="light"] {
   --color-accent-text: #8a5a00;
 
   /* Semânticas */
-  --color-error: oklch(0.55 0.22 25);
-  --color-success: oklch(0.55 0.18 155);
-  --color-warning: oklch(0.65 0.16 85);
+  --color-error: #c81e2b;
+  --color-success: #0d7a47;
+  --color-warning: #7e5e00;
+
+  /* Derived */
+  --color-border: #cfdbe3;
+  --color-border-strong: #6f8499;
+  --color-primary-hover: #154360;
+  --color-primary-active: #10354f;
+  --color-primary-glow: rgb(27 82 118 / 0.15);
+  --color-primary-badge-bg: rgb(27 82 118 / 0.12);
+
+  /* Aliases */
+  --surface-1: var(--color-bg);
+  --surface-2: var(--color-surface);
+  --surface-3: var(--color-border);
+  --text-1: var(--color-ink);
+  --text-2: var(--color-muted);
+  --text-primary: var(--color-ink);
+  --text-secondary: var(--color-muted);
+  --accent: var(--color-accent);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
 
   /* Match Tier Tokens (WCAG AA) */
   --match-tier-top: #059669;
@@ -184,22 +248,6 @@ html[data-theme="light"] {
   --badge-discovery-bg: #0f766e;
   --badge-discovery-border: #2dd4bf;
   --badge-discovery-fg: #ffffff;
-
-  --color-border: #cfdbe3;
-  --color-border-strong: #6f8499;
-  --color-primary-hover: #154360;
-  --color-primary-active: #10354f;
-  --color-primary-glow: rgb(27 82 118 / 0.15);
-  --color-primary-badge-bg: rgb(27 82 118 / 0.12);
-
-  --surface-1: var(--color-bg);
-  --surface-2: var(--color-surface);
-  --surface-3: var(--color-border);
-  --text-1: var(--color-ink);
-  --text-2: var(--color-muted);
-  --text-primary: var(--color-ink);
-  --text-secondary: var(--color-muted);
-  --accent: var(--color-accent);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -202,4 +202,29 @@ test.describe('Fluxos críticos do Animatch', () => {
     await expect(page.getByRole('alert')).toBeVisible({ timeout: 10000 })
     await expect(page.getByLabel('Username do AniList')).toBeVisible()
   })
+
+  test('troca de tema em Configurações e persistência após reload sem flash', async ({ page }) => {
+    await mockAnilistSuccess(page)
+    await page.goto('/')
+
+    await page.getByLabel('Username do AniList').fill('e2euser')
+    await page.getByRole('button', { name: /gerar recomendações/i }).click()
+    await expect(page.getByText('e2euser')).toBeVisible({ timeout: 10000 })
+
+    // Abre Configurações e seleciona Abissal (OLED)
+    await page.getByRole('button', { name: /configurações/i }).click()
+    await page.getByTestId('theme-option-abyss-dark').click()
+
+    await expect(page.locator('html')).toHaveAttribute('data-palette', 'abyss-dark')
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+
+    // Troca para Náutica Claro e recarrega a página
+    await page.getByTestId('theme-option-nautical-light').click()
+    await expect(page.locator('html')).toHaveAttribute('data-palette', 'nautical-light')
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+
+    await page.reload()
+    await expect(page.locator('html')).toHaveAttribute('data-palette', 'nautical-light')
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  })
 })

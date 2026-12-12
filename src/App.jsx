@@ -6,7 +6,7 @@ import { useAsyncAction } from './hooks/useAsyncAction.js'
 import { AuthContext, AuthProvider, useAuth } from './auth/AuthContext.jsx'
 import useUserSettings from './hooks/useUserSettings.js'
 import { STORAGE_KEYS } from './lib/storageKeys.js'
-import { applyThemeToDocument } from './lib/theme.js'
+import { applyThemeToDocument, writeThemeMirror } from './lib/theme.js'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 
 // Lazy-loaded components (code-split)
@@ -72,10 +72,8 @@ export function AppContent() {
   // Sync theme to DOM
   useEffect(() => {
     if (settings?.theme) {
-      applyThemeToDocument(settings.theme)
-      try {
-        localStorage.setItem(STORAGE_KEYS.THEME, settings.theme)
-      } catch {}
+      const resolved = applyThemeToDocument(settings.theme)
+      writeThemeMirror(resolved)
     }
   }, [settings?.theme])
 
@@ -335,6 +333,8 @@ export function AppContent() {
               onSignOut={handleSignOut}
               linkedUsernames={settings?.linked_usernames}
               onLanguageChange={(newLang) => updateSetting('language', newLang)}
+              theme={settings?.theme}
+              onThemeChange={(newTheme) => updateSetting('theme', newTheme)}
             />
           </Suspense>
         )}
@@ -361,6 +361,8 @@ export function AppContent() {
               onDeleteAccount={deleteAccount}
               linkedUsernames={settings.linked_usernames}
               onLinkedUsernamesChange={(newUsernames) => updateSetting('linked_usernames', newUsernames)}
+              theme={settings.theme}
+              onThemeChange={(newTheme) => updateSetting('theme', newTheme)}
               onLogout={handleLogout}
               onClearLocalData={handleClearLocalData}
               onRefresh={handleRefresh}

@@ -79,6 +79,8 @@ export default function Dashboard({
   onDeleteAccount,
   linkedUsernames = { anilist: '', kitsu: '', mal: '' },
   onLinkedUsernamesChange,
+  theme,
+  onThemeChange,
 }) {
   const { t } = useTranslation()
   const [activeTab, setActiveTab] = useState('recommendations')
@@ -751,6 +753,8 @@ export default function Dashboard({
             onDeleteAccount={onDeleteAccount}
             linkedUsernames={linkedUsernames}
             onLinkedUsernamesChange={onLinkedUsernamesChange}
+            theme={theme}
+            onThemeChange={onThemeChange}
           />
         )}
       </main>

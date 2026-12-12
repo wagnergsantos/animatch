@@ -74,9 +74,8 @@
       "ja": "日本語"
     },
     "theme": "Tema",
-    "theme_light": "Claro",
-    "theme_dark": "Escuro",
-    "theme_system": "Sistema",
+    "theme_group_dark": "Escuros",
+    "theme_group_light": "Claros",
     "titleLanguage": "Título dos Animes",
     "titleLanguage_english": "Inglês (Romaji secundário)",
     "titleLanguage_romaji": "Romaji (Inglês secundário)",
@@ -618,5 +617,16 @@
     "message": "Ocorreu um erro inesperado. Tente recarregar a página.",
     "details": "Detalhes técnicos",
     "reload": "Recarregar página"
+  },
+  "themes": {
+    "nautical-dark": {
+      "name": "Náutica Escuro"
+    },
+    "nautical-light": {
+      "name": "Náutica Claro"
+    },
+    "abyss-dark": {
+      "name": "Abissal (OLED)"
+    }
   }
 }

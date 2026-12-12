@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import ThemeToggle from './ThemeToggle.jsx'
+import ThemePicker from './ThemePicker.jsx'
 import { useTranslation } from 'react-i18next'
 import useLocalStorage from '../hooks/useLocalStorage.js'
 import { STORAGE_KEYS } from '../lib/storageKeys.js'
@@ -26,6 +26,8 @@ export default function LoginScreen({
   onSignOut,
   linkedUsernames = null,
   onLanguageChange,
+  theme,
+  onThemeChange,
 }) {
   const { t, i18n } = useTranslation()
   const [provider, setProvider] = useLocalStorage(STORAGE_KEYS.PROVIDER, 'anilist')
@@ -160,7 +162,7 @@ export default function LoginScreen({
             <option value="en">English</option>
             <option value="ja">日本語</option>
           </select>
-          <ThemeToggle />
+          <ThemePicker value={theme} onChange={onThemeChange} variant="compact" />
         </div>
       </header>
 

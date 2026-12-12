@@ -21,7 +21,7 @@
   padding: 6px 14px;
   border-radius: var(--radius-sm, 6px);
   cursor: pointer;
-  color: var(--color-text-muted, #94a3b8);
+  color: var(--color-muted);
   font-weight: 500;
   font-size: var(--text-sm, 0.875rem);
   transition: all 0.15s ease;
@@ -32,16 +32,16 @@
 }
 
 .seg-btn:hover {
-  color: var(--color-text-1, #f1f5f9);
+  color: var(--color-ink);
 }
 
 .seg-btn.active,
 .seg-btn[aria-selected="true"] {
-  background: var(--surface-2, #181d26);
-  color: var(--color-text-1, #f1f5f9);
-  border-color: var(--color-border, #262c38);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border-color: var(--color-border-strong);
   font-weight: 600;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
 }
 
 .seg-btn small {
@@ -59,7 +59,7 @@
 
 .season-notice {
   font-size: var(--text-xs, 0.75rem);
-  color: var(--color-text-muted, #94a3b8);
+  color: var(--color-muted);
   margin: var(--space-1, 0.25rem) 0 0;
 }
 
@@ -91,11 +91,11 @@
   gap: var(--space-2, 0.5rem);
   align-items: baseline;
   flex-wrap: wrap;
-  color: var(--color-text-1, #f1f5f9);
+  color: var(--color-ink);
 }
 
 .section-title small {
-  color: var(--color-text-muted, #94a3b8);
+  color: var(--color-muted);
   font-weight: 400;
   font-size: var(--text-xs, 0.75rem);
 }

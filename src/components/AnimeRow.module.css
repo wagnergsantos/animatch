@@ -57,7 +57,7 @@
   margin: 0;
   font-size: var(--text-base, 1rem);
   font-weight: 600;
-  color: var(--color-text-primary, #ffffff);
+  color: var(--color-ink);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -76,7 +76,7 @@
 
 .anime-row-reason-line {
   font-size: var(--text-xs, 0.75rem);
-  color: var(--color-text-secondary, #cbd5e1);
+  color: var(--color-muted);
   background: rgba(255, 255, 255, 0.04);
   padding: 2px 6px;
   border-radius: 4px;
@@ -104,9 +104,9 @@
 }
 
 .anime-row-score-badge--match {
-  background: rgba(59, 130, 246, 0.2);
-  color: var(--color-primary-light, #93c5fd);
-  border: 1px solid rgba(59, 130, 246, 0.4);
+  background: var(--color-primary-badge-bg);
+  color: var(--color-primary);
+  border: 1px solid var(--color-primary);
 }
 
 .anime-row-score-badge--community {
@@ -133,8 +133,8 @@
 }
 
 .anime-row-quick-btn:hover {
-  background: var(--color-surface-subtle, #334155);
-  color: var(--color-text-primary, #ffffff);
+  background: var(--surface-3);
+  color: var(--color-ink);
 }
 
 .anime-row-expand-btn {
@@ -152,7 +152,7 @@
 }
 
 .anime-row-expand-btn:hover {
-  color: var(--color-text-primary, #ffffff);
+  color: var(--color-ink);
 }
 
 .anime-row-expand-btn--open {
@@ -162,7 +162,7 @@
 .anime-row-body {
   border-top: 1px solid var(--color-border, #334155);
   padding: var(--space-4, 16px);
-  background: var(--color-surface-subtle, rgba(0, 0, 0, 0.15));
+  background: var(--color-bg);
   display: flex;
   flex-direction: column;
   gap: var(--space-3, 12px);
@@ -173,12 +173,12 @@
   margin: 0;
   font-size: var(--text-sm, 0.875rem);
   font-weight: 600;
-  color: var(--color-text-primary, #ffffff);
+  color: var(--color-ink);
 }
 
 .anime-row-synopsis {
   font-size: var(--text-sm, 0.875rem);
-  color: var(--color-text-secondary, #cbd5e1);
+  color: var(--color-muted);
   line-height: 1.5;
   margin: 0;
 }

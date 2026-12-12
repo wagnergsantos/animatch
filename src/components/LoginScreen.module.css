@@ -140,8 +140,8 @@
 }
 
 .cloud-signout-btn:hover {
-  color: var(--color-danger, #ef4444);
-  border-color: var(--color-danger, #ef4444);
+  color: var(--color-error);
+  border-color: var(--color-error);
 }
 
 /* 2. Hero Section: Chamada Expressiva + Destaque Ciano */

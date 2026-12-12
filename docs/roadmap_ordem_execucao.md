@@ -27,7 +27,7 @@
 | **Sprint 0a** | 08/12 – 09/12/2026 | Segurança pré-lançamento, confiabilidade e URL centralizada (`0.1`–`0.7`) | ✅ Concluída (`5c0a753`) |
 | **Sprint 0b** | 10/12 – 12/12/2026 | `0.8 PF A0` (baseline `vite preview`) + `0.9` saneamento documental | ✅ Concluída (`0.8` ✅, `0.9` ✅) |
 | **Sprint 1** | 13/12 – 21/12/2026 | Confiabilidade CSP (`#47`), cartão social (`og-image.jpg`), analytics (`1.3`), histórico de busca (`SE 4.3`), auditoria a11y (`1.6`) | ✅ Concluída (`ef4b1d1`–`6844ac7`) |
-| **Sprint 2** | 22/12/2026 – 02/01/2027 | Fundação + seletor de temas (`TH F1+F3+F4+5.1`) + onboarding/demo (condicional a spec até 22/12) | ⏳ Planejada |
+| **Sprint 2** | 22/12/2026 – 02/01/2027 | Fundação + seletor de temas (`TH F1+F3+F4+5.1`) + onboarding/demo (condicional a spec até 22/12) | 🔄 Em andamento (`2A-1` ✅) |
 | **Sprint 3** | 03/01 – 07/01/2027 | Go-live e smoke test no domínio próprio | ⏳ Planejada |
 | **Marco B1 (CF5)** | **até 21/12/2026** | Domínio próprio internacional ativo + WAF Rate Limiting | ⏳ Caminho crítico |
 
@@ -70,7 +70,7 @@
 
 | # | Item | Origem | Critério de aceite |
 |---|---|---|---|
-| 2A-1 | **TH F1 + F3 + F4 + 5.1**: fonte única `settings.theme`, `public/theme-init.js`, teste WCAG 2.2 AA no CI, `ThemePicker` em Configurações e `LoginScreen` + tema `abyss-dark` (OLED; contingência secundária: adiar `5.1` pós-lançamento se a janela de fim de ano apertar) | [roadmap-theme-selector.md](./roadmap-theme-selector.md) | Critérios "Pronto quando" das Fases 1, 3 e 4 (+ E2E Playwright) |
+| 2A-1 | **TH F1 + F3 + F4 + 5.1** ✅: fonte única `settings.theme`, `public/theme-init.js`, teste WCAG 2.2 AA no CI, `ThemePicker` em Configurações e `LoginScreen` + tema `abyss-dark` (OLED) | [roadmap-theme-selector.md](./roadmap-theme-selector.md) | Critérios "Pronto quando" das Fases 1, 3 e 4 (+ E2E Playwright) |
 | 2A-2 | **Onboarding/demo para visitante** (`#58`) — `[IDEIA]` até ter spec aprovada **antes de 22/12**; sem spec, sai da Sprint 2 | `#58` | Critério definido na spec |
 
 ### Sprint 3 — Go-Live (03/01 – 07/01/2027)

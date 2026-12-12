@@ -34,6 +34,8 @@ describe('SettingsPage', () => {
     onStreamingBoostChange: vi.fn(),
     titlePref: 'english',
     onTitlePrefChange: vi.fn(),
+    theme: 'nautical-dark',
+    onThemeChange: vi.fn(),
     onRefresh: vi.fn(),
     isLoading: false,
     onLogout: vi.fn(),
@@ -354,10 +356,14 @@ describe('SettingsPage', () => {
       expect(onTitlePrefChange).toHaveBeenCalledWith('romaji')
     })
 
-    it('renders theme switcher and language selector', () => {
-      render(<SettingsPage {...defaultProps} />)
+    it('renders theme picker and language selector and notifies on theme change', () => {
+      const onThemeChange = vi.fn()
+      render(<SettingsPage {...defaultProps} theme="nautical-dark" onThemeChange={onThemeChange} />)
       expect(screen.getByText(/^tema$/i)).toBeInTheDocument()
       expect(screen.getByLabelText(/idioma/i)).toBeInTheDocument()
+
+      fireEvent.click(screen.getByTestId('theme-option-abyss-dark'))
+      expect(onThemeChange).toHaveBeenCalledWith('abyss-dark')
     })
   })
 
