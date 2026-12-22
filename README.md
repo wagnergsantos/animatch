@@ -6,11 +6,13 @@
 
 <div align="center">
 
+![Version](https://img.shields.io/badge/version-v0.9.0-F97316?style=flat)
 [![CI](https://img.shields.io/github/actions/workflow/status/wagnergsantos/animatch/ci.yml?branch=master&style=flat&label=CI&logo=githubactions&logoColor=white)](https://github.com/wagnergsantos/animatch/actions/workflows/ci.yml)
 ![Providers](https://img.shields.io/badge/providers-AniList%20%7C%20Kitsu%20%7C%20MAL-2B3137?style=flat)
 ![UI Languages](https://img.shields.io/badge/UI-EN%20%7C%20PT--BR%20%7C%20JA-2B3137?style=flat)
 ![Platform](https://img.shields.io/badge/platform-Web%20SPA%20%7C%20PWA-2B3137?style=flat)
 ![Accessibility](https://img.shields.io/badge/a11y-WCAG%202.2%20AA-2B3137?style=flat)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-2B3137?style=flat)](./LICENSE)
 
 ![React 19](https://img.shields.io/badge/React-19-20232A?style=flat&logo=react&logoColor=61DAFB)
 ![Vite 5](https://img.shields.io/badge/Vite-5-20232A?style=flat&logo=vite&logoColor=646CFF)
@@ -191,4 +193,4 @@ Production serverless functions run exclusively as **Cloudflare Pages Functions*
 
 ## License
 
-Distributed under the MIT license. See `LICENSE` for more information.
+Distributed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**. See [LICENSE](./LICENSE) for more information.
