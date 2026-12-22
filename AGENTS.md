@@ -10,7 +10,7 @@ O **Animatch** é uma Single Page Application (SPA) para recomendação e análi
 
 - **Stack**: React 19 (`react`, `react-dom`), Vite 5, CSS Modules (`*.module.css`), plain JavaScript/JSX.
 - **Navegação & Telas**: SPA sem React Router. O controle de fluxo reside em `src/App.jsx` através do estado `screen` (`login`, `loading`, `dashboard`, `settings`, `statistics`) e gerenciamento de modais (`AnimeDetailModal`, `WrappedModal`, `AuthModal`, etc.).
-- **Backend & BaaS**: Supabase (PostgreSQL com RLS, Autenticação e Edge Functions) + Cloudflare Pages Functions.
+- **Backend & BaaS**: Supabase (PostgreSQL com RLS e Autenticação) + Cloudflare Pages Functions.
 
 ---
 
@@ -41,11 +41,10 @@ Para minimizar requisições a APIs externas e contornar rate limits:
 
 ---
 
-## 4. Integrações Externas & Edge Functions
+## 4. Integrações Externas & Cloudflare Pages Functions
 
-- **MyAnimeList (MAL)**: Devido a restrições de CORS da API do MAL, as chamadas obrigatoriamente passam por um proxy:
-  - Desenvolvimento/Supabase: `supabase/functions/mal-proxy/index.ts`
-  - Cloudflare Pages / Deploy: `functions/api/mal-proxy.ts`
+- **MyAnimeList (MAL)**: Devido a restrições de CORS da API do MAL, as chamadas passam exclusivamente pela Cloudflare Pages Function `functions/api/mal-proxy.ts` (secret `MAL_CLIENT_ID` configurado na Cloudflare).
+- **Tradução de sinopses**: Cloudflare Pages Function `functions/api/translate.ts` (Workers AI, apenas inglês → `pt-BR`).
 - **AniList**: GraphQL direto via client HTTP padrão.
 - **Kitsu**: REST API v3 com endpoints de paginação e filtros normalizados.
 

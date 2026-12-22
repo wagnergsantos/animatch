@@ -1,177 +1,194 @@
+<p align="center">
+  <strong>English</strong> | <a href="./README.pt-BR.md">Português</a> | <a href="./README.ja.md">日本語</a>
+</p>
+
 # AniMatch
 
-Uma aplicação web para recomendação personalizada e análise de histórico de animes, integrando múltiplos provedores (**AniList**, **Kitsu** e **MyAnimeList**). 
+<div align="center">
 
-O AniMatch resolve o clássico dilema da "paralisia de escolha" da sua lista: **ele analisa o seu histórico de obras concluídas e avaliadas para classificar e indicar exatamente qual anime da sua lista de planejados (*Plan to Watch / Planning*) você deve assistir a seguir**.
+[![CI](https://img.shields.io/github/actions/workflow/status/wagnergsantos/animatch/ci.yml?branch=master&style=flat&label=CI&logo=githubactions&logoColor=white)](https://github.com/wagnergsantos/animatch/actions/workflows/ci.yml)
+![Providers](https://img.shields.io/badge/providers-AniList%20%7C%20Kitsu%20%7C%20MAL-2B3137?style=flat)
+![UI Languages](https://img.shields.io/badge/UI-EN%20%7C%20PT--BR%20%7C%20JA-2B3137?style=flat)
+![Platform](https://img.shields.io/badge/platform-Web%20SPA%20%7C%20PWA-2B3137?style=flat)
+![Accessibility](https://img.shields.io/badge/a11y-WCAG%202.2%20AA-2B3137?style=flat)
 
-O sistema utiliza **modelos matemáticos e estatísticos determinísticos** (como inferência Bayesiana, análise de *lift* de frequência, similaridade de conteúdo e ensemble de scores) para prever títulos que combinam com seu perfil de gosto — sem uso de caixas-pretas ou inteligência artificial generativa.
+![React 19](https://img.shields.io/badge/React-19-20232A?style=flat&logo=react&logoColor=61DAFB)
+![Vite 5](https://img.shields.io/badge/Vite-5-20232A?style=flat&logo=vite&logoColor=646CFF)
+![Supabase Auth & RLS](https://img.shields.io/badge/Supabase-Auth%20%26%20RLS-20232A?style=flat&logo=supabase&logoColor=3ECF8E)
+![Cloudflare Pages & Workers AI](https://img.shields.io/badge/Cloudflare-Pages%20%26%20Workers%20AI-20232A?style=flat&logo=cloudflarepages&logoColor=F38020)
+
+[![Open AniMatch](https://img.shields.io/badge/OPEN%20ANIMATCH-WEB%20APP-F97316?style=for-the-badge&logo=googlechrome&logoColor=white)](https://animatch-app.pages.dev)
+[![Issues & Ideas](https://img.shields.io/badge/ISSUES%20%26%20IDEAS-GITHUB-24292F?style=for-the-badge&logo=github&logoColor=white)](https://github.com/wagnergsantos/animatch/issues)
+
+</div>
+
+A web application for personalized anime recommendations and watch history analysis, integrating multiple providers (**AniList**, **Kitsu**, and **MyAnimeList**).
+
+AniMatch solves the classic "choice paralysis" problem of your list: **it analyzes your history of completed and rated titles to rank and point out exactly which anime from your *Plan to Watch / Planning* list you should watch next**.
+
+The system uses **deterministic mathematical and statistical models** (such as Bayesian inference, frequency *lift* analysis, content similarity, and score ensembling) to predict titles that match your taste profile — with no black boxes or generative AI in ranking.
 
 ---
 
-## Funcionalidades Principais
+## Key Features
 
-- **Do Planejado ao Play (Foco em Obras Planejadas)**:
-  - Cruza o perfil extraído das suas obras **concluídas** diretamente contra a sua lista de **planejados** (*Plan to Watch* / *Planning*).
-  - Responde objetivamente: *"Dentre as dezenas ou centenas de animes que salvei para ver, qual é o melhor para começar agora?"*.
-- **Suporte Multi-Provedor**:
-  - Conexão direta com **AniList** (GraphQL) e **Kitsu** (REST v3) apenas com o nome de usuário (sem senha).
-  - Suporte ao **MyAnimeList (MAL)** através de proxy backend seguro com cache e controle de CORS.
-- **Recomendação Personalizada Determinística**:
-  - Perfil de Gosto construído com base nas notas e gêneros das obras que você concluiu.
-  - Ponderação com médias Bayesianas e ajuste de confiança para evitar distorções estatísticas.
-  - Transparência total: cada recomendação exibe o motivo detalhado (*"Por que foi recomendado?"*).
-- **Assistente de Decisão ("O que assistir hoje?")**:
-  - Filtro interativo para ajudar na escolha imediata com base em tempo disponível, formato (série, filme, OVA) e humor.
+- **From Planning to Play (Focus on Planned Titles)**:
+  - Cross-references the profile extracted from your **completed** titles directly against your **planned** list (*Plan to Watch* / *Planning*).
+  - Answers objectively: *"Out of the dozens or hundreds of anime I saved to watch, which one is the best to start right now?"*.
+- **Multi-Provider Support**:
+  - Direct connection to **AniList** (GraphQL) and **Kitsu** (REST v3) using only your username (no password required).
+  - Support for **MyAnimeList (MAL)** via a **Cloudflare Pages Function** (`/api/mal-proxy`) with caching and CORS control.
+- **Deterministic Personalized Recommendations**:
+  - Taste profile built from the scores and genres of the titles you completed.
+  - Weighting with Bayesian averages and confidence adjustment to avoid statistical distortion.
+  - Full transparency: every recommendation shows its detailed rationale (*"Why was this recommended?"*).
+- **Decision Assistant ("What to watch today?")**:
+  - Interactive filter to help choose immediately based on available time, format (series, movie, OVA), and mood.
 - **Anime Wrapped**:
-  - Retrospectiva anual completa do seu consumo de animes com conquistas (*badges*), total de dias/horas investidos e gêneros favoritos.
-- **Dashboard Analítico**:
-  - Visualizações e gráficos de distribuição de notas, formatos, status da coleção e histórico de consumo.
-- **Onde Assistir (Streaming)**:
-  - Indicação direta de links e disponibilidade das obras em serviços de streaming oficiais.
-- **Cache em Três Níveis**:
-  - Camada 1: Memória volátil durante a sessão.
-  - Camada 2: Armazenamento persistente offline via IndexedDB.
-  - Camada 3: Sincronização em nuvem via Supabase para usuários autenticados.
-- **Autenticação e Nuvem Opcionais**:
-  - Login seguro via Supabase Auth para salvar listas, preferências e tags personalizadas.
-  - Isolamento estrito de dados com Row Level Security (RLS) e recurso de exclusão definitiva de conta (LGPD/GDPR).
-- **Internacionalização (i18n)**:
-  - Suporte completo a 3 idiomas: Português (pt-BR), Inglês (en) e Japonês (ja).
-- **Acessibilidade e Usabilidade**:
-  - Interface acessível (a11y) com trap de foco em modais, suporte completo a navegação por teclado e temas Dark/Light.
+  - Annual retrospective of your anime consumption with achievements (*badges*), total days/hours invested, and favorite genres.
+- **Analytics Dashboard**:
+  - Charts and visualizations for score distribution, formats, collection status, and consumption history.
+- **Where to Watch (Streaming)**:
+  - Direct links and availability of titles on official streaming services.
+- **Three-Tier Cache**:
+  - Tier 1: Volatile in-memory cache during the session.
+  - Tier 2: Persistent offline storage via IndexedDB.
+  - Tier 3: Cloud synchronization via Supabase for authenticated users.
+- **Optional Authentication & Cloud Sync**:
+  - Secure login via Supabase Auth to save lists, preferences, and custom tags.
+  - Strict data isolation with Row Level Security (RLS) and permanent account deletion (LGPD/GDPR).
+- **Internationalization (i18n)**:
+  - **Interface** available in 3 languages: Portuguese (`pt-BR`), English (`en`), and Japanese (`ja`).
+  - **On-demand synopsis translation** only from English → Brazilian Portuguese (`pt-BR`), active only when the interface is set to Portuguese. In `en` and `ja`, synopses remain in the original English returned by the APIs.
+- **Accessibility & Usability**:
+  - Accessible interface (a11y) with modal focus trap, full keyboard navigation support, and Dark/Light themes.
 
 ---
 
-## Como o Motor de Recomendação Funciona
+## How the Recommendation Engine Works
 
-Ao contrário de abordagens com IA generativa ou modelos de caixa-preta, o AniMatch opera com um pipeline transparente de análise de dados e estatística focado em ranquear sua lista de interesse:
+Unlike generative AI or black-box approaches, AniMatch runs a transparent data analysis and statistics pipeline focused on ranking your watchlist:
 
 ```
-[ Obras Concluídas & Notas ]          [ Lista de Planejados (Planning) ]
-               │                                      │
-               ▼                                      │
-1. Extração do Perfil de Gosto                        │
-   (Médias Bayesianas + Lift de Gênero)               │
-               │                                      │
-               └──────────────┬───────────────────────┘
+[ Completed Titles & Scores ]         [ Planned List (Planning) ]
+               │                                     │
+               ▼                                     │
+1. Taste Profile Extraction                          │
+   (Bayesian Averages + Genre Lift)                  │
+               │                                     │
+               └──────────────┬──────────────────────┘
                               │
                               ▼
-2. Cruzamento & Scoring de Afinidade
-   (Predição de nota para cada anime planejado)
+2. Matching & Affinity Scoring
+   (Predicted score for each planned anime)
                               │
                               ▼
-3. Penalização de Redundância (MMR para diversidade)
+3. Redundancy Penalty (MMR for diversity)
                               │
                               ▼
-[ Planejados Priorizados + "Por que foi recomendado?" ]
+[ Prioritized Planned List + "Why was this recommended?" ]
 ```
 
-1. **Construção do Perfil (Obras Concluídas)**: O app analisa o seu histórico de animes concluídos e avaliados para calcular a nota média e afinidade com cada gênero, estúdio e temática.
-2. **Média Bayesiana Ponderada**: Para evitar que gêneros com poucas avaliações distorçam o perfil (ex.: 1 anime assistido com nota 10), aplica-se suavização Bayesiana:
-   $$\bar{R} = \frac{C \cdot m + \sum \text{notas}}{C + n}$$
-   onde $C = 25$ é a constante de confiança e $m$ é a média global do usuário.
-3. **Análise de Frequência e Lift**: Compara a proporção de gêneros que você assiste em relação à distribuição a priori do mercado (*Genre Frequency Lift*), identificando nichos e preferências genuínas.
-4. **Predição e Ranqueamento da Lista de Planejados**: Cruza cada anime presente na sua lista de *Planning / Plan to Watch* com o perfil calculado, calculando a previsão da nota que você daria àquela obra.
-5. **Diversidade (MMR)**: Aplica balanceamento de diversidade para evitar que o topo das recomendações seja preenchido apenas por variações da mesma franquia ou gênero idêntico.
+1. **Profile Construction (Completed Titles)**: The app analyzes your completed and rated anime history to compute average scores and affinity across genres, studios, and themes.
+2. **Weighted Bayesian Average**: To prevent genres with few ratings from distorting the profile (e.g., 1 watched anime rated 10), Bayesian smoothing is applied:
+   $$\bar{R} = \frac{C \cdot m + \sum \text{scores}}{C + n}$$
+   where $C = 25$ is the confidence constant and $m$ is the user's global mean.
+3. **Frequency & Lift Analysis**: Compares the share of genres you watch against the market prior distribution (*Genre Frequency Lift*), identifying niches and genuine preferences.
+4. **Prediction & Ranking of the Planned List**: Matches every anime in your *Planning / Plan to Watch* list against the computed profile, predicting the score you would give that title.
+5. **Diversity (MMR)**: Applies diversity balancing to avoid filling the top recommendations solely with entries from the same franchise or identical genre mix.
 
 > [!NOTE]
-> **Separação entre Motor Estatístico e IA**:
-> O motor de recomendação do AniMatch é **100% determinístico e estatístico** (inferência bayesiana ponderada, lift de frequência e MMR), sem qualquer uso de LLM ou IA generativa no cálculo de notas e ranqueamento. A IA generativa (Cloudflare Workers AI com Llama 3) é empregada **estritamente na camada de tradução sob demanda** para traduzir sinopses em inglês para o português e japonês quando solicitadas no painel de detalhes.
+> **Separation Between Statistical Engine and AI**:
+> The AniMatch recommendation engine is **100% deterministic and statistical** (weighted Bayesian inference, frequency lift, and MMR), with no LLM or generative AI involved in scoring or ranking. Generative AI (Cloudflare Workers AI with Llama 3, via `functions/api/translate.ts`) is used **strictly for on-demand translation of synopses from English to Brazilian Portuguese (`pt-BR`)**, active only when the interface is set to Portuguese. Although the **interface** is available in 3 languages (`pt-BR`, `en`, and `ja`), there is no automatic synopsis translation into English or Japanese — in those languages, the displayed synopsis is the original English provided by the APIs.
 
 ---
 
-## Como Executar Localmente
+## Running Locally
 
-### Pré-requisitos
-- **Node.js** v18.0.0 ou superior (recomendado v20+)
-- **npm** v9 ou superior
-- *(Opcional)* **Supabase CLI** e Docker para backend local
+### Prerequisites
+- **Node.js** v18.0.0 or higher (recommended v20+)
+- **npm** v9 or higher
+- *(Optional)* **Supabase CLI** and Docker for the local backend
 
-### Instalação
+### Setup
 
-1. Clone o repositório:
+1. Clone the repository:
 ```bash
 git clone https://github.com/wagnergsantos/animatch.git
 cd animatch
 ```
 
-2. Instale as dependências:
+2. Install dependencies:
 ```bash
 npm install
 ```
 
-3. Configure o arquivo de ambiente:
+3. Configure the environment file:
 ```bash
 cp .env.example .env.local
 ```
-Preencha `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` com as credenciais do seu projeto Supabase (ou use as chaves do ambiente local geradas pelo `supabase start`).
+Fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` with your Supabase project credentials (or use the local keys generated by `supabase start`).
 
-4. Inicie o servidor de desenvolvimento:
+4. Start the development server:
 ```bash
 npm run dev
 ```
 
-5. Acesse no navegador: `http://localhost:5173`.
+5. Open in your browser: `http://localhost:5173`.
 
 ---
 
-## Infraestrutura & Backend (Supabase)
+## Infrastructure & Backend (Supabase & Cloudflare)
 
-### 1. Banco de Dados Local e Migrações (RLS)
-O projeto utiliza PostgreSQL via Supabase com **Row Level Security (RLS)** ativo em todas as tabelas:
+### 1. Local Database and Migrations (RLS — Supabase)
+The project uses PostgreSQL via Supabase with **Row Level Security (RLS)** enabled on all tables:
 ```bash
-# Iniciar a stack local (requer Docker)
+# Start the local stack (requires Docker)
 supabase start
 
-# Aplicar migrations pendentes
+# Apply pending migrations
 supabase db push
 ```
 
-Tabelas gerenciadas:
-- `public.user_settings`: Preferências do usuário, filtros e idioma.
-- `public.user_anime_lists`: Listas cacheadas e sincronizadas.
-- RPC `delete_own_account()`: Exclusão segura de dados conforme LGPD/GDPR.
+Managed tables:
+- `public.user_settings`: User preferences, filters, and language.
+- `public.user_anime_lists`: Cached and synced anime lists.
+- RPC `delete_own_account()`: Secure account data deletion compliant with LGPD/GDPR.
 
-### 2. Edge Function `mal-proxy` (MyAnimeList)
-As requisições à API do MyAnimeList necessitam de um proxy para contornar restrições de CORS e proteger as credenciais da API:
-```bash
-# Configurar secret local da function
-cp supabase/functions/.env.example supabase/functions/.env
-# Preencher MAL_CLIENT_ID com seu Client ID da API MyAnimeList
-
-# Deploy da function em produção
-supabase functions deploy mal-proxy
-supabase secrets set MAL_CLIENT_ID=seu_client_id_aqui
-```
+### 2. MyAnimeList Proxy and Translation (Cloudflare Pages Functions)
+Production serverless functions run exclusively as **Cloudflare Pages Functions** under `functions/api/`:
+- `functions/api/mal-proxy.ts`: backend proxy to work around MyAnimeList API CORS restrictions and protect credentials. Configure the `MAL_CLIENT_ID` secret in your **Cloudflare Pages** project environment/secrets settings.
+- `functions/api/translate.ts`: on-demand synopsis translation endpoint (**English → `pt-BR`**) powered by Cloudflare Workers AI with KV and Edge Cache (active only for the `pt-BR` target).
 
 ---
 
-## Scripts Disponíveis
+## Available Scripts
 
-| Comando | Descrição |
+| Command | Description |
 | :--- | :--- |
-| `npm run dev` | Inicia o servidor Vite de desenvolvimento com Hot Module Replacement. |
-| `npm run build` | Compila o bundle otimizado para produção na pasta `dist/`. |
-| `npm run preview` | Executa um servidor HTTP local para inspecionar a build de produção. |
-| `npm run test` | Executa a suíte de testes unitários com o Vitest. |
-| `npm run test:watch` | Executa os testes no modo observador interativo. |
-| `npm run lint` | Executa o linter ultra-rápido `oxlint` para análise estática. |
-| `npm run check:i18n` | Audita e valida a paridade de chaves de tradução entre os dicionários. |
+| `npm run dev` | Starts the Vite development server with Hot Module Replacement. |
+| `npm run build` | Compiles the optimized production bundle into `dist/`. |
+| `npm run preview` | Starts a local HTTP server to inspect the production build. |
+| `npm run test` | Runs the unit test suite with Vitest. |
+| `npm run test:watch` | Runs tests in interactive watch mode. |
+| `npm run lint` | Runs the ultra-fast `oxlint` linter for static analysis. |
+| `npm run check:i18n` | Audits and validates translation key parity across locale dictionaries. |
 
 ---
 
-## Tecnologias Utilizadas
+## Tech Stack
 
 - **Frontend**: [React 19](https://react.dev/), [Vite](https://vitejs.dev/)
-- **Estilização**: CSS Modules com Design Tokens e Variáveis CSS nativas
-- **Internacionalização**: [i18next](https://www.i18next.com/) & `react-i18next`
-- **APIs de Dados**: AniList (GraphQL), Kitsu (REST v3), MyAnimeList (Proxy Edge Function)
-- **Backend & BaaS**: [Supabase](https://supabase.com/) (Auth, PostgreSQL com RLS, Edge Functions)
-- **Qualidade & Testes**: [Vitest](https://vitest.dev/), [React Testing Library](https://testing-library.com/), [Oxlint](https://oxc.rs/)
-- **Armazenamento no Cliente**: IndexedDB API & Web Storage
+- **Styling**: CSS Modules with Design Tokens and native CSS Variables
+- **Internationalization**: [i18next](https://www.i18next.com/) & `react-i18next`
+- **Data APIs**: AniList (GraphQL), Kitsu (REST v3), MyAnimeList (via Cloudflare Pages Function)
+- **Backend & BaaS**: [Supabase](https://supabase.com/) (Auth and PostgreSQL with RLS)
+- **Serverless / Edge**: [Cloudflare Pages Functions](https://developers.cloudflare.com/pages/functions/) (MAL proxy and synopsis translation via Workers AI)
+- **Quality & Testing**: [Vitest](https://vitest.dev/), [React Testing Library](https://testing-library.com/), [Oxlint](https://oxc.rs/)
+- **Client Storage**: IndexedDB API & Web Storage
 
 ---
 
-## Licença
+## License
 
-Distribuído sob a licença MIT. Consulte `LICENSE` para mais informações.
+Distributed under the MIT license. See `LICENSE` for more information.
