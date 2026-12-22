@@ -14,13 +14,13 @@ dist-ssr
 .env
 .env.*
 !.env.example
-supabase/functions/.env
-supabase/functions/.env.*
-!supabase/functions/.env.example
 supabase/.temp/
 
 # Data exports
 *.csv
+*.patch
+*mal_export.xml
+*mal_export.xml.gz
 audit/
 
 # Reference & Drafts

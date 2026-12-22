@@ -1,5 +1,5 @@
 // Cloudflare Pages Function: /api/translate
-// Traduz sinopses de animes para pt-BR (ou outro idioma solicitado)
+// Traduz sinopses de animes do inglês para pt-BR
 // utilizando Cloudflare Workers AI com Edge Cache, Rate Limiting e proteções anti-abuso.
 
 import { getCorsHeaders, validateRequestOrigin, type CorsEnv } from '../_lib/cors.ts'
@@ -15,6 +15,8 @@ const CORS_OPTIONS = {
   methods: 'POST, OPTIONS',
   headers: 'Content-Type, X-Requested-With',
 }
+
+const ALLOWED_TARGET_LANGS = new Set(['pt-BR'])
 
 interface TranslationRequestBody {
   text?: string
@@ -114,6 +116,15 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
   }
 
   const { text, targetLang = 'pt-BR', animeId, title } = body
+
+  if (typeof targetLang !== 'string' || !ALLOWED_TARGET_LANGS.has(targetLang)) {
+    return new Response(
+      JSON.stringify({
+        error: `Idioma de destino não suportado: "${String(targetLang)}". Apenas "pt-BR" é aceito.`,
+      }),
+      { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json; charset=utf-8' } }
+    )
+  }
 
   // 3. Validação estrita: exige dados da sinopse e do anime
   if (!text || typeof text !== 'string' || text.trim().length === 0) {
