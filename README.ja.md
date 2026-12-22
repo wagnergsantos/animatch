@@ -18,7 +18,7 @@
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-2B3137?style=flat)](./LICENSE)
 
 ![React 19](https://img.shields.io/badge/React-19-20232A?style=flat&logo=react&logoColor=61DAFB)
-![Vite 5](https://img.shields.io/badge/Vite-5-20232A?style=flat&logo=vite&logoColor=646CFF)
+![Vite 8](https://img.shields.io/badge/Vite-8-20232A?style=flat&logo=vite&logoColor=646CFF)
 ![Supabase Auth & RLS](https://img.shields.io/badge/Supabase-Auth%20%26%20RLS-20232A?style=flat&logo=supabase&logoColor=3ECF8E)
 ![Cloudflare Pages & Workers AI](https://img.shields.io/badge/Cloudflare-Pages%20%26%20Workers%20AI-20232A?style=flat&logo=cloudflarepages&logoColor=F38020)
 
@@ -111,7 +111,7 @@ AniMatch はリスト特有の「どれを見ればいいか迷う」問題を�
 ## ローカル実行方法
 
 ### 前提条件
-- **Node.js** v18.0.0 以上（v20+ 推奨）
+- **Node.js** v22.22.2 以上（LTS 22/24+）
 - **npm** v9 以上
 - *（任意）* ローカルバックエンド用の **Supabase CLI** および Docker
 

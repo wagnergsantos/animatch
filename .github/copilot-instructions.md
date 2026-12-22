@@ -33,7 +33,7 @@
 
 ## Arquitetura (visão geral)
 
-SPA React 19 + Vite 5, JavaScript/JSX puro, **sem React Router**: `src/App.jsx` controla o fluxo pelo estado `screen` (`login`, `loading`, `dashboard`, `settings`, `statistics`) e por modais.
+SPA React 19 + Vite 8, JavaScript/JSX puro, **sem React Router**: `src/App.jsx` controla o fluxo pelo estado `screen` (`login`, `loading`, `dashboard`, `settings`, `statistics`) e por modais.
 
 - `src/api/providers/`: adapters que normalizam AniList (GraphQL), Kitsu (REST) e MAL ao mesmo formato de anime. MAL **sempre** passa por proxy (CORS) na Cloudflare Pages Function `functions/api/mal-proxy.ts`.
 - `src/logic/`: domínio puro (recommender, ensemble, similarity, diversity, analytics, statistics, streaming, wrappedGenerator), com testes `*.test.js` ao lado do código; orquestrado na UI por `src/hooks/useProgressiveRecommendationPipeline`.

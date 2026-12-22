@@ -1,11 +1,14 @@
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { defineConfig, mergeConfig } from 'vite';
 import { visualizer } from 'rollup-plugin-visualizer';
-import { resolve } from 'path';
 import baseConfig from './vite.config.js';
 
-export default mergeConfig(
-  baseConfig,
-  defineConfig({
+const __dirname = dirname(fileURLToPath(import.meta.url));
+
+export default defineConfig((env) => {
+  const resolvedBase = typeof baseConfig === 'function' ? baseConfig(env) : baseConfig;
+  return mergeConfig(resolvedBase, {
     plugins: [
       visualizer({
         filename: resolve(__dirname, 'dist/stats.html'),
@@ -20,5 +23,5 @@ export default mergeConfig(
       // Ensure stats.html is generated in dist/
       manifest: true,
     },
-  })
-);
+  });
+});
