@@ -29,7 +29,7 @@
 - Lint: `npm run lint` (oxlint) · Testes: `npm run test` (vitest run, jsdom) · E2E: `npm run test:e2e` (Playwright) · Build: `npm run build` (`prebuild` gera páginas legais via `scripts/build-legal-pages.mjs`; `build:analyze` gera relatório do bundle)
 - Teste único: `npx vitest run src/logic/recommender.test.js` ou `npx vitest run -t "nome do teste"`
 - Auditoria i18n: `npm run check:i18n` (sincroniza chaves de `pt-BR`, `en`, `ja` em `src/locales/`)
-- CI (`.github/workflows/ci.yml`) roda `npm ci`, lint, test e build; todos devem passar.
+- CI (`.github/workflows/ci.yml`) roda em paralelo `quality` (`npm ci`, lint, check:i18n, test, build) e `e2e` (Playwright/Chromium); todos devem passar.
 
 ## Arquitetura (visão geral)
 

@@ -38,7 +38,7 @@ docs/
 | Fase | Entrega | Status |
 |---|---|---|
 | **Sprints 0a, 0b, 1, 2** | Segurança `S5`, baseline PF A0, analytics, cartão social, histórico de busca, a11y, temas, modo demo | ✅ Concluídas ([histórico](./archive/pre-lancamento/historico-sprints.md)) |
-| **Sprint 3 — parte código** | CI + E2E verdes, auditoria go-live, `scripts/smoke-prod.mjs` | ✅ (`126de8f`) |
+| **Sprint 3 — parte código** | CI + E2E verdes no GitHub Actions (`quality` + `e2e` Playwright), auditoria go-live, `scripts/smoke-prod.mjs` | ✅ (`126de8f`, E2E no CI) |
 | **Marco B1 (CF5)** | Domínio próprio internacional + WAF Rate Limiting | ⏳ **Caminho crítico** (prazo original 21/12/2026) |
 | **Sprint 3 — go-live** | Smoke test no domínio próprio | ⏳ Bloqueada por B1 (planejada 03/01 – 07/01/2027) |
 

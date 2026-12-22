@@ -176,6 +176,7 @@ As funções serverless de produção rodam exclusivamente como **Cloudflare Pag
 | `npm run preview` | Executa um servidor HTTP local para inspecionar a build de produção. |
 | `npm run test` | Executa a suíte de testes unitários com o Vitest. |
 | `npm run test:watch` | Executa os testes no modo observador interativo. |
+| `npm run test:e2e` | Executa a suíte de testes ponta a ponta (E2E) com Playwright (Chromium). |
 | `npm run lint` | Executa o linter ultra-rápido `oxlint` para análise estática. |
 | `npm run check:i18n` | Audita e valida a paridade de chaves de tradução entre os dicionários. |
 
