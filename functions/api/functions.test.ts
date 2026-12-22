@@ -235,4 +235,88 @@ describe('functions/api/translate', () => {
 
     vi.unstubAllGlobals()
   })
+
+  it('rejeita targetLang diferente de pt-BR (ex.: ja, en) com HTTP 400 sem consultar KV ou IA', async () => {
+    const env = {
+      AI: { run: vi.fn() },
+      TRANSLATE_KV: { get: vi.fn(), put: vi.fn() },
+    }
+
+    const cases = [
+      { targetLang: 'ja', ip: '10.0.0.10' },
+      { targetLang: 'en', ip: '10.0.0.11' },
+    ]
+
+    for (const { targetLang, ip } of cases) {
+      const req = new Request('https://animatch-app.pages.dev/api/translate', {
+        method: 'POST',
+        headers: {
+          Origin: 'https://animatch-app.pages.dev',
+          'Content-Type': 'application/json',
+          'X-Requested-With': 'Animatch-Client',
+          'CF-Connecting-IP': ip,
+        },
+        body: JSON.stringify({
+          text: 'A boy becomes a pirate.',
+          targetLang,
+          animeId: 21,
+          title: 'One Piece',
+        }),
+      })
+
+      const res = await translatePost({ request: req, env } as any)
+      expect(res.status).toBe(400)
+      const body = await res.json()
+      expect(body.error).toMatch(/não suportado/i)
+      expect(body.error).toMatch(/pt-BR/)
+    }
+
+    expect(env.TRANSLATE_KV.get).not.toHaveBeenCalled()
+    expect(env.AI.run).not.toHaveBeenCalled()
+  })
+
+  it('aceita targetLang pt-BR explícito e segue o fluxo normal', async () => {
+    vi.stubGlobal('caches', {
+      default: {
+        match: vi.fn().mockResolvedValue(undefined),
+        put: vi.fn().mockResolvedValue(undefined),
+      },
+    })
+
+    const env = {
+      AI: {
+        run: vi.fn().mockResolvedValue({ response: 'Um garoto se torna pirata.' }),
+      },
+    }
+
+    const req = new Request('https://animatch-app.pages.dev/api/translate', {
+      method: 'POST',
+      headers: {
+        Origin: 'https://animatch-app.pages.dev',
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'Animatch-Client',
+        'CF-Connecting-IP': '10.0.0.12',
+      },
+      body: JSON.stringify({
+        text: 'A boy becomes a pirate.',
+        targetLang: 'pt-BR',
+        animeId: 21,
+        title: 'One Piece',
+      }),
+    })
+
+    try {
+      const res = await translatePost({ request: req, env } as any)
+      expect(res.status).toBe(200)
+      const body = await res.json()
+      expect(body).toEqual({
+        translatedText: 'Um garoto se torna pirata.',
+        targetLang: 'pt-BR',
+        source: 'workers-ai',
+      })
+      expect(env.AI.run).toHaveBeenCalledTimes(1)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
 })
