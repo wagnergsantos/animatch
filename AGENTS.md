@@ -79,6 +79,8 @@ Para minimizar requisições a APIs externas e contornar rate limits:
 Antes de submeter qualquer alteração ou finalizar tarefas:
 
 - **Linter**: `npm run lint` (executa `oxlint`, deve passar sem erros).
+- **Paridade i18n**: `npm run check:i18n` (valida paridade de chaves entre `pt-BR`, `en` e `ja`).
 - **Testes Unitários**: `npm run test` (executa `vitest run`, todos os testes devem passar).
+- **Testes E2E**: `npm run test:e2e` (executa os 5 fluxos críticos no Chromium via Playwright, com AniList mockada).
 - **Build**: `npm run build` (garantir que não há quebras de compilação no Vite).
-- **CI/CD**: GitHub Actions acionado automaticamente a cada push na `main`/`master`.
+- **CI/CD**: GitHub Actions (`.github/workflows/ci.yml`) acionado automaticamente a cada push/PR na `main`/`master` com dois jobs paralelos: `quality` (lint, i18n, unitários e build) e `e2e` (Playwright/Chromium).

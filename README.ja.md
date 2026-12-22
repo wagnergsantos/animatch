@@ -176,6 +176,7 @@ supabase db push
 | `npm run preview` | 本番ビルドを確認するためのローカル HTTP サーバーを起動します。 |
 | `npm run test` | Vitest でユニットテストスイートを実行します。 |
 | `npm run test:watch` | インタラクティブなウォッチモードでテストを実行します。 |
+| `npm run test:e2e` | Playwright（Chromium）で E2E テストスイートを実行します。 |
 | `npm run lint` | 静的解析用の高速リンター `oxlint` を実行します。 |
 | `npm run check:i18n` | 翻訳辞書間のキーの整合性を監査・検証します。 |
 

@@ -173,6 +173,7 @@ Production serverless functions run exclusively as **Cloudflare Pages Functions*
 | `npm run preview` | Starts a local HTTP server to inspect the production build. |
 | `npm run test` | Runs the unit test suite with Vitest. |
 | `npm run test:watch` | Runs tests in interactive watch mode. |
+| `npm run test:e2e` | Runs the end-to-end test suite with Playwright (Chromium). |
 | `npm run lint` | Runs the ultra-fast `oxlint` linter for static analysis. |
 | `npm run check:i18n` | Audits and validates translation key parity across locale dictionaries. |
 
