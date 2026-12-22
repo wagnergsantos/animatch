@@ -8,7 +8,7 @@ Guia de contexto, arquitetura e convenções técnicas para agentes de IA operan
 
 O **Animatch** é uma Single Page Application (SPA) para recomendação e análise de animes a partir do histórico de usuários em provedores externos (AniList, Kitsu e MyAnimeList).
 
-- **Stack**: React 19 (`react`, `react-dom`), Vite 5, CSS Modules (`*.module.css`), plain JavaScript/JSX.
+- **Stack**: React 19 (`react`, `react-dom`), Vite 8, CSS Modules (`*.module.css`), plain JavaScript/JSX.
 - **Navegação & Telas**: SPA sem React Router. O controle de fluxo reside em `src/App.jsx` através do estado `screen` (`login`, `loading`, `dashboard`, `settings`, `statistics`) e gerenciamento de modais (`AnimeDetailModal`, `WrappedModal`, `AuthModal`, etc.).
 - **Backend & BaaS**: Supabase (PostgreSQL com RLS e Autenticação) + Cloudflare Pages Functions.
 

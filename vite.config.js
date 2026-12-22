@@ -97,57 +97,59 @@ export default defineConfig(({ mode }) => {
   },
   build: {
     target: 'es2022',
-    minify: 'esbuild',
+    minify: true,
     cssCodeSplit: true,
     sourcemap: false,
     chunkSizeWarningLimit: 500,
-    rollupOptions: {
+    rolldownOptions: {
       output: {
-        manualChunks: {
-          // Vendor libraries
-          'vendor-react': ['react', 'react-dom'],
-          'vendor-i18n': ['i18next', 'react-i18next'],
-          'vendor-supabase': ['@supabase/supabase-js'],
-
-          // Feature-based chunks (lazy loaded)
-          'feature-recommender': [
-            './src/logic/recommender.js',
-            './src/logic/ensemble.js',
-            './src/logic/similarity.js',
-            './src/logic/diversity.js',
-            './src/logic/analytics.js',
-            './src/logic/statistics.js',
-            './src/logic/streaming.js',
-            './src/logic/wrappedGenerator.js',
-          ],
-          // Combine auth + cache to avoid circular dependency (AuthContext imports idbCache)
-          'feature-auth-cache': [
-            './src/auth/AuthContext.jsx',
-            './src/auth/session.js',
-            './src/cache/apiCache.js',
-            './src/cache/idbCache.js',
-            './src/cache/cloudListSync.js',
-          ],
-          'feature-api': [
-            './src/api/providers/anilist.js',
-            './src/api/providers/kitsu.js',
-            './src/api/providers/mal.js',
-            './src/api/errors.js',
-            './src/api/index.js',
+        codeSplitting: {
+          groups: [
+            {
+              name: 'vendor-react',
+              test: /node_modules[/\\](?:react|react-dom|scheduler)[/\\]/,
+              priority: 30,
+            },
+            {
+              name: 'vendor-i18n',
+              test: /node_modules[/\\](?:i18next|react-i18next)[/\\]/,
+              priority: 25,
+            },
+            {
+              name: 'vendor-supabase',
+              test: /node_modules[/\\]@supabase[/\\]/,
+              priority: 25,
+            },
+            {
+              name: 'feature-recommender',
+              test: /[/\\]src[/\\]logic[/\\](?:recommender|ensemble|similarity|diversity|analytics|statistics|streaming|wrappedGenerator)\.js$/,
+              priority: 20,
+            },
+            {
+              name: 'feature-auth-cache',
+              test: /[/\\]src[/\\](?:auth[/\\](?:AuthContext\.jsx|session\.js)|cache[/\\](?:apiCache|idbCache|cloudListSync)\.js)$/,
+              priority: 20,
+            },
+            {
+              name: 'feature-api',
+              test: /[/\\]src[/\\]api[/\\](?:providers[/\\](?:anilist|kitsu|mal)|errors|index)\.js$/,
+              priority: 20,
+            },
           ],
         },
         chunkFileNames: 'assets/js/[name]-[hash].js',
         entryFileNames: 'assets/js/[name]-[hash].js',
         assetFileNames: (assetInfo) => {
-          const info = assetInfo.name.split('.');
+          const assetName = assetInfo.names?.[0] ?? assetInfo.name ?? '';
+          const info = assetName.split('.');
           const ext = info[info.length - 1];
-          if (/\.(png|jpe?g|gif|svg|webp|avif)$/.test(assetInfo.name)) {
+          if (/\.(png|jpe?g|gif|svg|webp|avif)$/.test(assetName)) {
             return `assets/images/[name]-[hash].${ext}`;
           }
-          if (/\.(woff2?|eot|ttf|otf)$/.test(assetInfo.name)) {
+          if (/\.(woff2?|eot|ttf|otf)$/.test(assetName)) {
             return `assets/fonts/[name]-[hash].${ext}`;
           }
-          if (/\.css$/.test(assetInfo.name)) {
+          if (/\.css$/.test(assetName)) {
             return `assets/css/[name]-[hash].${ext}`;
           }
           return `assets/[ext]/[name]-[hash].${ext}`;
